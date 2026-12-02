@@ -3,6 +3,9 @@ import { useCallback, useRef } from "react";
 import { useCalibration, type Pixel } from "@/features/calibration/CalibrationState";
 import { useVideo } from "@/features/video/VideoState";
 import { formatSigFigs } from "@/lib/numbers";
+import { trackPointerDrag } from "@/lib/pointerDrag";
+
+import { useHandleSize } from "./OverlayScale";
 
 const AMBER = "#D4923A";
 
@@ -41,19 +44,21 @@ export function ScaleOverlay() {
     if (!svg) return;
     draggingRef.current = which;
 
-    const onMove = (ev: PointerEvent) => {
-      if (!draggingRef.current) return;
-      const p = toPixel(svg, ev.clientX, ev.clientY);
-      if (p) updateScalePoint(draggingRef.current, p);
-    };
-    const onUp = () => {
-      draggingRef.current = null;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    trackPointerDrag(
+      e,
+      (ev) => {
+        if (!draggingRef.current) return;
+        const p = toPixel(svg, ev.clientX, ev.clientY);
+        if (p) updateScalePoint(draggingRef.current, p);
+      },
+      () => {
+        draggingRef.current = null;
+      },
+    );
   };
+
+  const baseHandleR = video ? Math.max(5, Math.min(video.width, video.height) * 0.011) : 5;
+  const { visibleR: handleR, hitR: handleHitR } = useHandleSize(baseHandleR, baseHandleR * 2.2, 6);
 
   if (!video) return null;
   // Hidden in any mode other than scale-edit.
@@ -62,7 +67,6 @@ export function ScaleOverlay() {
   const tick = Math.max(6, Math.min(video.width, video.height) * 0.012);
   const strokeWidth = Math.max(1.5, Math.min(video.width, video.height) * 0.003);
   const fontSize = Math.max(10, Math.min(video.width, video.height) * 0.022);
-  const handleR = Math.max(5, Math.min(video.width, video.height) * 0.011);
 
   // Editing sub-mode: committed scale + draggable handles.
   if (scale) {
@@ -93,7 +97,7 @@ export function ScaleOverlay() {
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={handleR * 2.2}
+                r={handleHitR}
                 fill="transparent"
                 style={{ cursor: "move" }}
                 onPointerDown={startHandleDrag(which)}

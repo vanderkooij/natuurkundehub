@@ -5,7 +5,7 @@ import { isAxisEditing, useCalibration } from "@/features/calibration/Calibratio
 /**
  * Twee compacte swap-knoppen in de video-pane die de positieve x- en y-richting
  * flippen (11). Alleen zichtbaar tijdens de assen-stap (`axis-edit-by-angle`),
- * dichtbij de assen-overlay (rechtsboven). Het flippen wijzigt alleen het teken
+ * in de uitlegbalk onder de video (InstructionBar). Het flippen wijzigt alleen het teken
  * in `pixelToWorld` — pixel-data + hoek blijven onaangeroerd; tabel + grafieken
  * herrekenen automatisch via hun bestaande `useMemo`-paden.
  */
@@ -18,10 +18,10 @@ export function AxisDirectionControls() {
   const yUp = axes.yPositiveDirection === "up";
 
   const btnClass =
-    "h-7 gap-1 border-(--border-solid) bg-(--bg-card)/85 px-2 font-mono text-[12px] text-(--accent) shadow-sm backdrop-blur-sm hover:border-(--accent) hover:bg-(--bg-card)";
+    "h-7 gap-1 border-(--border-solid) bg-(--bg-card) px-2 font-mono text-[12px] text-(--accent) hover:border-(--accent) pointer-coarse:h-9 pointer-coarse:px-3";
 
   return (
-    <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
+    <div className="flex items-center gap-1.5">
       <Tooltip>
         <TooltipTrigger asChild>
           <Button variant="outline" size="sm" className={btnClass} onClick={flipXDirection}>

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  *   - schaal gezet                        → "schaal 0,15 m"
  *
  * Verwijderen en lengte-aanpassen lopen tijdens scale-edit via de
- * instruction-overlay (zie InstructionOverlay).
+ * uitlegbalk (zie InstructionBar).
  */
 export function ScaleChip() {
   const { scale, mode, toggleScaleEdit } = useCalibration();

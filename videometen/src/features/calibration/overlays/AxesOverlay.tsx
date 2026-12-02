@@ -2,6 +2,9 @@ import { useRef, useState } from "react";
 
 import { isAxisEditing, useCalibration } from "@/features/calibration/CalibrationState";
 import { useVideo } from "@/features/video/VideoState";
+import { trackPointerDrag } from "@/lib/pointerDrag";
+
+import { useHandleSize } from "./OverlayScale";
 
 const TEAL = "#0BB5C8";
 const SNAP_STEP_DEG = 15;
@@ -50,15 +53,18 @@ export function AxesOverlay() {
   const [dragging, setDragging] = useState(false);
   const draggingRef = useRef(false);
 
+  const baseHandleR = video ? Math.max(4, Math.min(video.width, video.height) * 0.01) : 4;
+  // Met een vinger: zichtbare knop minstens 7 px, aanraakgebied 44 px doorsnee.
+  const { visibleR: handleR, hitR: handleHitR } = useHandleSize(baseHandleR, baseHandleR * 2.2, 7);
+
   if (!video) return null;
 
   const W = video.width;
   const H = video.height;
   const strokeWidth = Math.max(1.2, Math.min(W, H) * 0.0022);
   const labelFs = Math.max(10, Math.min(W, H) * 0.024);
-  const handleR = Math.max(4, Math.min(W, H) * 0.01);
-  const headLen = handleR * 1.8;
-  const headW = handleR * 1.2;
+  const headLen = baseHandleR * 1.8;
+  const headW = baseHandleR * 1.2;
 
   // Screen-space direction vectors (physics y-up → screen y-down: flip y).
   const cosA = Math.cos(axes.angle);
@@ -97,7 +103,8 @@ export function AxesOverlay() {
 
   // Inset the rotation handle slightly so the visible circle isn't clipped
   // by the viewBox edge.
-  const handleInset = handleR * 2.5;
+  // Met een vinger ruimer, zodat het hele aanraakgebied binnen beeld valt.
+  const handleInset = Math.max(handleR * 2.5, handleHitR);
   const handleX = xPlusTip.x - xDir.x * handleInset;
   const handleY = xPlusTip.y - xDir.y * handleInset;
 
@@ -117,7 +124,10 @@ export function AxesOverlay() {
 
   // Label position: a touch inside from the (positive) arrow-tip along its
   // negative-direction, zodat het label op de pijl-tip meebeweegt bij een flip.
-  const labelInset = handleR * 4;
+  // Met een vinger staat de draaiknop verder naar binnen; schuif het label mee
+  // zodat het er niet onder verdwijnt. Met een muis is de extra ruimte 0.
+  const labelInset =
+    baseHandleR * 4 + (handleInset - baseHandleR * 2.5) + (handleR - baseHandleR) * 1.5;
   const labelX = xArrowTip.x - xArrowDir.x * labelInset;
   const labelYx = xArrowTip.y - xArrowDir.y * labelInset;
   const labelXy = yArrowTip.x - yArrowDir.x * labelInset;
@@ -126,35 +136,39 @@ export function AxesOverlay() {
   const onHandlePointerDown = (e: React.PointerEvent<SVGCircleElement>) => {
     e.stopPropagation();
     e.preventDefault();
-    // 11b: rotation-handle slepen in een willekeurige stap → auto-enter axis-edit.
-    if (!isAxisEditing(mode)) startAxisEdit();
-    setDragging(true);
-    draggingRef.current = true;
     const svg = e.currentTarget.ownerSVGElement;
     if (!svg) return;
-    const rect = svg.getBoundingClientRect();
-    const vw = svg.viewBox.baseVal.width || 1;
-    const vh = svg.viewBox.baseVal.height || 1;
-    const toPixel = (clientX: number, clientY: number) => ({
-      x: ((clientX - rect.left) / rect.width) * vw,
-      y: ((clientY - rect.top) / rect.height) * vh,
-    });
+    setDragging(true);
+    draggingRef.current = true;
+    // Rechthoek per beweging opnieuw meten: het videovenster kan tijdens het
+    // slepen van maat veranderen.
+    const toPixel = (clientX: number, clientY: number) => {
+      const rect = svg.getBoundingClientRect();
+      const vw = svg.viewBox.baseVal.width || 1;
+      const vh = svg.viewBox.baseVal.height || 1;
+      return {
+        x: ((clientX - rect.left) / rect.width) * vw,
+        y: ((clientY - rect.top) / rect.height) * vh,
+      };
+    };
 
-    const onMove = (ev: PointerEvent) => {
-      if (!draggingRef.current) return;
-      const p = toPixel(ev.clientX, ev.clientY);
-      const raw = Math.atan2(-(p.y - axes.origin.y), p.x - axes.origin.x);
-      const snapped = maybeSnap(raw, ev.shiftKey);
-      setAxisAngle(snapped);
-    };
-    const onUp = () => {
-      draggingRef.current = false;
-      setDragging(false);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    trackPointerDrag(
+      e,
+      (ev) => {
+        if (!draggingRef.current) return;
+        const p = toPixel(ev.clientX, ev.clientY);
+        const raw = Math.atan2(-(p.y - axes.origin.y), p.x - axes.origin.x);
+        const snapped = maybeSnap(raw, ev.shiftKey);
+        setAxisAngle(snapped);
+      },
+      () => {
+        draggingRef.current = false;
+        setDragging(false);
+        // 11b: draaiknop slepen in een willekeurige stap → axis-edit. Pas bij
+        // loslaten, zodat het beeld niet verspringt onder je vinger.
+        if (!isAxisEditing(mode)) startAxisEdit();
+      },
+    );
   };
 
   return (
@@ -195,7 +209,7 @@ export function AxesOverlay() {
       <circle
         cx={handleX}
         cy={handleY}
-        r={handleR * 2.2}
+        r={handleHitR}
         fill="transparent"
         style={{ cursor: dragging ? "grabbing" : "grab" }}
         onPointerDown={onHandlePointerDown}

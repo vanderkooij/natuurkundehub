@@ -6,6 +6,7 @@ import { type Pixel } from "@/features/calibration/CalibrationState";
 import { useMeasurementHover } from "@/features/measurements/MeasurementHoverState";
 import { useTracking } from "@/features/tracking/TrackingState";
 import { useVideo } from "@/features/video/VideoState";
+import { trackPointerDrag } from "@/lib/pointerDrag";
 
 const CLICK_DRAG_THRESHOLD_PX = 4;
 
@@ -111,23 +112,21 @@ export function TrailOverlay() {
       lastPixel = p;
       previewMovePointAt(frame, p);
     };
-    const onUp = (ev: PointerEvent) => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
+    trackPointerDrag(e, onMove, (ev, cancelled) => {
       document.body.style.cursor = prevBodyCursor;
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      const isClick = Math.hypot(dx, dy) <= CLICK_DRAG_THRESHOLD_PX;
+      const isClick = !moved && Math.hypot(dx, dy) <= CLICK_DRAG_THRESHOLD_PX;
       if (isClick) {
-        setFrame(frame);
+        // Afgebroken aanraking (pointercancel) is geen klik.
+        if (!cancelled) setFrame(frame);
         return;
       }
       // Eén history-entry voor de hele drag; Ctrl+Z zet het punt in één keer
-      // terug op de positie van vóór de drag.
+      // terug op de positie van vóór de drag. Ook bij een afgebroken drag,
+      // want de preview heeft het punt dan al verplaatst.
       if (moved && startPixel && lastPixel) movePointAt(frame, lastPixel, startPixel);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    });
   };
 
   if (!video) return null;

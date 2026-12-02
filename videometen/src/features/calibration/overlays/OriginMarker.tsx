@@ -2,6 +2,9 @@ import { useCallback, useRef } from "react";
 
 import { isAxisEditing, useCalibration, type Pixel } from "@/features/calibration/CalibrationState";
 import { useVideo } from "@/features/video/VideoState";
+import { trackPointerDrag } from "@/lib/pointerDrag";
+
+import { useHandleSize } from "./OverlayScale";
 
 const TEAL = "#0BB5C8";
 
@@ -32,34 +35,38 @@ export function OriginMarker() {
 
   const onPointerDown = (e: React.PointerEvent<SVGGElement>) => {
     e.stopPropagation();
-    // 11b: oorsprong slepen in een willekeurige stap → auto-enter axis-edit,
-    // zodat de hint + richting-toggles meteen verschijnen.
-    if (!isAxisEditing(mode)) startAxisEdit();
+    e.preventDefault();
     dragging.current = true;
     const target = e.currentTarget;
-    const onMove = (ev: PointerEvent) => {
-      if (!dragging.current) return;
-      const p = toPixelFromElement(target, ev.clientX, ev.clientY);
-      if (p) setOrigin(p);
-    };
-    const onUp = () => {
-      dragging.current = false;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    trackPointerDrag(
+      e,
+      (ev) => {
+        if (!dragging.current) return;
+        const p = toPixelFromElement(target, ev.clientX, ev.clientY);
+        if (p) setOrigin(p);
+      },
+      () => {
+        dragging.current = false;
+        // 11b: oorsprong slepen in een willekeurige stap → axis-edit, zodat de
+        // uitleg + richtingknoppen verschijnen. Pas bij loslaten: de uitlegbalk
+        // onder de video maakt het beeld iets kleiner, en dat mag niet gebeuren
+        // terwijl je vinger de oorsprong vasthoudt.
+        if (!isAxisEditing(mode)) startAxisEdit();
+      },
+    );
   };
+
+  const baseR = video ? Math.max(4, Math.min(video.width, video.height) * 0.008) : 4;
+  const { visibleR: r, hitR } = useHandleSize(baseR, baseR * 2.5, 6);
 
   if (!video) return null;
 
-  const r = Math.max(4, Math.min(video.width, video.height) * 0.008);
   const labelFs = Math.max(10, Math.min(video.width, video.height) * 0.022);
 
   return (
     <g onPointerDown={onPointerDown} style={{ cursor: dragging.current ? "grabbing" : "grab" }}>
       {/* Larger transparent hit area for easier grabbing. */}
-      <circle cx={axes.origin.x} cy={axes.origin.y} r={r * 2.5} fill="transparent" />
+      <circle cx={axes.origin.x} cy={axes.origin.y} r={hitR} fill="transparent" />
       <circle cx={axes.origin.x} cy={axes.origin.y} r={r} fill={TEAL} />
       <text
         x={axes.origin.x - r * 1.6}

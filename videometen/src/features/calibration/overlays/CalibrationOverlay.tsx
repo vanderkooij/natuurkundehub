@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAppMode } from "@/features/app/AppMode";
 import { useCalibration, type Pixel } from "@/features/calibration/CalibrationState";
@@ -8,6 +8,7 @@ import { useVideo } from "@/features/video/VideoState";
 import { AxesGrid } from "./AxesGrid";
 import { AxesOverlay } from "./AxesOverlay";
 import { OriginMarker } from "./OriginMarker";
+import { OverlayScaleContext } from "./OverlayScale";
 import { ScaleOverlay } from "./ScaleOverlay";
 
 /**
@@ -29,6 +30,21 @@ export function CalibrationOverlay() {
   const { mode, scale, registerScaleClick, setOrigin } = useCalibration();
   const { mode: appMode } = useAppMode();
   const svgRef = useRef<SVGSVGElement>(null);
+  // Videopixels per CSS-pixel, voor sleepknoppen met een vaste schermmaat.
+  const [unitsPerPx, setUnitsPerPx] = useState(1);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !video) return;
+    const measure = () => {
+      const w = svg.getBoundingClientRect().width;
+      if (w > 0) setUnitsPerPx(video.width / w);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, [video]);
 
   const isTracking = appMode === "tracken";
 
@@ -80,31 +96,35 @@ export function CalibrationOverlay() {
       viewBox={`0 0 ${video.width} ${video.height}`}
       preserveAspectRatio="none"
       className={`absolute inset-0 h-full w-full ${cursorClass}`}
-      style={{ pointerEvents: svgPointerEvents }}
+      // touch-action: none, anders neemt Safari op de iPad een sleepbeweging
+      // over als scrollen of zoomen en breekt het slepen halverwege af.
+      style={{ pointerEvents: svgPointerEvents, touchAction: "none" }}
     >
-      {/* Grid sits behind everything else (rendered only in axis-edit-by-angle). */}
-      <AxesGrid />
+      <OverlayScaleContext.Provider value={unitsPerPx}>
+        {/* Grid sits behind everything else (rendered only in axis-edit-by-angle). */}
+        <AxesGrid />
 
-      {/* Calibration click-capture layer — only active in scale-edit/origin-edit. */}
-      <rect
-        x={0}
-        y={0}
-        width={video.width}
-        height={video.height}
-        fill="transparent"
-        onPointerDown={onCaptureClick}
-        style={{ pointerEvents: calibClickCapturing ? "auto" : "none" }}
-      />
+        {/* Calibration click-capture layer — only active in scale-edit/origin-edit. */}
+        <rect
+          x={0}
+          y={0}
+          width={video.width}
+          height={video.height}
+          fill="transparent"
+          onPointerDown={onCaptureClick}
+          style={{ pointerEvents: calibClickCapturing ? "auto" : "none" }}
+        />
 
-      {/* Calibration overlays: visible in both modes, but interactive only in analyse. */}
-      <g style={{ pointerEvents: calibrationInteractive ? "auto" : "none" }}>
-        <ScaleOverlay />
-        <OriginMarker />
-        <AxesOverlay />
-      </g>
+        {/* Calibration overlays: visible in both modes, but interactive only in analyse. */}
+        <g style={{ pointerEvents: calibrationInteractive ? "auto" : "none" }}>
+          <ScaleOverlay />
+          <OriginMarker />
+          <AxesOverlay />
+        </g>
 
-      {/* Tracking layer: handles its own click capture + draggable points. */}
-      <TrailOverlay />
+        {/* Tracking layer: handles its own click capture + draggable points. */}
+        <TrailOverlay />
+      </OverlayScaleContext.Provider>
     </svg>
   );
 }

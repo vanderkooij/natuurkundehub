@@ -1,12 +1,12 @@
 import { Pane, PaneHeader } from "@/_reusable/ThreePaneLayout";
-import { AxisDirectionControls } from "@/features/calibration/AxisDirectionControls";
-import { InstructionOverlay } from "@/features/calibration/InstructionOverlay";
+import { InstructionBar } from "@/features/calibration/InstructionBar";
 import { ScaleChip } from "@/features/calibration/ScaleChip";
 import { ScaleDialog } from "@/features/calibration/ScaleDialog";
 import { useEscapeMode } from "@/features/calibration/useEscapeMode";
 import { CalibrationOverlay } from "@/features/calibration/overlays/CalibrationOverlay";
 import { FrameStepChip } from "@/features/tracking/FrameStepChip";
 import { TrailColorChip } from "@/features/tracking/TrailColorChip";
+import { UndoRedoButtons } from "@/features/tracking/UndoRedoButtons";
 import { FpsChip } from "@/features/video/FpsChip";
 import { SlowmoQuestion } from "@/features/video/SlowmoQuestion";
 import { VideoControls } from "@/features/video/VideoControls";
@@ -31,6 +31,9 @@ export function VideoPane() {
               <TrailColorChip />
               <ScaleChip />
               <FrameStepChip />
+              {/* Alleen op touchschermen: een iPad zonder toetsenbord heeft geen
+                  Ctrl+Z. Met een muis blijft de kop op één regel (Chromebook). */}
+              <UndoRedoButtons compact className="hidden pointer-coarse:flex" />
             </div>
           ) : null
         }
@@ -38,17 +41,15 @@ export function VideoPane() {
       <SlowmoQuestion />
       <div className="relative flex flex-1 min-h-0 flex-col">
         {video ? (
-          <>
-            <VideoPlayer>
-              <CalibrationOverlay />
-            </VideoPlayer>
-            <InstructionOverlay />
-            <AxisDirectionControls />
-          </>
+          <VideoPlayer>
+            <CalibrationOverlay />
+          </VideoPlayer>
         ) : (
           <VideoDropZone />
         )}
       </div>
+      {/* Uitleg bij schaal/assen staat onder het beeld, nooit eroverheen. */}
+      {video ? <InstructionBar /> : null}
       {video ? <VideoControls /> : null}
 
       {/* Dialogs are portalled — render once when video is present. De hoek-

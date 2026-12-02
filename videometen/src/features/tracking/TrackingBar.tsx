@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Redo2, Undo2, X } from "lucide-react";
+import { Eye, EyeOff, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,9 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAppMode } from "@/features/app/AppMode";
 import { useTracking } from "@/features/tracking/TrackingState";
+import { UndoRedoButtons } from "@/features/tracking/UndoRedoButtons";
 import { useVideo } from "@/features/video/VideoState";
 import { formatSeconds } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { timeFpsOf } from "@/features/video/videoFile";
 
 /** Bovenbalk in tracking-modus. Vervangt de workflow-bar in die view. */
@@ -23,7 +23,6 @@ export function TrackingBar() {
     setTrailVisible,
     trailColor,
     cycleTrailColor,
-    history,
   } = useTracking();
   const { exitTracking } = useAppMode();
 
@@ -81,42 +80,7 @@ export function TrackingBar() {
 
         <div className="mx-1 h-5 w-px bg-(--border-solid)" />
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              className={cn(
-                "h-8 w-8 border-(--border-solid) text-(--text-secondary)",
-                history.canUndo ? "hover:border-(--accent) hover:text-(--accent)" : "opacity-40",
-              )}
-              onClick={history.undo}
-              disabled={!history.canUndo}
-              aria-label="Undo"
-            >
-              <Undo2 className="size-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Ongedaan maken (Ctrl+Z)</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              className={cn(
-                "h-8 w-8 border-(--border-solid) text-(--text-secondary)",
-                history.canRedo ? "hover:border-(--accent) hover:text-(--accent)" : "opacity-40",
-              )}
-              onClick={history.redo}
-              disabled={!history.canRedo}
-              aria-label="Redo"
-            >
-              <Redo2 className="size-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Opnieuw doen (Ctrl+Y)</TooltipContent>
-        </Tooltip>
+        <UndoRedoButtons />
 
         <div className="mx-1 h-5 w-px bg-(--border-solid)" />
 
