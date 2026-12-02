@@ -42,8 +42,8 @@ cp 404.html dist/
 cp robots.txt dist/
 cp -r assets dist/assets
 
-# Kopieer het Overhoorprogramma (statische HTML)
-cp -r overhoor dist/overhoor
+# Kopieer Grootheden en eenheden (statische HTML, voorheen Overhoor)
+cp -r grootheden-eenheden dist/grootheden-eenheden
 
 # Kopieer de gebouwde Modelleren app
 cp -r modelleren-app/dist dist/modelleren

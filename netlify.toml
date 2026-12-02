@@ -39,8 +39,19 @@
   status = 301
 
 [[redirects]]
+  from = "/grootheden-eenheden"
+  to = "/grootheden-eenheden/"
+  status = 301
+
+# Overhoor heet sinds 2026-12-02 Grootheden en eenheden; oude links blijven werken
+[[redirects]]
   from = "/overhoor"
-  to = "/overhoor/"
+  to = "/grootheden-eenheden/"
+  status = 301
+
+[[redirects]]
+  from = "/overhoor/*"
+  to = "/grootheden-eenheden/:splat"
   status = 301
 
 [[redirects]]

@@ -28,8 +28,8 @@ natuurkundehub/
 │   └── toolmenu.css, toolmenu.js     # Menu rechtsboven in de header (⋮): uitleg, over, maker; zie Menu rechtsboven
 ├── contact/
 │   └── index.html                    # Contactformulier (Netlify Forms)
-├── overhoor/
-│   ├── index.html                    # Overhoorprogramma
+├── grootheden-eenheden/             # Grootheden en eenheden (tot 2026-12-02 Overhoor; /overhoor/ stuurt door)
+│   ├── index.html                    # Grootheden, symbolen en eenheden overhoren
 │   ├── admin/
 │   │   └── index.html                # Beheerinterface voor grootheden (wachtwoordbeveiligd)
 │   └── data/
@@ -156,7 +156,7 @@ Elke pagina heeft een **previewplaatje** (`og:image`, 1200×630) uit `assets/og/
 
 Pagina's die niet in Google horen (admin, doorverwijzingen, 404) krijgen `<meta name="robots" content="noindex">`.
 
-`robots.txt` staat in de root. `dist/sitemap.xml` wordt aan het eind van `build.sh` gemaakt door `scripts/sitemap.mjs`: alle `index.html`-pagina's in `dist/`, behalve die met `noindex`. Interne links naar een tool schrijf je met slash aan het eind (`/overhoor/`), zodat er geen omleiding tussen zit. Logo- en faviconpaden in statische pagina's zijn absoluut (`/assets/logo/...`).
+`robots.txt` staat in de root. `dist/sitemap.xml` wordt aan het eind van `build.sh` gemaakt door `scripts/sitemap.mjs`: alle `index.html`-pagina's in `dist/`, behalve die met `noindex`. Interne links naar een tool schrijf je met slash aan het eind (`/significantie/`), zodat er geen omleiding tussen zit. Logo- en faviconpaden in statische pagina's zijn absoluut (`/assets/logo/...`).
 
 ## Ontwerpprincipes
 
@@ -232,7 +232,7 @@ Netlify Forms werkt alleen op de gedeployde site (niet op localhost). `netlify d
 
 | Pagina | Toolnaam |
 |---|---|
-| `/overhoor/` | Overhoor |
+| `/grootheden-eenheden/` | Grootheden en eenheden *(voorheen Overhoor)* |
 | `/modelleren/` | Modelleren |
 | `/formules-omschrijven/` | Kies een oefenmodus *(keuzepagina, hero)* |
 | `/formules-omschrijven/uitleg/` | Leren omschrijven |
@@ -310,7 +310,7 @@ Waar het nummer staat:
 - **Tools met een eigen build** (Videometen, Modelleren, CircuitFlow, Systeembord, CircuitSketch): het veld `version` in de `package.json` van de tool. Videometen leest het daaruit voor de help en de projectbestanden; zet het nummer nergens anders neer. Werk daarna de lockfile bij (`npm install --package-lock-only --ignore-scripts`), want die bevat het nummer ook.
 - **Statische tools** (losse HTML): het bestand `versie.js` in de map van de tool. Dat zet het nummer in de footer van elke pagina (in het element met `data-versie`). Een nieuwe pagina krijgt `<span data-versie></span>` achter de copyrightregel en `<script src="/<tool>/versie.js"></script>` vóór `</body>`.
 
-Stand op 2026-11-11, teruggerekend uit de commitgeschiedenis (eerste live versie = 1.0.0, daarna per `feat` minor en per `fix` patch; wijzigingen aan de hele site, zoals SEO en huisstijl, niet meegeteld): Formules omschrijven 1.11.0 (incl. getallenproef klas 3), CircuitSketch 1.8.0, CircuitFlow 1.5.1, Overhoor 1.3.0, Videometen 1.2.0, Systeembord 1.2.0, Significantie 1.2.0, Modelleren 2.1.0 (2.0 = de React-app), Bewegingsgrafieken 1.1.0, Voorvoegsels 1.0.0, EM-spectrum 1.0.0. Sinds 2026-11-21 ook Lorentzkracht 1.0.0 en HR-diagram 1.0.0. Sinds 2026-12-02 ook Raaklijn en oppervlakte 1.0.0.
+Stand op 2026-11-11, teruggerekend uit de commitgeschiedenis (eerste live versie = 1.0.0, daarna per `feat` minor en per `fix` patch; wijzigingen aan de hele site, zoals SEO en huisstijl, niet meegeteld): Formules omschrijven 1.11.0 (incl. getallenproef klas 3), CircuitSketch 1.8.0, CircuitFlow 1.5.1, Overhoor 1.3.0 (sinds 2026-12-02 Grootheden en eenheden, 1.3.1), Videometen 1.2.0, Systeembord 1.2.0, Significantie 1.2.0, Modelleren 2.1.0 (2.0 = de React-app), Bewegingsgrafieken 1.1.0, Voorvoegsels 1.0.0, EM-spectrum 1.0.0. Sinds 2026-11-21 ook Lorentzkracht 1.0.0 en HR-diagram 1.0.0. Sinds 2026-12-02 ook Raaklijn en oppervlakte 1.0.0.
 
 ### Pakketten en lockfile
 

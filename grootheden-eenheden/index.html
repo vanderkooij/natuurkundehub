@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grootheden en eenheden overhoren · NatuurkundeHub</title>
 <meta name="description" content="Oefen natuurkundige grootheden, symbolen en eenheden. Kies een lijst, beantwoord de vragen en krijg direct feedback.">
-<link rel="canonical" href="https://natuurkundehub.nl/overhoor/">
+<link rel="canonical" href="https://natuurkundehub.nl/grootheden-eenheden/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NatuurkundeHub">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:title" content="Grootheden en eenheden overhoren">
 <meta property="og:description" content="Oefen natuurkundige grootheden, symbolen en eenheden. Kies een lijst, beantwoord de vragen en krijg direct feedback.">
-<meta property="og:url" content="https://natuurkundehub.nl/overhoor/">
+<meta property="og:url" content="https://natuurkundehub.nl/grootheden-eenheden/">
 <meta property="og:image" content="https://natuurkundehub.nl/assets/og/hub.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="De homepage van NatuurkundeHub met de interactieve natuurkundetools.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/assets/logo/JK_dark.svg">
-<script src="/overhoor/data/grootheden.js"></script>
+<script src="/grootheden-eenheden/data/grootheden.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -185,7 +185,43 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
   background:var(--bg-card);border-radius:12px;border:1px solid var(--border-solid);
   padding:18px;margin-bottom:16px;
 }
-.cat-check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:10px}
+.cat-check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin-top:10px;align-items:start}
+/* eigen lijst: per onderwerp uitklappen en losse grootheden aan/uit */
+.cat-item{border:1px solid transparent;border-radius:10px;padding:2px 6px}
+.cat-item.open{grid-column:1/-1;border-color:var(--border-solid);background:var(--bg-secondary);padding:6px 10px 12px}
+.cat-kop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cat-kop .check-row{margin-bottom:0;flex:1;min-height:40px}
+.cat-open{font-family:var(--mono);font-size:11px;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid var(--border-solid);background:var(--bg-card);color:var(--text-muted);cursor:pointer;white-space:nowrap}
+.cat-open:hover{border-color:var(--accent-border);color:var(--accent)}
+.cat-open .pijl{display:inline-block;transition:transform .15s}
+.cat-item.open .cat-open .pijl{transform:rotate(90deg)}
+.cat-open.deels{color:var(--accent);border-color:var(--accent-border)}
+.rij-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rij-chip{font-family:var(--font);font-size:13px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--border-solid);background:var(--bg-card);color:var(--text-muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.rij-chip:hover{border-color:var(--accent-border)}
+.rij-chip .sym{font-family:'STIX Two Text',Georgia,serif;font-style:italic;font-size:15px}
+.rij-chip.aan{border-color:var(--accent);background:var(--accent-dim);color:var(--text)}
+.rij-chip.aan::before{content:'✓';color:var(--accent);font-weight:700}
+.rij-hint{font-size:12px;color:var(--text-muted);margin-top:8px}
+.deel-rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-solid)}
+.deel-melding{font-size:13px;color:var(--text-secondary)}
+.deel-link{flex:1 1 260px;min-width:0;font-family:var(--mono);font-size:12px;padding:7px 10px;border:1px solid var(--border-solid);border-radius:6px;background:var(--bg);color:var(--text)}
+.gedeeld{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:14px;color:var(--text)}
+/* uitleg */
+dialog.help{border:1px solid var(--border-solid);border-radius:16px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;background:var(--bg-card);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6}
+dialog.help::backdrop{background:rgba(10,14,20,.6)}
+.help .hd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:var(--bg-card);border-bottom:1px solid var(--border-solid)}
+.help .hd h2{font-size:19px;font-weight:700}
+.help .x{font:inherit;font-size:22px;line-height:1;border:1.5px solid var(--border-solid);background:transparent;color:var(--text);width:44px;height:44px;border-radius:10px;cursor:pointer}
+.help .x:hover{border-color:var(--accent)}
+.help .bd{padding:4px 20px 22px}
+.help h3{font-size:16px;font-weight:700;margin:20px 0 6px}
+.help p,.help li{max-width:64ch;color:var(--text-secondary)}
+.help p{margin:6px 0}
+.help ul,.help ol{margin:6px 0;padding-left:22px}
+.help li{margin:5px 0}
+.help b{color:var(--text)}
+.help kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--border-solid);border-bottom-width:2px;border-radius:4px;padding:0 5px}
 .cat-btn-row{display:flex;gap:8px;margin:8px 0}
 .cat-toggle-btn{
   font-family:var(--mono);font-size:11px;padding:5px 14px;border-radius:6px;
@@ -367,6 +403,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 }
 </style>
 <link rel="stylesheet" href="/assets/about.css">
+<link rel="stylesheet" href="/assets/toolmenu.css">
 </head>
 <body>
 
@@ -380,9 +417,22 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <span class="app-title">NatuurkundeHub</span>
     </a>
     <span style="color:var(--text-muted);font-size:15px">›</span>
-    <span style="color:var(--text-muted);font-size:15px;font-weight:600">Overhoor</span>
+    <span style="color:var(--text-muted);font-size:15px;font-weight:600">Grootheden en eenheden</span>
   </div>
   <div style="display:flex;align-items:center;gap:8px">
+    <div class="toolmenu">
+      <button class="toolmenu-knop" type="button" aria-expanded="false" aria-controls="toolmenu" aria-label="Menu" title="Menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </button>
+      <div class="toolmenu-lijst" id="toolmenu" role="menu" hidden>
+        <button class="toolmenu-item" role="menuitem" type="button" data-actie="uitleg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>
+          Uitleg</button>
+        <button class="toolmenu-item" role="menuitem" type="button" data-actie="over">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+          Over deze tool</button>
+      </div>
+    </div>
     <button class="theme-toggle" onclick="toggleTheme()" title="Wissel thema" id="theme-btn">🌙</button>
     <div class="nav">
       <button class="nav-btn active" data-panel="settings" onclick="showPanel('settings')">Instellingen</button>
@@ -394,10 +444,11 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 
 <div class="main">
 
-<h1 class="tool-name">Overhoor</h1>
+<h1 class="tool-name">Grootheden en eenheden</h1>
 
 <!-- SETTINGS PANEL -->
 <div class="panel active" id="panel-settings">
+  <div class="gedeeld" id="gedeeld" hidden></div>
   <div class="section-title amber">Kies je niveau</div>
   <div class="level-selector">
     <button class="lv-btn active" data-lv="ob" onclick="setLevel('ob')">Onderbouw</button>
@@ -469,6 +520,12 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <button class="cat-toggle-btn" onclick="selectVisibleCats(false)">Alles uit</button>
     </div>
     <div class="cat-check-grid" id="cat-checks"></div>
+    <div class="rij-hint">Klik op <b>… van … ▸</b> naast een onderwerp om zelf te kiezen welke grootheden je oefent.</div>
+    <div class="deel-rij">
+      <button class="cat-toggle-btn" type="button" onclick="deelLijst()">Deel deze lijst als link</button>
+      <span class="deel-melding" id="deel-melding" aria-live="polite"></span>
+      <input class="deel-link" id="deel-link" readonly hidden aria-label="Link naar deze lijst">
+    </div>
   </div>
 
   <button class="start-btn" onclick="startQuiz()">Starten met oefenen</button>
@@ -492,7 +549,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
   <div id="list-area"></div>
 </div>
 
-  <section class="about">
+  <section class="about" id="over">
     <details>
       <summary><h2>Over deze tool: grootheden en eenheden overhoren</h2></summary>
       <div class="about-body">
@@ -504,6 +561,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
         <li><strong>Compleet:</strong> je typt symbool en eenheidssymbool allebei.</li>
         <li><strong>Omgekeerd:</strong> je ziet symbool en eenheid en noemt de grootheid.</li>
         <li><strong>Zelf samenstellen:</strong> kies zelf wat je te zien krijgt en wat je invult, met open vragen of meerkeuze en eventueel een tijdslimiet.</li>
+        <li><strong>Je eigen lijst:</strong> klap een onderwerp open en kies zelf welke grootheden je oefent. Als docent deel je zo'n lijst met één link.</li>
         </ul>
         <h3>Welke grootheden?</h3>
         <p>In de onderbouw gaat het om beweging, energie, stoffen, geluid, elektriciteit en warmte. Op havo en vwo komen daar de grootheden bij uit mechanica, golven en geluid, optica, elektriciteit en magnetisme, warmte en kernfysica. Je kiest zelf welke onderwerpen je meeneemt.</p>
@@ -535,9 +593,16 @@ let cats=[];
 let currentLevel='ob';
 let currentPreset='compleet';
 let selectedCats=null; // null = gebruik categorie-defaults
+let uitRijen=new Set(); // vaste sleutels van grootheden die binnen een aangevinkt onderwerp uit staan
+let openCats=new Set(); // uitgeklapte onderwerpen
 let activeInputId=null;
 
-function uid(){return Math.random().toString(36).slice(2,9)}
+// Vaste, korte sleutel per grootheid (onderwerp + naam + symbool), voor je eigen lijst en de deellink.
+function rijKey(catKey,r){
+  const s=catKey+'|'+(r.naam||'').split(';')[0].trim().toLowerCase()+'|'+(r.sym||'').split(';')[0].trim();
+  let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}
+  return h.toString(36).padStart(7,'0').slice(-6);
+}
 function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
 function normalize(s,keepCase){
@@ -598,8 +663,10 @@ function catDefaultChecked(key){
 }
 
 function init(){
-  cats=CATS_DATA.map(c=>({...c,rows:c.rows.map(r=>({id:uid(),...r}))}));
+  const gezien=new Set();
+  cats=CATS_DATA.map(c=>({...c,rows:c.rows.map(r=>{let id=rijKey(c.key,r);while(gezien.has(id))id+='x';gezien.add(id);return{id,...r};})}));
   restoreSettings();
+  leesGedeeldeLijst();
   renderCatChecks();
 }
 
@@ -608,28 +675,110 @@ function setLevel(lv){
   currentLevel=lv;
   document.querySelectorAll('.lv-btn').forEach(b=>b.classList.toggle('active',b.dataset.lv===lv));
   // Onder- en bovenbouw hebben andere categorie-keys: bij wisseling terug naar defaults.
-  if(schemeChanged)selectedCats=null;
+  if(schemeChanged){selectedCats=null;uitRijen=new Set();openCats=new Set();}
   renderCatChecks();
   if(document.getElementById('panel-lijst').classList.contains('active'))renderList();
 }
 
+// F_z → F met onderschrift z
+function symHtml(t){return escHtml(t).replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>');}
+// Let op: een half aangevinkt vakje (indeterminate) telt in Chrome niet mee voor :checked, dus .checked uitlezen.
+function gekozenCats(){return Array.from(document.querySelectorAll('.cat-chk')).filter(c=>c.checked).map(c=>c.value);}
+function catAan(key){return selectedCats?selectedCats.has(key):catDefaultChecked(key);}
 function renderCatChecks(){
   const div=document.getElementById('cat-checks');
   div.innerHTML=schemeCats().map(c=>{
-    const checked=selectedCats?selectedCats.has(c.key):catDefaultChecked(c.key);
+    const rows=rowsForCatKey(c.key);
+    const aan=catAan(c.key)?rows.filter(r=>!uitRijen.has(r.id)):[];
+    const checked=aan.length>0, open=openCats.has(c.key), deels=checked&&aan.length<rows.length;
     return `
-    <label class="check-row" style="margin-bottom:4px">
-      <input type="checkbox" class="cat-chk" value="${c.key}"${checked?' checked':''} onchange="updateSelectedCats()"> ${escHtml(c.label)}
-    </label>`;}).join('');
+    <div class="cat-item${open?' open':''}">
+      <div class="cat-kop">
+        <label class="check-row">
+          <input type="checkbox" class="cat-chk" value="${c.key}"${checked?' checked':''} data-deels="${deels?1:0}" onchange="toggleCat(this)"> ${escHtml(c.label)}
+        </label>
+        <button type="button" class="cat-open${deels?' deels':''}" aria-expanded="${open}" title="Kies zelf welke grootheden" onclick="toggleOpen('${c.key}')">${aan.length} van ${rows.length} <span class="pijl">▸</span></button>
+      </div>
+      ${open?`<div class="rij-chips">${rows.map(r=>{const on=checked&&!uitRijen.has(r.id);
+        return `<button type="button" class="rij-chip${on?' aan':''}" aria-pressed="${on}" onclick="toggleRij('${c.key}','${r.id}')">${escHtml(displayVal(r.naam))} <span class="sym">${symHtml(displayVal(r.sym))}</span></button>`;}).join('')}</div>`:''}
+    </div>`;}).join('');
+  div.querySelectorAll('.cat-chk').forEach(el=>{el.indeterminate=el.dataset.deels==='1';});
 }
 
 function updateSelectedCats(){
-  selectedCats=new Set(Array.from(document.querySelectorAll('.cat-chk:checked')).map(c=>c.value));
+  selectedCats=new Set(gekozenCats());
+}
+// Vinkje bij een onderwerp: alles van dat onderwerp aan of uit.
+function toggleCat(el){
+  rowsForCatKey(el.value).forEach(r=>uitRijen.delete(r.id));
+  updateSelectedCats();renderCatChecks();saveSettings();verbergDeel();
+}
+function toggleOpen(key){
+  if(openCats.has(key))openCats.delete(key);else openCats.add(key);
+  renderCatChecks();
+}
+// Eén grootheid aan of uit. Staat het onderwerp uit, dan gaat het aan met alleen deze grootheid.
+function toggleRij(key,id){
+  const rows=rowsForCatKey(key);
+  if(!selectedCats)updateSelectedCats();
+  if(!catAan(key)||rows.every(r=>uitRijen.has(r.id))){
+    rows.forEach(r=>{if(r.id!==id)uitRijen.add(r.id);else uitRijen.delete(r.id);});
+    selectedCats.add(key);
+  }else{
+    if(uitRijen.has(id))uitRijen.delete(id);else uitRijen.add(id);
+    if(rows.every(r=>uitRijen.has(r.id))){selectedCats.delete(key);rows.forEach(r=>uitRijen.delete(r.id));}
+  }
+  renderCatChecks();saveSettings();verbergDeel();
 }
 
 function selectVisibleCats(v){
+  schemeCats().forEach(c=>rowsForCatKey(c.key).forEach(r=>uitRijen.delete(r.id)));
   document.querySelectorAll('.cat-chk').forEach(c=>c.checked=v);
-  updateSelectedCats();
+  updateSelectedCats();renderCatChecks();saveSettings();verbergDeel();
+}
+
+/* ── Lijst delen via een link ── */
+function verbergDeel(){const m=document.getElementById('deel-melding'),l=document.getElementById('deel-link');if(m)m.textContent='';if(l)l.hidden=true;}
+function deelLijst(){
+  const rows=activeRowsForQuiz(), m=document.getElementById('deel-melding'), inp=document.getElementById('deel-link');
+  if(!rows.length){m.textContent='Kies eerst minstens één grootheid.';inp.hidden=true;return}
+  const u=new URL(location.origin+location.pathname);
+  u.searchParams.set('niveau',currentLevel);
+  if(PRESETS[currentPreset])u.searchParams.set('vraag',currentPreset);
+  u.searchParams.set('lijst',[...new Set(rows.map(r=>r.id))].join('.'));
+  const link=u.toString(), n=new Set(rows.map(r=>r.id)).size;
+  inp.value=link;inp.hidden=false;
+  const klaar=t=>{m.textContent=t;};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(()=>klaar(`Link gekopieerd: ${n} ${n===1?'grootheid':'grootheden'}.`),()=>{klaar('Kopieer de link hiernaast:');inp.select();});
+  }else{klaar('Kopieer de link hiernaast:');inp.select();}
+}
+// Geopend via een gedeelde link (?lijst=...): precies die grootheden aanzetten.
+function leesGedeeldeLijst(){
+  const qs=new URLSearchParams(location.search), lijst=qs.get('lijst');
+  if(!lijst)return;
+  const niv=qs.get('niveau');
+  if(['ob','hv','vw'].includes(niv)){currentLevel=niv;document.querySelectorAll('.lv-btn').forEach(b=>b.classList.toggle('active',b.dataset.lv===niv));}
+  const wil=new Set(lijst.split('.').filter(Boolean));
+  selectedCats=new Set();uitRijen=new Set();openCats=new Set();
+  let n=0;const gevonden=new Set();
+  schemeCats().forEach(c=>{
+    const rows=rowsForCatKey(c.key), raak=rows.filter(r=>wil.has(r.id));
+    if(!raak.length)return;
+    selectedCats.add(c.key);raak.forEach(r=>gevonden.add(r.id));
+    rows.forEach(r=>{if(!wil.has(r.id))uitRijen.add(r.id);});
+    if(raak.length<rows.length)openCats.add(c.key);
+  });
+  n=gevonden.size;
+  const vraag=qs.get('vraag');if(PRESETS[vraag])setPreset(vraag);
+  const b=document.getElementById('gedeeld');
+  if(n){
+    b.innerHTML=`<span>Je oefent een gedeelde lijst met <b>${n}</b> ${n===1?'grootheid':'grootheden'}. Je kunt hem hieronder nog aanpassen.</span><button class="qbtn primary" type="button" onclick="startQuiz()">Meteen starten</button>`;
+  }else{
+    b.innerHTML='<span>Deze link bevat geen grootheden die (nog) in de tool staan. Kies hieronder zelf.</span>';
+    selectedCats=null;uitRijen=new Set();
+  }
+  b.hidden=false;
 }
 
 function markPreset(name){
@@ -679,7 +828,9 @@ function saveSettings(){
     shuffle:document.getElementById('shuffle').checked,
     useTimer:document.getElementById('use-timer').checked,
     timerSec:document.getElementById('timer-sec').value,
-    cats:Array.from(document.querySelectorAll('.cat-chk:checked')).map(c=>c.value)};
+    cats:gekozenCats(),
+    uit:[...uitRijen]};
+  /* sleutel heet nog naar de oude naam Overhoor, zodat opgeslagen instellingen blijven werken */
   try{localStorage.setItem('nh-overhoor-settings',JSON.stringify(s))}catch(e){}
 }
 
@@ -698,6 +849,7 @@ function restoreSettings(){
     const kept=s.cats.filter(k=>valid.has(k));
     selectedCats=kept.length?new Set(kept):null;
   }
+  if(Array.isArray(s.uit))uitRijen=new Set(s.uit);
   if(Array.isArray(s.show)&&Array.isArray(s.ask)){
     FIELDS.forEach(f=>{
       document.getElementById('show-'+f).checked=s.show.includes(f);
@@ -737,6 +889,7 @@ function renderList(){
 
 function practiceCat(key){
   selectedCats=new Set([key]);
+  rowsForCatKey(key).forEach(r=>uitRijen.delete(r.id));
   renderCatChecks();
   startQuiz();
 }
@@ -746,8 +899,8 @@ function practiceCat(key){
 let Q={};let timerInt=null;let mcAnswers={};
 
 function activeRowsForQuiz(){
-  const checked=Array.from(document.querySelectorAll('.cat-chk:checked')).map(c=>c.value);
-  return checked.flatMap(k=>rowsForCatKey(k));
+  const checked=gekozenCats();
+  return checked.flatMap(k=>rowsForCatKey(k)).filter(r=>!uitRijen.has(r.id));
 }
 function allPoolRows(){return cats.flatMap(c=>c.rows);}
 function levelPoolRows(){const lv=levelsFor(currentLevel);return cats.flatMap(c=>c.rows.filter(r=>lv.includes(r.lv)));}
@@ -1002,13 +1155,61 @@ function toggleTheme(){
 })();
 
 init();
+
+/* ── Menu rechtsboven: uitleg en over deze tool (venster staat onder dit script) ── */
+document.addEventListener('DOMContentLoaded',function(){
+  const d=document.getElementById('helpdlg');
+  let terug=null;
+  function open(){terug=document.activeElement;if(d.showModal)d.showModal();else d.setAttribute('open','');}
+  document.getElementById('helpx').onclick=()=>d.close();
+  d.addEventListener('click',e=>{if(e.target===d)d.close();});
+  d.addEventListener('close',()=>{if(terug&&terug.focus)terug.focus();});
+  document.addEventListener('toolmenu:uitleg',open);
+  document.addEventListener('toolmenu:over',()=>{
+    const o=document.getElementById('over'),det=o&&o.querySelector('details');
+    if(det)det.open=true;if(o)o.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
 </script>
+<dialog class="help" id="helpdlg" aria-labelledby="helptitle">
+  <div class="hd"><h2 id="helptitle">Uitleg</h2><button class="x" id="helpx" type="button" aria-label="Sluiten">×</button></div>
+  <div class="bd">
+    <h3>Zo oefen je</h3>
+    <ol>
+      <li>Kies je <b>niveau</b>: onderbouw, havo of vwo.</li>
+      <li>Kies <b>hoe</b> je oefent: alleen symbolen, alleen eenheden, allebei (compleet), of omgekeerd: je ziet symbool en eenheid en noemt de grootheid.</li>
+      <li>Kies de <b>onderwerpen</b> en klik op <b>Starten met oefenen</b>.</li>
+    </ol>
+    <p><kbd>Enter</kbd> controleert je antwoord en gaat naar de volgende vraag. Bij meerkeuze kies je met <kbd>1</kbd> tot en met <kbd>4</kbd>. Weet je het niet, klik dan op <b>Weet ik niet</b>: je ziet meteen het goede antwoord.</p>
+
+    <h3>Je eigen lijst samenstellen</h3>
+    <p>Naast elk onderwerp staat hoeveel grootheden je oefent, bijvoorbeeld <b>7 van 9 ▸</b>. Klik daarop en zet losse grootheden aan of uit. Het vinkje voor het onderwerp zet in één keer alles aan of uit. Je keuze wordt op dit apparaat onthouden.</p>
+
+    <h3>Een lijst delen (voor docenten)</h3>
+    <p>Stel je lijst samen en klik op <b>Deel deze lijst als link</b>. De link wordt gekopieerd en bevat precies die grootheden, het niveau en de manier van oefenen. Zet hem in de ELO of in een bericht: wie de link opent, oefent meteen jouw lijst.</p>
+
+    <h3>Fouten herhalen</h3>
+    <p>Na een ronde kun je de vragen die fout gingen opnieuw oefenen, net zo lang tot alles goed is.</p>
+
+    <h3>Let op hoofdletters en tekens</h3>
+    <ul>
+      <li>Bij symbolen telt een hoofdletter: <i>p</i> is druk, <i>P</i> is vermogen. Bij eenheden ook: Pa is pascal.</li>
+      <li>Tekens die niet op je toetsenbord staan (Ω, µ, Δ, λ en meer) kies je met de knopjes onder het invulvak.</li>
+      <li>Een kwadraat mag je ook typen als ^2: m/s^2 wordt m/s².</li>
+    </ul>
+
+    <h3>Alles op een rij</h3>
+    <p>Onder <b>Lijst</b> bovenaan staan alle grootheden van je niveau met symbool en eenheid. Die lijst kun je ook afdrukken.</p>
+  </div>
+</dialog>
+
 <footer style="text-align:center;padding:32px 0;border-top:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--text-muted);margin-top:40px;position:relative;z-index:1;">
   <img src="/assets/logo/JK_black.svg" alt="JK logo" class="footer-logo" style="height:24px;opacity:0.3;display:block;margin:0 auto 8px;">
   Jop van der Kooij · NatuurkundeHub · © 2026<span data-versie></span>
   <div style="margin-top:8px">Feedback of een bug gevonden? <a href="/contact/" style="color:var(--accent);text-decoration:none">Laat het weten →</a></div>
 </footer>
 
-<script src="/overhoor/versie.js"></script>
+<script src="/assets/toolmenu.js"></script>
+<script src="/grootheden-eenheden/versie.js"></script>
 </body>
 </html>

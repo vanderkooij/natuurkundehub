@@ -1,7 +1,7 @@
 # Ideeën voor nieuwe apps
 
 ## Afgerond
-- [x] Overhoor-app
+- [x] Grootheden en eenheden (eerst Overhoor-app; nieuwe naam en adres `/grootheden-eenheden/` op 2026-12-02, `/overhoor/` stuurt door). Versie 1.4.0: per onderwerp uitklappen en losse grootheden kiezen (onthouden op het apparaat), lijst delen via een link (`?niveau=…&vraag=…&lijst=…`, vaste sleutel per grootheid), menu rechtsboven met uitleg en Over deze tool.
 - [x] CircuitSketch (sketch-circuit-draw)
 - [x] Modelleren
 - [x] Formules omschrijven — leerling krijgt een formule en moet deze omschrijven naar een opgegeven grootheid
