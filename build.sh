@@ -60,6 +60,10 @@ cp -r voorvoegsels dist/voorvoegsels
 # Kopieer Bewegingsgrafieken (statische HTML)
 cp -r bewegingsgrafieken dist/bewegingsgrafieken
 
+# Kopieer Raaklijn en oppervlakte (statische HTML, gemaakt door Gijs Koetsenruijter; tests/ hoort niet op de site)
+cp -r raaklijn-oppervlakte dist/raaklijn-oppervlakte
+rm -rf dist/raaklijn-oppervlakte/tests
+
 # Kopieer de EM-spectrumverkenner (statische HTML, met infopagina in over/)
 cp -r em-spectrum dist/em-spectrum
 

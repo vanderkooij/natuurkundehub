@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raaklijnmethode en gelijke oppervlakken oefenen · NatuurkundeHub</title>
+<meta name="description" content="Oefen de raaklijnmethode in x,t- en v,t-diagrammen en schat de gemiddelde snelheid met gelijke oppervlakken. Met aflezen, significante cijfers en feedback per stap.">
+<link rel="canonical" href="https://natuurkundehub.nl/raaklijn-oppervlakte/oefenen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NatuurkundeHub">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Raaklijnmethode en gelijke oppervlakken oefenen">
+<meta property="og:description" content="Oefen de raaklijnmethode in x,t- en v,t-diagrammen en schat de gemiddelde snelheid met gelijke oppervlakken. Met aflezen, significante cijfers en feedback per stap.">
+<meta property="og:url" content="https://natuurkundehub.nl/raaklijn-oppervlakte/oefenen/">
+<meta property="og:image" content="https://natuurkundehub.nl/assets/og/hub.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="De homepage van NatuurkundeHub met de interactieve natuurkundetools.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo/JK_dark.svg" id="favicon">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<script>
+/* thema vóór de eerste weergave zetten (geen flits) */
+(function(){var s=null;try{s=localStorage.getItem('nh-theme')}catch(e){}
+document.documentElement.setAttribute('data-theme',s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f9fa;--bg-primary-rgb:248,249,250;--bg-card:#ffffff;
+  --accent:#0BB5C8;--accent-dim:rgba(11,181,200,0.08);--accent-border:rgba(11,181,200,0.2);
+  --amber:#D4923A;--amber-dim:rgba(212,146,58,0.1);--amber-border:rgba(212,146,58,0.45);
+  --red:#dc2626;--red-dim:rgba(220,38,38,0.07);--red-border:rgba(220,38,38,0.3);
+  --violet:#8b5cf6;
+  --text:#1A1A2E;--text-secondary:#2d2d4a;--text-muted:#64748b;
+  --border:rgba(11,181,200,0.12);--border-solid:#d4e8ec;
+  --font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;--math:'STIX Two Text','Cambria Math',Georgia,serif;--radius:14px;
+  /* grafiekpapier: drie diktes roosterlijnen */
+  --papier:#ffffff;--rooster1:rgba(11,140,160,0.13);--rooster2:rgba(11,140,160,0.24);--rooster3:rgba(11,140,160,0.45);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--bg-primary-rgb:15,17,23;--bg-card:#1c2333;
+  --accent-dim:rgba(11,181,200,0.1);--accent-border:rgba(11,181,200,0.25);
+  --amber-dim:rgba(212,146,58,0.12);--amber-border:rgba(212,146,58,0.5);
+  --red:#f87171;--red-dim:rgba(248,113,113,0.1);--red-border:rgba(248,113,113,0.35);
+  --violet:#a78bfa;
+  --text:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#7c8aa0;
+  --border:rgba(11,181,200,0.08);--border-solid:#1e2d44;
+  --papier:#161d2b;--rooster1:rgba(11,181,200,0.10);--rooster2:rgba(11,181,200,0.19);--rooster3:rgba(11,181,200,0.38);
+}
+html{font-size:16px}
+/* Groot scherm (digibord, full-hd laptop): alles een slag groter. */
+@media (min-width:1600px) and (min-height:900px){html{font-size:18px}}
+@media (min-width:2200px) and (min-height:1200px){html{font-size:21px}}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(11,181,200,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(11,181,200,0.05) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+[hidden]{display:none!important}
+
+/* header */
+.theme-toggle{background:transparent;border:1px solid var(--border-solid);border-radius:8px;width:40px;height:40px;cursor:pointer;font-size:16px;color:var(--text-muted);transition:all .2s;line-height:1}
+.theme-toggle:hover{border-color:var(--accent-border);color:var(--accent)}
+.app-header{background:rgba(255,255,255,0.6);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 32px;display:flex;align-items:center;justify-content:space-between;min-height:68px}
+[data-theme="dark"] .app-header{background:rgba(15,17,23,0.6)}
+.header-left{display:flex;align-items:center;gap:12px;min-width:0}
+.header-logo{height:30px;opacity:.9}
+.app-title{font-size:17px;font-weight:700;color:var(--text);letter-spacing:-0.3px;text-decoration:none}
+.app-title span{color:var(--accent)}
+.crumb{color:var(--text-muted);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+a.crumb:hover{color:var(--accent)}
+.tool-name{text-align:center;font-size:clamp(26px,3.4vw,38px);font-weight:700;letter-spacing:-1px;line-height:1;color:var(--text);padding:22px 0 16px;position:relative;z-index:1}
+
+/* balk met keuzes */
+.oefen{position:relative;z-index:1;max-width:min(1700px,100%);margin:0 auto;padding:0 24px}
+.balk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px}
+.seg{display:inline-flex;border:1.5px solid var(--border-solid);border-radius:999px;background:var(--bg-card);padding:3px;gap:2px}
+.seg label{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;font-size:.9rem;font-weight:600;color:var(--text-secondary);cursor:pointer;user-select:none}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1.5px solid var(--border-solid);border-radius:999px;background:var(--bg-card);color:var(--text-secondary);font-size:.9rem;font-weight:600;cursor:pointer;user-select:none;transition:border-color .15s,background .15s}
+.chip:hover{border-color:var(--accent-border);color:var(--text)}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip .vink{width:16px;height:16px;border:1.5px solid var(--text-muted);border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center}
+.chip:has(input:checked){border-color:var(--accent);background:var(--accent-dim);color:var(--text)}
+.chip:has(input:checked) .vink{background:var(--accent);border-color:var(--accent)}
+.chip:has(input:checked) .vink::after{content:'';width:8px;height:4px;border:2px solid #fff;border-top:none;border-right:none;transform:rotate(-45deg) translate(1px,-1px)}
+.chip:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.knop{font:inherit;font-size:.9rem;font-weight:600;min-height:40px;padding:0 16px;border-radius:10px;border:1.5px solid var(--border-solid);background:var(--bg-card);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:border-color .15s,background .15s;white-space:nowrap}
+.knop:hover:not(:disabled){border-color:var(--accent)}
+.knop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.knop:disabled{opacity:.45;cursor:not-allowed}
+.knop .vraag{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.knop.hoofd{background:var(--accent);border-color:var(--accent);color:#fff}
+.knop.hoofd:hover:not(:disabled){filter:brightness(1.08)}
+.knop.pen{background:var(--amber);border-color:var(--amber);color:#fff}
+.knop.pen:hover:not(:disabled){filter:brightness(1.06)}
+.balk .rechtsaf{margin-left:auto}
+
+/* het oefenscherm: grafiek links, opdracht en feedback rechts */
+.kaart{background:var(--bg-card);border:1.5px solid var(--border-solid);border-radius:var(--radius);padding:14px;box-shadow:0 2px 12px rgba(11,181,200,0.05)}
+.stage{--h:clamp(380px,calc(100dvh - 250px),1000px);display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,27vw,30rem);gap:16px;align-items:stretch}
+.fig{position:relative;height:var(--h);border-radius:10px;overflow:hidden;border:1px solid var(--border-solid);background:var(--papier)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.rechts{height:var(--h);display:flex;flex-direction:column;min-width:0}
+.kop{display:flex;gap:10px;align-items:flex-start}
+#opdracht{flex:1;font-size:1.08rem;font-weight:600;line-height:1.4}
+#context{color:var(--text-muted);font-size:.85rem;margin-top:3px}
+.steps{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 8px}
+.steps span{font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--accent-dim);color:var(--text-muted);border:1px solid transparent}
+.steps span.on{background:var(--accent);color:#fff}
+.steps span.af{color:var(--accent);border-color:var(--accent-border);background:transparent}
+#status{font-size:.92rem;line-height:1.45;margin:0 0 10px;color:var(--text-secondary)}
+#status.warn{color:var(--text);background:var(--amber-dim);border-left:3px solid var(--amber);padding:6px 10px;border-radius:0 8px 8px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools .knop{min-height:44px}
+#hoek{font-family:var(--mono);font-size:.85rem;color:var(--text-muted);min-width:5.5em;text-align:center}
+.scroll{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:12px;padding-right:4px;display:flex;flex-direction:column;gap:12px}
+#tally{margin-top:auto;padding-top:8px;font-size:.8rem;color:var(--text-muted);font-family:var(--mono)}
+
+/* invoer en uitwerking */
+.blok{border:1px solid var(--border-solid);border-radius:12px;padding:12px 14px}
+.blok h2{font-size:.95rem;font-weight:700;margin-bottom:6px}
+.velden{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:4px 0 10px}
+.velden h3{grid-column:1/-1;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.veld{display:flex;align-items:center;gap:6px;font-family:var(--math);font-size:1rem}
+.veld.breed{grid-column:1/-1}
+.veld .lbl{min-width:2.6em;white-space:nowrap}
+.veld input{font:1rem var(--font);width:100%;min-width:0;min-height:42px;padding:0 10px;border:1.5px solid var(--border-solid);border-radius:8px;background:var(--bg);color:var(--text)}
+.veld input:focus{outline:none;border-color:var(--accent)}
+.veld .eh{font-family:var(--font);font-size:.85rem;color:var(--text-muted);white-space:nowrap}
+.acties{display:flex;flex-wrap:wrap;gap:8px}
+#frmmsg{color:var(--text);font-weight:600;font-size:.88rem;margin-top:6px;min-height:1.2em}
+.small{font-size:.84rem;color:var(--text-muted);margin:4px 0 6px;line-height:1.45}
+.v{font-family:var(--math);font-style:italic}
+.m{font-family:var(--math)}
+sub{font-size:.7em}
+.eq{font-family:var(--math);font-size:1rem;margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
+.eq.big{font-size:1.06rem;margin-top:10px}
+.eq b{font-weight:600;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;white-space:nowrap}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 5px 1px}
+.frac>span:last-child{padding:1px 5px 0}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:.88rem}
+td{padding:5px 0;border-bottom:1px solid var(--border-solid)}
+td+td{text-align:right;font-family:var(--mono);font-size:.82rem;white-space:nowrap;padding-left:10px}
+.verdict{border-radius:10px;padding:9px 12px;font-weight:600;font-size:.92rem;line-height:1.45;margin-top:6px}
+.verdict.good{background:var(--accent-dim);border:1px solid var(--accent-border)}
+.verdict.ok{background:var(--amber-dim);border:1px solid var(--amber-border)}
+.verdict.bad{background:var(--red-dim);border:1px solid var(--red-border)}
+ul.check{list-style:none;margin:2px 0 8px}
+ul.check li{display:flex;gap:9px;padding:6px 0;border-bottom:1px solid var(--border-solid);font-size:.88rem;line-height:1.45}
+ul.check b.ic{flex:none;width:1.2em;text-align:center}
+li.ok b.ic{color:var(--accent)} li.bad b.ic{color:var(--red)} li.tip b.ic{color:var(--amber)}
+a.ulink{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+a.ulink:hover{text-decoration:underline}
+.vinkje{display:flex;align-items:center;gap:8px;min-height:40px;font-size:.88rem;cursor:pointer}
+.vinkje input{width:18px;height:18px;accent-color:var(--accent)}
+.legenda{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.78rem;color:var(--text-muted);margin-top:2px}
+.legenda i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:500}
+
+/* uitleg */
+dialog.help{border:1px solid var(--border-solid);border-radius:16px;padding:0;width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;background:var(--bg-card);color:var(--text);font-family:var(--font);font-size:1rem;line-height:1.6}
+dialog.help::backdrop{background:rgba(10,14,20,.6)}
+.help .hd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:var(--bg-card);border-bottom:1px solid var(--border-solid)}
+.help .hd h2{font-size:1.2rem;font-weight:700}
+.help .x{font:inherit;font-size:1.4rem;line-height:1;border:1.5px solid var(--border-solid);background:transparent;color:var(--text);width:44px;height:44px;border-radius:10px;cursor:pointer;flex:none}
+.help .x:hover{border-color:var(--accent)}
+.help nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px 0}
+.help nav a{font-size:.82rem;font-weight:600;color:var(--text-secondary);text-decoration:none;border:1px solid var(--border-solid);border-radius:99px;padding:4px 11px}
+.help nav a:hover{border-color:var(--accent);color:var(--accent)}
+.help .bd{padding:4px 20px 22px}
+.help h3{font-size:1.08rem;font-weight:700;margin:22px 0 6px;scroll-margin-top:80px}
+.help h3.flits{color:var(--accent)}
+.help p,.help li{max-width:66ch}
+.help p{margin:6px 0}
+.help ul,.help ol{margin:6px 0;padding-left:22px}
+.help li{margin:5px 0}
+.help .formula{font-family:var(--math);font-size:1.05em}
+.help .vb{margin:10px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-dim);border-radius:0 8px 8px 0}
+.help .let{margin:10px 0;padding:8px 12px;border-left:3px solid var(--amber);background:var(--amber-dim);border-radius:0 8px 8px 0}
+.help table{font-size:.92rem;max-width:420px}
+.help td+td{font-family:var(--font);font-size:.92rem;text-align:left;padding-left:16px}
+
+footer{text-align:center;padding:32px 0;border-top:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--text-muted);margin-top:40px;position:relative;z-index:1}
+footer img{height:24px;opacity:0.3;display:block;margin:0 auto 8px}
+footer a{color:var(--accent);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+/* Laag scherm (Chromebook, ~1366×650): toolnaam weg, hij staat al in de kruimel. */
+@media (max-height:760px){
+  .tool-name{display:none}
+  .oefen{padding-top:12px}
+  .app-header{min-height:58px}
+  .balk{margin-bottom:10px}
+  .kaart{padding:10px}
+  .stage{--h:clamp(360px,calc(100dvh - 156px),1000px)}
+  .steps{margin:8px 0 6px}
+}
+/* Smal scherm (telefoon, staand tablet): onder elkaar. */
+@media (max-width:900px){
+  .app-header{padding:0 14px}
+  .oefen{padding:0 12px}
+  .stage{grid-template-columns:1fr;--h:auto}
+  .fig{height:clamp(320px,72vw,560px)}
+  .rechts{height:auto}
+  .scroll{overflow:visible}
+  .balk .rechtsaf{margin-left:0}
+}
+@media (max-width:560px){.app-title,.header-left .crumb-sep:first-of-type,.crumb-sub{display:none}.velden{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="/assets/toolmenu.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+      <img id="header-logo" src="/assets/logo/JK_light.svg" alt="NatuurkundeHub logo" class="header-logo">
+      <span class="app-title">Natuurkunde<span>Hub</span></span>
+    </a>
+    <span class="crumb crumb-sep">›</span>
+    <a class="crumb" href="/raaklijn-oppervlakte/">Raaklijn en oppervlakte</a>
+    <span class="crumb crumb-sep crumb-sub">›</span>
+    <span class="crumb crumb-sub">Oefenen</span>
+  </div>
+  <div class="header-right" style="display:flex;align-items:center;gap:8px">
+    <div class="toolmenu">
+      <button class="toolmenu-knop" type="button" aria-expanded="false" aria-controls="toolmenu" aria-label="Menu" title="Menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </button>
+      <div class="toolmenu-lijst" id="toolmenu" role="menu" hidden>
+        <button class="toolmenu-item" role="menuitem" type="button" data-actie="uitleg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>
+          Uitleg</button>
+        <a class="toolmenu-item" role="menuitem" href="/raaklijn-oppervlakte/#over">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+          Over deze tool</a>
+        <button class="toolmenu-item" role="menuitem" type="button" data-actie="opnieuw">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>
+          Score op nul zetten</button>
+        <div class="toolmenu-scheid"></div>
+        <div class="toolmenu-maker">Gemaakt door<b>Gijs Koetsenruijter</b></div>
+      </div>
+    </div>
+    <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Wissel thema">🌙</button>
+  </div>
+</header>
+
+<h1 class="tool-name">Raaklijn en oppervlakte</h1>
+
+<div class="oefen">
+  <div class="balk" role="group" aria-label="Instellingen">
+    <div class="seg" role="radiogroup" aria-label="Oefening">
+      <label><input type="radio" name="soort" value="raak" checked>Raaklijnmethode</label>
+      <label><input type="radio" name="soort" value="timmer">Gemiddelde snelheid</label>
+    </div>
+    <label class="chip"><input id="o_self" type="checkbox"><span class="vink"></span>Zelf aflezen en berekenen</label>
+    <label class="chip" id="o_hard_wrap"><input id="o_hard" type="checkbox"><span class="vink"></span>Eenheden omrekenen</label>
+    <label class="chip" id="o_stap_wrap" title="Laat bij elke raaklijn stap voor stap zien hoe je de helling bepaalt"><input id="o_stap" type="checkbox"><span class="vink"></span>Stappen steeds voordoen</label>
+    <label class="chip" id="o_exam_wrap"><input id="o_exam" type="checkbox"><span class="vink"></span>Kleuren pas na vastzetten</label>
+    <button class="knop rechtsaf" id="helpbtn" type="button"><span class="vraag" aria-hidden="true">?</span>Uitleg</button>
+  </div>
+
+  <section class="kaart">
+    <div class="stage">
+      <div class="fig" id="fig"><canvas id="cv" aria-label="Grafiek op ruitjespapier"></canvas></div>
+      <div class="rechts">
+        <div class="kop">
+          <div style="flex:1" aria-live="polite"><p id="opdracht"></p><div id="context"></div></div>
+          <button class="knop" id="nieuw" type="button" title="Nieuwe opdracht">Nieuwe opdracht</button>
+        </div>
+        <div class="steps" id="steps"></div>
+        <p id="status" aria-live="polite"></p>
+        <div class="tools">
+          <button class="knop" id="min" type="button"></button>
+          <button class="knop" id="plus" type="button"></button>
+          <span id="hoek"></span>
+          <button class="knop pen" id="teken" type="button"></button>
+          <button class="knop" id="terug" type="button" title="Stap terug (Ctrl+Z)">↶ Stap terug</button>
+        </div>
+        <div class="scroll" id="scroll">
+          <section id="invoer" class="blok" hidden>
+            <h2>Jouw aflezing en berekening</h2>
+            <form id="frm" autocomplete="off" novalidate>
+              <div class="velden" id="velden"></div>
+              <div class="acties">
+                <button type="submit" class="knop hoofd">Controleer</button>
+                <button type="button" class="knop" id="andere">Kies andere punten</button>
+              </div>
+              <p id="frmmsg" aria-live="polite"></p>
+            </form>
+          </section>
+          <section id="result" hidden>
+            <div class="acties" style="margin-bottom:10px">
+              <button class="knop hoofd" id="volgende" type="button">Volgende opdracht</button>
+              <button class="knop" id="opnieuw" type="button">Opnieuw (zelfde grafiek)</button>
+            </div>
+            <div class="blok" id="oordeel"></div>
+            <div class="blok" id="uitwerking" style="margin-top:12px"></div>
+            <div style="margin-top:6px">
+              <button class="knop" id="herhaal" type="button" style="margin-bottom:4px">▶ Laat de stappen nog eens zien</button>
+              <label class="vinkje"><input type="checkbox" id="exact"> <span id="exactlbl">Toon de exacte raaklijn</span></label>
+              <label class="vinkje" id="modelWrap" hidden><input type="checkbox" id="model"> Toon ook de aflezing van de app</label>
+              <div class="legenda" id="legenda"></div>
+            </div>
+          </section>
+          <p id="tally"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog class="help" id="helpdlg" aria-labelledby="helptitle">
+  <div class="hd"><h2 id="helptitle">Uitleg</h2><button class="x" id="helpx" type="button" aria-label="Sluiten">×</button></div>
+  <nav aria-label="Onderdelen van de uitleg">
+    <a href="#u-raaklijn">Raaklijnmethode</a>
+    <a href="#u-oppervlakte">Gelijke oppervlakken</a>
+    <a href="#u-aflezen">Aflezen</a>
+    <a href="#u-significant">Significante cijfers</a>
+    <a href="#u-omrekenen">Eenheden omrekenen</a>
+    <a href="#u-bediening">Bediening</a>
+  </nav>
+  <div class="bd">
+
+    <h3 id="u-raaklijn">De raaklijnmethode</h3>
+    <p>In een <i>x</i>,<i>t</i>-diagram is de snelheid de <b>helling</b> van de grafiek: hoe steiler, hoe sneller. In een <i>v</i>,<i>t</i>-diagram is de helling de versnelling. Bij een kromme grafiek verandert de helling steeds. De helling op één tijdstip vind je met de <b>raaklijn</b>: een rechte lijn die de grafiek in dat punt alleen raakt.</p>
+    <ol>
+      <li>Zoek het tijdstip op de tijdas en ga recht omhoog naar de grafiek: dat is je punt.</li>
+      <li>Leg de liniaal op het punt en draai tot de lijn de grafiek daar alleen raakt, met aan beide kanten evenveel ruimte.</li>
+      <li>Kies twee punten óp de raaklijn die <b>zo ver mogelijk uit elkaar</b> liggen en goed af te lezen zijn: meestal waar de raaklijn de rand van het rooster of een as raakt.</li>
+      <li>Bereken de helling: <span class="formula"><i>v</i> = Δ<i>x</i> / Δ<i>t</i></span> in een <i>x</i>,<i>t</i>-diagram, of <span class="formula"><i>a</i> = Δ<i>v</i> / Δ<i>t</i></span> in een <i>v</i>,<i>t</i>-diagram. Δ is altijd eind min begin.</li>
+    </ol>
+    <p class="let"><b>Raaklijn op <i>t</i> = 0.</b> Dan heb je alleen de rechterkant van de grafiek. Een lijn van het beginpunt naar een later punt van de grafiek heet een <b>koorde</b>: die snijdt de grafiek twee keer en geeft de gemiddelde snelheid over dat stuk, niet de snelheid op <i>t</i> = 0. Bij een vertraagde beweging is de raaklijn op <i>t</i> = 0 steiler dan zo'n koorde.</p>
+
+    <h3 id="u-oppervlakte">Gemiddelde snelheid met gelijke oppervlakken</h3>
+    <p>De oppervlakte onder een <i>v</i>,<i>t</i>-diagram is de afgelegde afstand. Een horizontale lijn op de hoogte <i>v</i><sub>gem</sub> maakt een rechthoek met dezelfde oppervlakte, als wat er boven de lijn uitsteekt even groot is als wat er onder de lijn ontbreekt. Deze methode heet ook wel het <em>timmermansoog</em>.</p>
+    <ol>
+      <li>Trek tussen de twee tijdstippen een horizontale lijn door de grafiek.</li>
+      <li>Schuif de lijn tot de oppervlakte tussen grafiek en lijn <em>boven</em> de lijn even groot is als <em>onder</em> de lijn.</li>
+      <li>Lees de hoogte van de lijn af: dat is <i>v</i><sub>gem</sub>.</li>
+      <li>Bereken de afgelegde afstand: <span class="formula">Δ<i>x</i> = <i>v</i><sub>gem</sub> · Δ<i>t</i></span>.</li>
+    </ol>
+    <p>Na het vastzetten laat de app zien wat er vergeleken wordt. De getallen in het blauwe en het paarse vlak zijn de oppervlaktes boven en onder je lijn: hoe dichter bij elkaar, hoe beter. De gestippelde rechthoek heeft hoogte <i>v</i><sub>gem</sub> en breedte Δ<i>t</i>. Zijn blauw en paars even groot, dan is de oppervlakte van die rechthoek gelijk aan de oppervlakte onder de grafiek, en dat is de afgelegde afstand. De app rekent die oppervlaktes uit door de grafiek in heel veel smalle strookjes te verdelen en die op te tellen, net zoals je hokjes zou tellen.</p>
+
+    <h3 id="u-aflezen">Nauwkeurig aflezen</h3>
+    <ul>
+      <li>Kies punten op je raaklijn die <b>ver uit elkaar</b> liggen, het liefst op een kruising van roosterlijnen of op een as. Dan tellen kleine afleesfouten het minst.</li>
+      <li>Lees af tot op de <b>decimaal van de fijnste roosterlijnen</b>. Lopen de dunne lijntjes per 0,1 of 0,2 of 0,5 s, dan schrijf je tijden in tienden: 2,4 s. Lopen ze per 1 of 2 m, dan in hele meters: 14 m.</li>
+      <li>Je mag ook <b>één decimaal verder schatten</b> tussen twee lijntjes: een punt iets boven het lijntje van 1 m en ruim onder dat van 2 m lees je af als 1,6 m. Nog fijner kan niet.</li>
+      <li>Wees <b>consequent</b>: lees beide punten op dezelfde as even nauwkeurig af. Dus 1,6 m en 48,0 m, niet 1,6 m en 48 m.</li>
+      <li>Ligt een punt precies op een dikke lijn met een rond getal, schrijf de nul dan toch op: <b>2,0 s</b> en niet 2 s. Die nul laat zien dat je tot op 0,1 s nauwkeurig hebt afgelezen, en hij telt mee bij de significante cijfers.</li>
+    </ul>
+    <p class="vb"><b>Voorbeeld.</b> De fijne lijntjes lopen per 0,2 s en per 0,5 m. Je leest de punten (2,0 s; 4,6 m) en (10,0 s; 31,9 m) af. Dan is Δ<i>t</i> = 10,0 − 2,0 = 8,0 s en Δ<i>x</i> = 31,9 − 4,6 = 27,3 m.</p>
+
+    <h3 id="u-significant">Significante cijfers</h3>
+    <ul>
+      <li><b>Tellen:</b> begin bij het eerste cijfer dat geen nul is en tel alles daarna, ook nullen achteraan. 8,0 heeft er 2, 0,050 heeft er 2, 1200 heeft er 4. Wil je minder cijfers in een groot getal, gebruik dan een tienmacht: 1,2·10³ heeft er 2.</li>
+      <li><b>Delen en vermenigvuldigen:</b> het antwoord krijgt evenveel significante cijfers als de waarde met het <b>kleinste</b> aantal. Bij de raaklijn zijn dat Δ<i>x</i> (of Δ<i>v</i>) en Δ<i>t</i>. Bij gelijke oppervlakken zijn dat <i>v</i><sub>gem</sub> en Δ<i>t</i>.</li>
+      <li><b>Tel bij de verschillen.</b> Een verschil kan minder cijfers hebben dan de aflezingen zelf: 10,0 − 2,0 = 8,0 heeft er 2, terwijl 10,0 er 3 heeft.</li>
+    </ul>
+    <p class="vb"><b>Voorbeeld.</b> Δ<i>x</i> = 27,3 m (3 cijfers) en Δ<i>t</i> = 8,0 s (2 cijfers). <span class="formula"><i>v</i> = 27,3 / 8,0 = 3,41…</span> Het kleinste aantal is 2, dus <i>v</i> = <b>3,4 m/s</b>. Had je 2 en 10 opgeschreven in plaats van 2,0 en 10,0, dan was Δ<i>t</i> = 8 (1 cijfer) en kwam je op 3 m/s uit. Dat is te grof, want je hebt nauwkeuriger afgelezen.</p>
+
+    <h3 id="u-omrekenen">Eenheden omrekenen</h3>
+    <p>Bij <em>Eenheden omrekenen</em> staan op de assen eenheden als cm, mm, km, km/h, ms, min of h. Reken je antwoord om naar m/s, m/s² of m. Soms beginnen de assen ook niet bij 0: kijk dus goed naar de getallen.</p>
+    <table>
+      <tr><td>1 cm</td><td>0,01 m</td></tr>
+      <tr><td>1 mm</td><td>0,001 m</td></tr>
+      <tr><td>1 km</td><td>1000 m</td></tr>
+      <tr><td>km/h naar m/s</td><td>delen door 3,6</td></tr>
+      <tr><td>1 ms</td><td>0,001 s</td></tr>
+      <tr><td>1 min</td><td>60 s</td></tr>
+      <tr><td>1 h</td><td>3600 s</td></tr>
+    </table>
+    <p>Omrekenen verandert het aantal significante cijfers niet: 8,0 min = 4,8·10² s.</p>
+
+    <h3 id="u-bediening">Bediening</h3>
+    <ul>
+      <li><b>Raaklijn:</b> klik op het punt van de grafiek. Sleep daarna over de grafiek om de liniaal te draaien, of gebruik het scrollwiel, de knoppen of de pijltjestoetsen (met Shift: fijner). Klik of druk op Enter om de raaklijn te tekenen.</li>
+      <li><b>Gemiddelde snelheid:</b> sleep over de grafiek om de lijn te verschuiven, of gebruik het scrollwiel, de knoppen of de pijltjestoetsen. Klik of druk op Enter om de lijn vast te zetten.</li>
+      <li><b>Zelf aflezen en berekenen:</b> je kiest zelf twee punten op je raaklijn (ze klikken vast op de fijne roosterlijnen), leest ze af en rekent het antwoord uit. Daarna krijg je per stap te zien wat goed ging.</li>
+      <li><b>Stappen steeds voordoen:</b> bij de eerste raaklijn laat de app in vier stappen zien hoe je de helling bepaalt (punten kiezen, Δ op de verticale as, Δt, delen). Daarna alleen als je deze instelling aanzet of op <i>Laat de stappen nog eens zien</i> klikt. Klik op de grafiek om de stappen over te slaan.</li>
+      <li><b>Kleuren pas na vastzetten:</b> zoals op een toets moet je zelf inschatten of de oppervlakken even groot zijn.</li>
+    </ul>
+    <p class="small">Deze tool is gemaakt door Gijs Koetsenruijter en voor NatuurkundeHub in de huisstijl gezet.</p>
+  </div>
+</dialog>
+
+<canvas id="confetti" hidden></canvas>
+
+<footer>
+  <img id="footer-logo" src="/assets/logo/JK_black.svg" alt="JK logo" class="footer-logo">
+  Jop van der Kooij · NatuurkundeHub · © 2026<span data-versie></span>
+  <div style="margin-top:6px">Raaklijn en oppervlakte is gemaakt door Gijs Koetsenruijter</div>
+  <div style="margin-top:6px">Feedback of een bug? <a href="/contact/">Laat het weten →</a></div>
+</footer>
+
+<script>
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  var logo=document.getElementById('header-logo'),footerLogo=document.getElementById('footer-logo'),
+      btn=document.getElementById('theme-btn'),favicon=document.getElementById('favicon');
+  var donker=theme==='dark';
+  if(logo)logo.src=donker?'/assets/logo/JK_dark.svg':'/assets/logo/JK_light.svg';
+  if(footerLogo)footerLogo.src=donker?'/assets/logo/JK_white.svg':'/assets/logo/JK_black.svg';
+  if(favicon)favicon.href='/assets/logo/JK_dark.svg';
+  if(btn)btn.textContent=donker?'☀️':'🌙';
+}
+function toggleTheme(){
+  var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  try{localStorage.setItem('nh-theme',n)}catch(e){}
+  applyTheme(n);
+}
+applyTheme(document.documentElement.getAttribute('data-theme')||'light');
+</script>
+<script src="/raaklijn-oppervlakte/js/rekenen.js"></script>
+<script src="/raaklijn-oppervlakte/js/oefenen.js"></script>
+<script src="/assets/toolmenu.js"></script>
+<script src="/raaklijn-oppervlakte/versie.js"></script>
+</body>
+</html>
