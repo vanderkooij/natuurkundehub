@@ -98,7 +98,7 @@
 
 - [ ] **Lorentzkracht: spelelementen** (idee van leerlingen via Gijs). Meer dan alleen punten: met goede antwoorden iets vrijspelen, zoals een eigen achtergrond of lettertype ("skins"). Eerst uitwerken: wat speel je vrij, wanneer, en hoe bewaar je het op een Chromebook (alleen `localStorage`, dus per apparaat). Kan later ook voor de andere oefentools.
 - [ ] **HR-diagram: opdrachten in de tool zelf.** Nu staan de practicumopdrachten op de infopagina. Jop wil met Gijs uitwerken of ze in de tool komen, bijvoorbeeld als paneel naast het diagram met invulvakken. De zijbalk is daar al op voorbereid (secties per dataset).
-- [ ] **HR-diagram: toestemming NOVA voor de gegevens.** De bestanden HR 1 en HR 2 komen van astronomie.nl (NOVA); daar staat geen licentie bij. De Hipparcos-gegevens zelf zijn van ESA (CC BY-NC 3.0 IGO, met "Credit: ESA"). Even mailen met NOVA (astronomie.nl/contact-28) of hergebruik op de site mag.
+- [x] **HR-diagram: toestemming NOVA voor de gegevens.** Mail aan NOVA op 2026-11-21, geen antwoord. Op 2026-12-02 besloot Jop het HR-diagram toch op de site te zetten: de gegevens mogen gebruikt worden met vermelding van ESA, en die staat op `/hr-diagram/over/` (Credit: ESA, CC BY-NC 3.0 IGO), met NOVA als bron van de bestanden. Reageert NOVA alsnog met bezwaar, dan de tool weer uitzetten (regel in build.sh, tegel op de homepage).
 
 ### Overig
 - [ ] Onderzoeksvaardigheden app — ondersteuning bij practicumverslagen, variabelen, conclusies etc.
