@@ -198,6 +198,15 @@ Elke tool met een invoerveld normaliseert de invoer daarom vóór het parsen:
 
 Vaste testreeks bij een nieuwe invoerparser: `5000`, `5e3`, `5*10^3`, `5·10³`, `4,5·10⁻³` en `10³`. In `formules-omschrijven` staan hier zeven tests voor (`npm run test:formules`).
 
+## Geen externe bronnen (privacy)
+
+De site laadt niets van andere servers, zodat er geen IP-adressen van leerlingen naar derden gaan (AVG) en er geen cookiemelding nodig is.
+
+- **Lettertypes** staan in `assets/fonts/` (Space Grotesk, JetBrains Mono, STIX Two Text; SIL Open Font License). Elke pagina laadt ze met `<link rel="stylesheet" href="/assets/fonts/fonts.css">`, ook de Vite-apps. Nooit Google Fonts linken. Een nieuw lettertype of gewicht: ophalen bij Google Fonts en toevoegen aan `fonts.css`.
+- **Bibliotheken** (KaTeX 0.16.9, math.js 12.4.0) staan in `assets/lib/`. Geen CDN-links (jsDelivr, unpkg) in pagina's; Vite-apps bundelen hun pakketten zelf.
+- Wat tools in de browser bewaren (`localStorage`, `sessionStorage`) is alleen functioneel: thema, instellingen, scores. Geen analytics of trackingcookies toevoegen zonder eerst de privacyverklaring en een toestemmingsvraag te regelen.
+- De privacyverklaring staat op `/privacy/`. Pas hem aan als er iets verandert aan wat de site verzamelt (bijvoorbeeld een nieuw formulier).
+
 ## Contactformulier (Netlify Forms)
 
 Het contactformulier op `/contact/index.html` maakt gebruik van **Netlify Forms**.
@@ -263,6 +272,7 @@ Netlify Forms werkt alleen op de gedeployde site (niet op localhost). `netlify d
 | `/hr-diagram/` | Hertzsprung-Russelldiagram *(schermvullend; op een laag scherm valt de toolnaam weg, hij staat dan in de kruimel)* |
 | `/hr-diagram/over/` | HR-diagram *(infopagina)* |
 | `/contact/` | Contact & Feedback |
+| `/privacy/` | Privacy *(privacyverklaring, gelinkt vanuit homepage, contact en formulier)* |
 
 ## Header stijl
 

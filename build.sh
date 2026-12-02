@@ -76,6 +76,9 @@ cp -r hr-diagram dist/hr-diagram
 # Kopieer de Contactpagina (statische HTML)
 cp -r contact dist/contact
 
+# Kopieer de Privacyverklaring (statische HTML)
+cp -r privacy dist/privacy
+
 # Kopieer de gebouwde CircuitSketch app
 cp -r circuitsketch/dist dist/circuitsketch
 
