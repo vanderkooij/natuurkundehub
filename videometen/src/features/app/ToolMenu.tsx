@@ -36,6 +36,15 @@ import {
   serializeProject,
   stripExtension,
 } from "@/features/project/projectSchema";
+import {
+  type BewaardeSessie,
+  bewaarSessie,
+  bewaarVideo,
+  leesSessie,
+  leesVideo,
+  videoSleutelVan,
+  wisSessie,
+} from "@/features/project/autosave";
 import { useTracking } from "@/features/tracking/TrackingState";
 import { useVideo } from "@/features/video/VideoState";
 import { decimalsForUnit, TIME_DECIMALS } from "@/lib/numbers";
@@ -151,6 +160,16 @@ export function ToolMenu() {
     actualLastFrame: number;
   } | null>(null);
 
+  // Automatisch bewaren: de vorige sessie (als die er is) en of de vraag om
+  // de video bij een herstel hoort (dan andere tekst in die dialoog).
+  const [herstel, setHerstel] = useState<BewaardeSessie | null>(() => {
+    const s = leesSessie();
+    return s && (s.project.tracking.points.length > 0 || !!s.project.calibration.scale) ? s : null;
+  });
+  const [videoVanHerstel, setVideoVanHerstel] = useState(false);
+  const bewaardeVideoRef = useRef<string | null>(null);
+  const uitHerstelRef = useRef(false);
+
   const hasVideo = !!video;
   const measurementCount = points.length;
   const hasMeasurements = measurementCount > 0;
@@ -159,10 +178,11 @@ export function ToolMenu() {
   const close = () => setOpen(false);
 
   // ---- Project: opslaan -------------------------------------------------
-  const onProjectSave = async () => {
-    close();
-    if (!video) return;
-    const project = serializeProject({
+  // Snapshot van de hele sessie (zonder video), voor "Project opslaan" en
+  // voor het automatisch bewaren in de browser.
+  const bouwProject = (): ProjectJSON | null => {
+    if (!video) return null;
+    return serializeProject({
       toolVersion: TOOL_VERSION,
       videoFileName: video.file.name,
       fps: video.fps,
@@ -189,6 +209,13 @@ export function ToolMenu() {
       })),
       fitConfig,
     });
+  };
+
+  const onProjectSave = async () => {
+    close();
+    if (!video) return;
+    const project = bouwProject();
+    if (!project) return;
     const json = JSON.stringify(project, null, 2);
     const namePart = stripExtension(video.file.name || "project");
     const filename = sanitizeFilename(`videometen-${namePart}-${dateStampYMD()}.json`);
@@ -243,6 +270,7 @@ export function ToolMenu() {
     if (!file || !askVideoFor) return;
     const project = askVideoFor;
     setAskVideoFor(null);
+    setVideoVanHerstel(false);
     // Reset alle state (zonder video-clear-snapshot want we gaan meteen
     // laden) en zet pending. De useEffect-watcher hieronder applyt het
     // project zodra de video echt is ingeladen.
@@ -320,7 +348,77 @@ export function ToolMenu() {
       project.ui.graphs.fitConfig,
     );
     setWorkMode(project.ui.mode);
-    toast(`Project geladen: ${project.tracking.points.length} metingen.`);
+    const n = project.tracking.points.length;
+    toast(
+      uitHerstelRef.current
+        ? `Verder waar je was${n ? `: ${n} ${n === 1 ? "meetpunt" : "meetpunten"}` : ""}.`
+        : `Project geladen: ${n} metingen.`,
+    );
+    uitHerstelRef.current = false;
+  };
+
+  // ---- Automatisch bewaren in de browser -------------------------------
+  // De video één keer per geladen bestand naar IndexedDB.
+  useEffect(() => {
+    if (!video) return;
+    const sleutel = videoSleutelVan(video.file);
+    if (bewaardeVideoRef.current === sleutel) return;
+    bewaardeVideoRef.current = sleutel;
+    void bewaarVideo(video.file);
+  }, [video]);
+
+  // De meting na elke wijziging (even wachten, zodat slepen niet elke
+  // beweging wegschrijft). Niet tijdens het herstellen of openen van een
+  // project: dan zou de lege tussenstand de bewaarde meting overschrijven.
+  const bezigMetLaden =
+    !!pendingProject || !!projectToApply || !!confirmShortVideo || !!askVideoFor;
+  useEffect(() => {
+    if (!video || bezigMetLaden) return;
+    const t = window.setTimeout(() => {
+      const project = bouwProject();
+      if (project) bewaarSessie(project, videoSleutelVan(video.file));
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [
+    video,
+    trim,
+    scale,
+    axes,
+    points,
+    frameStep,
+    mode,
+    trailColor,
+    panes,
+    fitConfig,
+    bezigMetLaden,
+  ]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Wordt er intussen een andere video geladen, dan vervalt de herstelvraag.
+  useEffect(() => {
+    if (video) setHerstel(null);
+  }, [video]);
+
+  const onHerstel = async () => {
+    const sessie = herstel;
+    setHerstel(null);
+    if (!sessie) return;
+    const file = await leesVideo(sessie.videoSleutel);
+    if (file) {
+      fullReset();
+      clearVideo();
+      uitHerstelRef.current = true;
+      setPendingProject(sessie.project);
+      loadFile(file, { skipFormatCheck: true });
+    } else {
+      // Video niet bewaard (apparaat vol): vraag dezelfde video opnieuw.
+      uitHerstelRef.current = true;
+      setVideoVanHerstel(true);
+      startProjectLoad(sessie.project);
+    }
+  };
+  const onNieuwBeginnen = () => {
+    setHerstel(null);
+    void wisSessie();
   };
 
   // ---- CSV export -------------------------------------------------------
@@ -611,17 +709,71 @@ export function ToolMenu() {
           <DialogHeader>
             <DialogTitle>Selecteer het bijbehorende videobestand</DialogTitle>
             <DialogDescription>
-              Dit project verwijst naar <strong>{askVideoFor?.meta.videoFileName ?? "—"}</strong>.
-              Selecteer het bijbehorende videobestand op je computer. (De video zit niet in het
-              project-bestand — alleen een verwijzing.)
+              {videoVanHerstel ? (
+                <>
+                  Je meting is bewaard, maar de video paste niet in de opslag van je browser. Kies
+                  dezelfde video opnieuw: <strong>{askVideoFor?.meta.videoFileName ?? "?"}</strong>.
+                </>
+              ) : (
+                <>
+                  Dit project verwijst naar{" "}
+                  <strong>{askVideoFor?.meta.videoFileName ?? "?"}</strong>. Selecteer het
+                  bijbehorende videobestand op je computer. (De video zit niet in het
+                  project-bestand, alleen een verwijzing.)
+                </>
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setAskVideoFor(null)}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setAskVideoFor(null);
+                setVideoVanHerstel(false);
+              }}
+            >
               Annuleren
             </Button>
             <Button variant="default" onClick={onPickProjectVideo}>
               Kies bestand…
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Vorige sessie herstellen (automatisch bewaard in de browser) */}
+      <Dialog open={!!herstel && !video} onOpenChange={(o) => !o && setHerstel(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Verder waar je was?</DialogTitle>
+            <DialogDescription>
+              Je vorige meting staat nog in deze browser:{" "}
+              <strong>{herstel?.project.meta.videoFileName ?? "video"}</strong>,{" "}
+              {(herstel?.project.tracking.points.length ?? 0) === 0 ? (
+                "nog zonder meetpunten"
+              ) : (
+                <>
+                  met <strong>{herstel?.project.tracking.points.length}</strong>{" "}
+                  {herstel?.project.tracking.points.length === 1 ? "meetpunt" : "meetpunten"}
+                </>
+              )}
+              {herstel?.project.meta.savedAt
+                ? `, bewaard op ${new Date(herstel.project.meta.savedAt).toLocaleString("nl-NL", {
+                    day: "numeric",
+                    month: "long",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}`
+                : ""}
+              .
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={onNieuwBeginnen}>
+              Nieuw beginnen
+            </Button>
+            <Button variant="default" onClick={() => void onHerstel()}>
+              Verder met deze meting
             </Button>
           </DialogFooter>
         </DialogContent>

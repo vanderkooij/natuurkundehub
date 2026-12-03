@@ -80,9 +80,14 @@ export function TrimScrubber() {
         // meetpunt voordat de gebruiker zijn cursor heeft losgelaten.
         setFrame(frame, { skipSnap: true });
       } else if (handle === "trimStart") {
-        setTrim({ start: Math.min(frame, trim.end), end: trim.end });
+        // De video loopt mee, zodat je ziet waar het begin komt te liggen.
+        const start = Math.min(frame, trim.end);
+        setTrim({ start, end: trim.end });
+        setFrame(start, { skipSnap: true });
       } else if (handle === "trimEnd") {
-        setTrim({ start: trim.start, end: Math.max(frame, trim.start) });
+        const end = Math.max(frame, trim.start);
+        setTrim({ start: trim.start, end });
+        setFrame(end, { skipSnap: true });
       }
     },
     [frameFromClientX, setFrame, setTrim, trim.start, trim.end],

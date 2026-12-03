@@ -7,12 +7,14 @@ import { trackPointerDrag } from "@/lib/pointerDrag";
 import { useHandleSize } from "./OverlayScale";
 
 const TEAL = "#0BB5C8";
-const SNAP_STEP_DEG = 15;
-const SNAP_WINDOW_DEG = 3;
+// Standaard draai je vrij: een helling heeft zelden een ronde hoek. Met Shift
+// ingedrukt haakt de as op horizontaal en verticaal (0°, 90°, 180°, 270°).
+const SNAP_STEP_DEG = 90;
+const SNAP_WINDOW_DEG = 5;
 
-/** Snap towards multiples of 15° if within 3°. Shift disables snap. */
+/** Alleen met Shift: snap naar een veelvoud van 90° binnen 5°. */
 function maybeSnap(angleRad: number, shiftActive: boolean): number {
-  if (shiftActive) return angleRad;
+  if (!shiftActive) return angleRad;
   const deg = (angleRad * 180) / Math.PI;
   const target = Math.round(deg / SNAP_STEP_DEG) * SNAP_STEP_DEG;
   if (Math.abs(deg - target) < SNAP_WINDOW_DEG) {
@@ -152,16 +154,31 @@ export function AxesOverlay() {
       };
     };
 
+    // Hooguit één keer per beeldverversing bijwerken: elke hoekwijziging laat
+    // ook tabel en grafieken opnieuw rekenen, en een iPad stuurt meer
+    // aanraakgebeurtenissen dan dat bij kan houden (dat voelde schokkerig).
+    let laatste: PointerEvent | null = null;
+    let frame = 0;
+    const pasToe = () => {
+      frame = 0;
+      if (!draggingRef.current || !laatste) return;
+      const p = toPixel(laatste.clientX, laatste.clientY);
+      const raw = Math.atan2(-(p.y - axes.origin.y), p.x - axes.origin.x);
+      setAxisAngle(maybeSnap(raw, laatste.shiftKey));
+    };
+
     trackPointerDrag(
       e,
       (ev) => {
         if (!draggingRef.current) return;
-        const p = toPixel(ev.clientX, ev.clientY);
-        const raw = Math.atan2(-(p.y - axes.origin.y), p.x - axes.origin.x);
-        const snapped = maybeSnap(raw, ev.shiftKey);
-        setAxisAngle(snapped);
+        laatste = ev;
+        if (!frame) frame = requestAnimationFrame(pasToe);
       },
       () => {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          pasToe();
+        }
         draggingRef.current = false;
         setDragging(false);
         // 11b: draaiknop slepen in een willekeurige stap → axis-edit. Pas bij

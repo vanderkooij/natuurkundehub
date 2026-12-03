@@ -82,8 +82,9 @@ export function HelpPanel({ isOpen, onClose, toolVersion }: HelpPanelProps) {
           </p>
           <p>
             Te lange video? Sleep de twee blokjes aan de uiteinden van de tijdbalk om het meetbereik
-            (de <em>trim</em>) te beperken. Of zet de afspeel-positie op een frame en gebruik{" "}
-            <strong>Trim begin</strong> / <strong>Trim eind</strong>.
+            (de <em>trim</em>) te beperken. Tijdens het slepen laat de video zien waar je bent. Of
+            zet de afspeel-positie op een frame en gebruik <strong>Trim begin</strong> /{" "}
+            <strong>Trim eind</strong>.
           </p>
         </Prose>
       ),
@@ -179,8 +180,9 @@ export function HelpPanel({ isOpen, onClose, toolVersion }: HelpPanelProps) {
               je beweging.
             </li>
             <li>
-              <strong>De assen draaien</strong> — sleep aan de +x-pijl-tip. Snap naar 15°; houd{" "}
-              <Kbd>Shift</Kbd> ingedrukt om de snap uit te schakelen.
+              <strong>De assen draaien</strong>: sleep aan de punt van de +x-pijl. Zo leg je de x-as
+              bijvoorbeeld langs een helling; je kunt elke hoek kiezen. Houd <Kbd>Shift</Kbd>{" "}
+              ingedrukt om precies horizontaal of verticaal te haken.
             </li>
             <li>
               <strong>Richting wisselen</strong> — twee swap-knoppen verschijnen rechtsboven in
@@ -368,7 +370,8 @@ export function HelpPanel({ isOpen, onClose, toolVersion }: HelpPanelProps) {
           </p>
           <ul>
             <li>
-              <Kbd>Shift</Kbd> (tijdens slepen aan +x-as) — schakel snap op 15° uit
+              <Kbd>Shift</Kbd> (tijdens slepen aan de +x-as): de as haakt op horizontaal en
+              verticaal
             </li>
           </ul>
         </Prose>
@@ -611,6 +614,14 @@ export function HelpPanel({ isOpen, onClose, toolVersion }: HelpPanelProps) {
       title: "Opslaan, exporteren, opnieuw beginnen",
       content: (
         <Prose>
+          <p>
+            <strong>Automatisch bewaard.</strong> Je meting en je video worden steeds in deze
+            browser bewaard, op je eigen apparaat. Herlaad je de pagina of ga je even weg, dan
+            vraagt Videometen bij terugkomst of je verder wilt waar je was. Kies je{" "}
+            <strong>Nieuw beginnen</strong>, dan wordt de bewaarde meting gewist. Op een gedeeld
+            apparaat kan de volgende gebruiker je meting dus terugzien, tot die Nieuw beginnen kiest
+            of een andere video laadt.
+          </p>
           <p>
             Rechtsboven in de header zit het <strong>Menu</strong> (de knop met het <Kbd>⋮</Kbd>
             -icoon). Daar vind je alle top-acties:

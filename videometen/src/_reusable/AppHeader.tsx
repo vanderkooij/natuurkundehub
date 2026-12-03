@@ -15,7 +15,8 @@ import { useNhTheme } from "@/_reusable/useNhTheme";
 
 export interface BreadcrumbItem {
   label: string;
-  href: string;
+  /** Zonder href: de huidige pagina, als gewone tekst (geen link die herlaadt). */
+  href?: string;
 }
 
 export interface AppHeaderProps {
@@ -58,14 +59,18 @@ export function AppHeader({
         </a>
         <nav className="font-mono text-xs text-(--text-muted)">
           {breadcrumb.map((item, i) => (
-            <span key={`${item.href}-${i}`}>
+            <span key={`${item.label}-${i}`}>
               {i > 0 && <span className="mx-1">/</span>}
-              <a
-                href={item.href}
-                className="text-(--text-muted) no-underline transition-colors hover:text-(--accent)"
-              >
-                {item.label}
-              </a>
+              {item.href ? (
+                <a
+                  href={item.href}
+                  className="text-(--text-muted) no-underline transition-colors hover:text-(--accent)"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <span aria-current="page">{item.label}</span>
+              )}
             </span>
           ))}
         </nav>

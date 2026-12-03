@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Group, Panel, useGroupRef } from "react-resizable-panels";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -242,7 +242,7 @@ function AppShell() {
   const { video, trim, setFrame } = useVideo();
   const { scale, axesTouched, mode, startScaleEdit, startAxisEdit, cancelMode } = useCalibration();
   const { points } = useTracking();
-  const { mode: appMode, enterTracking } = useAppMode();
+  const { mode: appMode, enterTracking, setWorkMode } = useAppMode();
   const { setGraphsFocusMode, setPaneSize } = useGraphsLayout();
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -256,11 +256,33 @@ function AppShell() {
   // ze bij elke mode-wissel (Meten ↔ Analyseren ↔ Tracken). 11b: verlaat ook
   // axis-edit, anders blijven de assen-hint + richting-toggles hangen in de
   // nieuwe modus (bv. zichtbaar in Analyseren).
+  // Schaal of Assen gekozen vanuit Analyseren: eerst naar Meten (grote video),
+  // en pas na de mode-wissel het instellen starten. Anders zou het effect
+  // hieronder een net gestarte assen-bewerking meteen weer afbreken.
+  const pendingEditRef = useRef<"scale" | "axes" | null>(null);
+
   useEffect(() => {
     setGraphsFocusMode(false);
     setPaneSize(0);
     if (isAxisEditing(calibModeRef.current)) cancelMode();
-  }, [appMode, setGraphsFocusMode, setPaneSize, cancelMode]);
+    const wacht = pendingEditRef.current;
+    pendingEditRef.current = null;
+    if (wacht === "scale") startScaleEdit();
+    else if (wacht === "axes") startAxisEdit();
+  }, [appMode, setGraphsFocusMode, setPaneSize, cancelMode, startScaleEdit, startAxisEdit]);
+
+  const openScaleEdit = useCallback(() => {
+    if (appMode === "analyseren") {
+      pendingEditRef.current = "scale";
+      setWorkMode("meten");
+    } else startScaleEdit();
+  }, [appMode, setWorkMode, startScaleEdit]);
+  const openAxisEdit = useCallback(() => {
+    if (appMode === "analyseren") {
+      pendingEditRef.current = "axes";
+      setWorkMode("meten");
+    } else startAxisEdit();
+  }, [appMode, setWorkMode, startAxisEdit]);
 
   const steps = useMemo<WorkflowStep[]>(() => {
     const trimNonDefault =
@@ -274,7 +296,7 @@ function AppShell() {
         label: "Schaal",
         state: mode === "scale-edit" ? "active" : scale ? "done" : "todo",
         enabled: !!video,
-        onClick: startScaleEdit,
+        onClick: openScaleEdit,
       },
       {
         num: 5,
@@ -283,13 +305,13 @@ function AppShell() {
         // niet automatisch na video-load.
         state: mode === "axis-edit-by-angle" ? "active" : axesTouched ? "done" : "todo",
         enabled: !!video,
-        onClick: startAxisEdit,
+        onClick: openAxisEdit,
       },
       // 10: stap 6 "Analyse" verwijderd — die deed niets. Na voorbereiding
       // (1-5) ga je via "Start tracking" verder; de auto-switch naar Analyseren
       // bij het 2e meetpunt dekt de overgang naar de analyse-fase.
     ];
-  }, [video, trim.start, trim.end, scale, axesTouched, mode, startScaleEdit, startAxisEdit]);
+  }, [video, trim.start, trim.end, scale, axesTouched, mode, openScaleEdit, openAxisEdit]);
 
   // 08: tracking pas mogelijk na de bewuste kalibratie-fase: schaal én assen.
   const startTrackingEnabled = !!video && !!scale && axesTouched;
@@ -326,12 +348,17 @@ function AppShell() {
         toolName="Videometen"
         breadcrumb={[
           { label: "home", href: "/" },
-          { label: "videometen", href: "/videometen/" },
+          // Geen link: een tik zou de pagina herladen (en je meting was vroeger weg).
+          { label: "videometen" },
         ]}
         extraActions={<ToolMenu />}
         onHelpClick={() => setHelpOpen((v) => !v)}
       />
-      <HelpPanel isOpen={helpOpen} onClose={() => setHelpOpen(false)} toolVersion={packageJson.version} />
+      <HelpPanel
+        isOpen={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        toolVersion={packageJson.version}
+      />
       {appMode === "tracken" ? (
         <>
           <TrackingBar />
