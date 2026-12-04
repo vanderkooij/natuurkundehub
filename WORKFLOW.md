@@ -200,11 +200,12 @@ Vaste testreeks bij een nieuwe invoerparser: `5000`, `5e3`, `5*10^3`, `5·10³`,
 
 ## Geen externe bronnen (privacy)
 
-De site laadt niets van andere servers, zodat er geen IP-adressen van leerlingen naar derden gaan (AVG) en er geen cookiemelding nodig is.
+De site laadt niets van andere servers, zodat er zo min mogelijk IP-adressen van leerlingen naar derden gaan (AVG) en er geen cookiemelding nodig is. De enige uitzondering is het tel-verzoek naar GoatCounter (zie *Bezoekersstatistieken* hieronder); dat slaat geen IP-adres op en plaatst geen cookies.
 
 - **Lettertypes** staan in `assets/fonts/` (Space Grotesk, JetBrains Mono, STIX Two Text; SIL Open Font License). Elke pagina laadt ze met `<link rel="stylesheet" href="/assets/fonts/fonts.css">`, ook de Vite-apps. Nooit Google Fonts linken. Een nieuw lettertype of gewicht: ophalen bij Google Fonts en toevoegen aan `fonts.css`.
 - **Bibliotheken** (KaTeX 0.16.9, math.js 12.4.0) staan in `assets/lib/`. Geen CDN-links (jsDelivr, unpkg) in pagina's; Vite-apps bundelen hun pakketten zelf.
-- Wat tools in de browser bewaren (`localStorage`, `sessionStorage`) is alleen functioneel: thema, instellingen, scores. Geen analytics of trackingcookies toevoegen zonder eerst de privacyverklaring en een toestemmingsvraag te regelen.
+- Wat tools in de browser bewaren (`localStorage`, `sessionStorage`) is alleen functioneel: thema, instellingen, scores. Geen trackingcookies.
+- **Bezoekersstatistieken:** GoatCounter is de enige statistiekendienst, ingevoegd via `build.sh`; een andere of extra dienst, of andere instellingen in GoatCounter, pas na aanpassing van de privacyverklaring. Het script staat in `assets/lib/goatcounter/count.v5.js` (zelf gehost; alleen het tel-verzoek gaat naar `natuurkundehub.goatcounter.com`). `scripts/goatcounter.mjs` zet de scriptregel bij het bouwen vóór `</head>` in elke `.html` in `dist/`, behalve in mappen `admin/`; zet hem dus niet zelf in een pagina. Lokaal (localhost, `file:`) telt het script niet. Je eigen bezoeken overslaan: open één keer een pagina met `#toggle-goatcounter` achter het adres (bewaart `skipgc` in die browser).
 - De privacyverklaring staat op `/privacy/`. Pas hem aan als er iets verandert aan wat de site verzamelt (bijvoorbeeld een nieuw formulier).
 
 ## Contactformulier (Netlify Forms)

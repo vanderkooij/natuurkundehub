@@ -91,5 +91,8 @@ cp -r circuitflow/dist dist/circuitflow
 # Kopieer de gebouwde Systeembord app
 cp -r systeembord/dist dist/systeembord
 
+# Voeg GoatCounter (bezoekersstatistieken) toe aan elke .html in dist/, behalve admin
+node scripts/goatcounter.mjs
+
 # Genereer de sitemap uit alle pagina's in dist/ (moet als laatste)
 node scripts/sitemap.mjs

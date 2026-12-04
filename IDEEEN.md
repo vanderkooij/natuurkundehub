@@ -101,5 +101,6 @@
 - [x] **HR-diagram: toestemming NOVA voor de gegevens.** Mail aan NOVA op 2026-11-21, geen antwoord. Op 2026-12-02 besloot Jop het HR-diagram toch op de site te zetten: de gegevens mogen gebruikt worden met vermelding van ESA, en die staat op `/hr-diagram/over/` (Credit: ESA, CC BY-NC 3.0 IGO), met NOVA als bron van de bestanden. Reageert NOVA alsnog met bezwaar, dan de tool weer uitzetten (regel in build.sh, tegel op de homepage).
 
 ### Overig
+- [x] **Bezoekersstatistieken met GoatCounter** (klaar 2026-12-03). Cookievrij, zonder toestemmingsvraag; script zelf gehost in `assets/lib/goatcounter/`, door `build.sh` in elke pagina gezet behalve admin. Privacyverklaring bijgewerkt met een eigen sectie.
 - [ ] Onderzoeksvaardigheden app — ondersteuning bij practicumverslagen, variabelen, conclusies etc.
 - [ ] Molecuulstructuren tekenen — tool om molecuulstructuren te tekenen
