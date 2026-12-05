@@ -1,70 +1,104 @@
 import { LEARN_EXERCISES } from "../learnExercises";
+import { OpdrachtBlok } from "./OpdrachtBlok";
 
 interface Props {
   open: boolean;
   onToggle: () => void;
-  unlockedCount: number;
-  onLoad: (idx: number, useSol: boolean) => void;
+  done: number[];
+  hasWork: (idx: number) => boolean;
+  /** Oefening waarvan de link net gekopieerd is (voor de bevestiging op de knop). */
+  copiedIdx: number | null;
+  /** Welke oefeningen opengeklapt zijn. */
+  expanded: number[];
+  onToggleExercise: (idx: number) => void;
+  onStart: (idx: number, mode: "resume" | "fresh" | "solution") => void;
+  onCopyLink: (idx: number) => void;
 }
 
-export function LearnSection({ open, onToggle, unlockedCount, onLoad }: Props) {
+export function LearnSection({ open, onToggle, done, hasWork, copiedIdx, expanded, onToggleExercise, onStart, onCopyLink }: Props) {
+  const aantalKlaar = done.length;
   return (
     <div className="collapse">
       <button className="collapse-head" onClick={onToggle}>
-        <span>Leer modelleren</span>
+        <span>
+          Leer modelleren
+          {aantalKlaar > 0 && (
+            <span className="learn-head-count">
+              {aantalKlaar} van {LEARN_EXERCISES.length} gedaan
+            </span>
+          )}
+        </span>
         <span>{open ? "▲" : "▼"}</span>
       </button>
       {open && (
         <div className="learn-body">
           <p className="learn-intro">
-            Doorloop de oefeningen stap voor stap. Elke oefening wordt ontgrendeld zodra je de vorige
-            hebt gesimuleerd.
+            Doe de oefeningen bij voorkeur op volgorde: elke oefening bouwt voort op de vorige. Je kunt
+            ook direct naar een oefening gaan: klik op de titel om hem open te klappen. Een ✓ betekent dat
+            je die oefening al gesimuleerd hebt.
           </p>
           {LEARN_EXERCISES.map((ex, i) => {
-            const locked = i >= unlockedCount;
+            const klaar = done.includes(i);
+            const eigen = hasWork(i);
+            const isOpen = expanded.includes(i);
             return (
-              <div key={i} id={"learn-ex-" + i} className={"learn-exercise" + (locked ? " locked" : "")}>
-                <div className="learn-ex-header">
-                  <span className={"learn-ex-num" + (locked ? " locked-num" : "")}>{i + 1}</span>
+              <div key={i} id={"learn-ex-" + i} className={"learn-exercise" + (klaar ? " done" : "")}>
+                <button
+                  className="learn-ex-header"
+                  aria-expanded={isOpen}
+                  onClick={() => onToggleExercise(i)}
+                >
+                  <span className="learn-ex-num">{klaar ? "✓ " + (i + 1) : i + 1}</span>
                   <span>{ex.title}</span>
-                  {locked && (
-                    <span className="learn-lock-badge">🔒 Voltooi oefening {i} om dit te ontgrendelen</span>
+                  {klaar && <span className="learn-done-badge">✓ gedaan</span>}
+                  <span className="learn-ex-chevron">{isOpen ? "▲" : "▼"}</span>
+                </button>
+                {isOpen && (
+                <div className="learn-ex-body">
+                  <p style={{ marginBottom: 8 }}>{ex.context}</p>
+                  <div className="learn-uitleg" dangerouslySetInnerHTML={{ __html: ex.uitleg }} />
+                  <div className="learn-opdracht">
+                    <strong>Opdracht</strong>
+                    <OpdrachtBlok exercise={ex} />
+                  </div>
+                  {ex.hints.length > 0 && (
+                    <div className="learn-hint-wrap">
+                      {ex.hints.map((h, hi) => (
+                        <details key={hi}>
+                          <summary>{h.label}</summary>
+                          <div className="learn-hint-content" dangerouslySetInnerHTML={{ __html: h.text }} />
+                        </details>
+                      ))}
+                    </div>
                   )}
-                </div>
-                {locked ? (
-                  <div className="learn-ex-body">
-                    <span className="learn-locked-text">Voltooi oefening {i} om dit te ontgrendelen.</span>
-                  </div>
-                ) : (
-                  <div className="learn-ex-body">
-                    <p style={{ marginBottom: 8 }}>{ex.context}</p>
-                    <div className="learn-uitleg" dangerouslySetInnerHTML={{ __html: ex.uitleg }} />
-                    <div className="learn-opdracht">
-                      <strong>Opdracht</strong>
-                      <span dangerouslySetInnerHTML={{ __html: ex.opdracht }} />
-                    </div>
-                    {ex.hints.length > 0 && (
-                      <div className="learn-hint-wrap">
-                        {ex.hints.map((h, hi) => (
-                          <details key={hi}>
-                            <summary>{h.label}</summary>
-                            <div
-                              className="learn-hint-content"
-                              dangerouslySetInnerHTML={{ __html: h.text }}
-                            />
-                          </details>
-                        ))}
-                      </div>
+                  <div className="learn-actions">
+                    {eigen ? (
+                      <>
+                        <button className="learn-start-btn" onClick={() => onStart(i, "resume")}>
+                          ▶ Verder met je eigen model
+                        </button>
+                        <button className="learn-link-btn" onClick={() => onStart(i, "fresh")}>
+                          ↺ Opnieuw beginnen
+                        </button>
+                      </>
+                    ) : (
+                      <button className="learn-start-btn" onClick={() => onStart(i, "fresh")}>
+                        ▶ Start deze oefening
+                      </button>
                     )}
-                    <div className="learn-actions">
-                      <button className="learn-load-btn" onClick={() => onLoad(i, false)}>
-                        ▶ Laad startmodel
-                      </button>
-                      <button className="learn-sol-btn" onClick={() => onLoad(i, true)}>
-                        ✓ Laat oplossing zien
-                      </button>
-                    </div>
+                    <span className="learn-actions-spacer" />
+                    <button className="learn-link-btn" onClick={() => onStart(i, "solution")}>
+                      Laat oplossing zien
+                    </button>
+                    <button
+                      className="learn-link-btn"
+                      title="Kopieer een link die direct deze oefening opent"
+                      onClick={() => onCopyLink(i)}
+                    >
+                      {copiedIdx === i ? "✓ Link gekopieerd" : "🔗 Link naar deze oefening"}
+                    </button>
                   </div>
+                </div>
                 )}
               </div>
             );

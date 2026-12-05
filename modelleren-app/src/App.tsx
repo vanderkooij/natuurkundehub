@@ -20,10 +20,22 @@ import {
   type ModelDoc,
 } from "./modelIO";
 import { LEARN_EXERCISES } from "./learnExercises";
+import {
+  buildExerciseUrl,
+  clearWork,
+  loadProgress,
+  markDone,
+  parseExerciseParam,
+  persistProgress,
+  setCurrent,
+  setWork,
+  type LearnProgress,
+} from "./learnProgress";
 import { useNhTheme } from "./useNhTheme";
 import { Header } from "./components/Header";
 import { LearnSection } from "./components/LearnSection";
 import { FloatCard } from "./components/FloatCard";
+import { ResumeDialog } from "./components/ResumeDialog";
 import { HelpPanel } from "./components/HelpPanel";
 import { StartwaardenPanel } from "./components/StartwaardenPanel";
 import { ModelEditor } from "./components/ModelEditor";
@@ -71,11 +83,17 @@ export function App() {
   const [runs, setRuns] = useState<SavedRun[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [savedModels, setSavedModels] = useState<ModelDoc[]>(() => loadSavedModels());
-  const [unlockedCount, setUnlockedCount] = useState<number>(() => {
-    const n = parseInt(localStorage.getItem("nh_learn_unlocked") || "1", 10);
-    return Number.isFinite(n) ? Math.min(LEARN_EXERCISES.length, Math.max(1, n)) : 1;
-  });
+  const [progress, setProgress] = useState<LearnProgress>(() => loadProgress(LEARN_EXERCISES.length));
   const [currentLearnIdx, setCurrentLearnIdx] = useState(-1);
+  // Is er sinds het starten van de huidige oefening al gesimuleerd? (stuurt de Simuleer-gloed)
+  const [learnSimulated, setLearnSimulated] = useState(false);
+  // Is de open oefening gestart met het eigen model van vorige keer (i.p.v. het startmodel)?
+  const [resumedOwnWork, setResumedOwnWork] = useState(false);
+  // Oefening waar de leerling vorige keer mee bezig was: vraag bij terugkomen of die verder wil.
+  const [resumeIdx, setResumeIdx] = useState<number | null>(null);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  // Opengeklapte oefeningen bij "Leer modelleren" (standaard alleen de eerste die nog niet gedaan is).
+  const [expandedEx, setExpandedEx] = useState<number[]>([]);
   const [floatVisible, setFloatVisible] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -137,22 +155,42 @@ export function App() {
       return t !== "" && !t.startsWith("//") && !t.startsWith("'");
     });
     if (currentLearnIdx >= 0 && heeftModelregel) {
-      setUnlockedCount((prev) => {
-        const nu = Math.min(LEARN_EXERCISES.length, Math.max(prev, currentLearnIdx + 2));
-        if (nu !== prev) localStorage.setItem("nh_learn_unlocked", String(nu));
-        return nu;
-      });
+      setProgress((p) => markDone(p, currentLearnIdx));
+      setLearnSimulated(true);
     }
   }
 
-  // Bij eerste render: een gedeeld model uit de URL (?model=) laden, anders het
-  // Vrije val-voorbeeld auto-draaien.
+  // Bij eerste render: een gedeeld model uit de URL (?model=) laden, een oefening
+  // uit de URL (?oefening=7) openen, of anders het Vrije val-voorbeeld auto-draaien
+  // en vragen of de leerling verder wil met de oefening van vorige keer.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const shared = parseShareParam();
+    const oefening = parseExerciseParam(location.search, LEARN_EXERCISES.length);
     if (shared) applyDoc(shared);
-    else commitRun(svRows, modelText, maxIter, []);
+    else if (oefening !== null) startExercise(oefening, progress.work[oefening] ? "resume" : "fresh");
+    else {
+      commitRun(svRows, modelText, maxIter, []);
+      if (progress.current !== null) setResumeIdx(progress.current);
+    }
   }, []);
+
+  // Leervoortgang bewaren in de browser.
+  useEffect(() => persistProgress(progress), [progress]);
+
+  // Eigen werk bij de open oefening bijhouden, zodat de leerling later verder kan.
+  useEffect(() => {
+    if (currentLearnIdx < 0) return;
+    const ex = LEARN_EXERCISES[currentLearnIdx];
+    setProgress((p) =>
+      setWork(
+        p,
+        currentLearnIdx,
+        { sv: svRows, model: modelText, iter: maxIter },
+        { sv: ex.startSv, model: ex.startModel, iter: ex.startIter },
+      ),
+    );
+  }, [currentLearnIdx, svRows, modelText, maxIter]);
 
   // Houd elke grafiek-as geldig voor de actieve run.
   useEffect(() => {
@@ -173,6 +211,7 @@ export function App() {
   function loadExample(name: string) {
     const ex = EXAMPLES.find((e) => e.name === name);
     if (!ex) return;
+    leaveExercise();
     const rows = ex.sv.map((r) => ({ ...r }));
     setSvRows(rows);
     setModelText(ex.model);
@@ -184,6 +223,7 @@ export function App() {
 
   // Laadt een model (uit opslag / import / deel-URL) en draait het vers.
   function applyDoc(doc: ModelDoc) {
+    leaveExercise();
     const rows = doc.sv.map((r) => ({ ...r }));
     const yGuess = rows.map((r) => r.name).find((n) => n && n !== "t" && n !== "dt") ?? "t";
     setSvRows(rows);
@@ -242,36 +282,108 @@ export function App() {
   }
 
   // ─── Leer-modelleren ──────────────────────────────────────────────────────
-  function loadLearnModel(idx: number, useSol: boolean) {
+  /**
+   * Open een oefening. resume = verder met het eigen model (of het startmodel als
+   * er nog niets eigens is), fresh = opnieuw vanaf het startmodel, solution = de oplossing.
+   */
+  function startExercise(idx: number, mode: "resume" | "fresh" | "solution") {
     const ex = LEARN_EXERCISES[idx];
-    const sv = useSol ? ex.solSv : ex.startSv;
-    const model = useSol ? ex.solModel : ex.startModel;
-    const iter = useSol ? ex.solIter : ex.startIter;
-    const rows = sv.map((r) => ({ ...r }));
+    const eigen = progress.work[idx];
+    if (mode === "solution") {
+      const ok = window.confirm(
+        "De oplossing vervangt je startwaarden en modelregels" +
+          (eigen ? ", ook je eigen model voor deze oefening" : "") +
+          ". Doorgaan?",
+      );
+      if (!ok) return;
+    }
+    if (mode === "fresh" && eigen) {
+      if (!window.confirm("Je eigen model voor deze oefening wordt vervangen door het startmodel. Doorgaan?")) return;
+      setProgress((p) => clearWork(p, idx));
+    }
+    const doc =
+      mode === "solution"
+        ? { sv: ex.solSv, model: ex.solModel, iter: ex.solIter }
+        : mode === "resume" && eigen
+          ? eigen
+          : { sv: ex.startSv, model: ex.startModel, iter: ex.startIter };
+    const rows = doc.sv.map((r) => ({ ...r }));
     const yGuess = rows.map((r) => r.name).find((n) => n && n !== "t" && n !== "dt") ?? "t";
     setSvRows(rows);
-    setModelText(model);
-    setMaxIter(iter);
+    setModelText(doc.model);
+    setMaxIter(doc.iter);
     setCharts([{ id: nextChartId.current++, xVar: "t", yVar: yGuess }]);
     setLayout("single");
     setRuns([]);
     setActiveId(null);
     setStatus({ msg: "", kind: "" });
     setCurrentLearnIdx(idx);
+    setLearnSimulated(false);
+    setResumedOwnWork(mode === "resume" && !!eigen);
     setFloatVisible(true);
+    setResumeIdx(null);
+    setProgress((p) => setCurrent(p, idx));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  function closeFloat() {
+  /** Sluit de open oefening (het eigen werk blijft bewaard). */
+  function leaveExercise() {
     setFloatVisible(false);
     setCurrentLearnIdx(-1);
+    setResumeIdx(null);
+    setProgress((p) => setCurrent(p, null));
   }
+  function closeFloat() {
+    leaveExercise();
+  }
+  function firstOpenExercise(): number {
+    const i = LEARN_EXERCISES.findIndex((_, k) => !progress.done.includes(k));
+    return i < 0 ? 0 : i;
+  }
+  function toggleLearnSection() {
+    if (!learnOpen && expandedEx.length === 0) setExpandedEx([firstOpenExercise()]);
+    setLearnOpen((o) => !o);
+  }
+  function toggleExercise(idx: number) {
+    setExpandedEx((prev) => (prev.includes(idx) ? prev.filter((k) => k !== idx) : [...prev, idx]));
+  }
+  function scrollToExercise(idx: number) {
+    setLearnOpen(true);
+    setExpandedEx((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
+    setTimeout(() => {
+      document.getElementById("learn-ex-" + idx)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }
+  /** Naar de volgende oefening: de huidige (en andere) klappen dicht, alleen de volgende staat open. */
   function nextExercise() {
     if (currentLearnIdx < 0) return;
     const next = currentLearnIdx + 1;
-    setLearnOpen(true);
-    setTimeout(() => {
-      document.getElementById("learn-ex-" + next)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
+    setExpandedEx([next]);
+    scrollToExercise(next);
+  }
+  function copyExerciseLink(idx: number) {
+    const url = buildExerciseUrl(idx);
+    navigator.clipboard.writeText(url).then(
+      () => {
+        setCopiedIdx(idx);
+        setTimeout(() => setCopiedIdx((c) => (c === idx ? null : c)), 2000);
+      },
+      () => window.prompt("Kopieer deze link:", url),
+    );
+  }
+  /** Leeg model: alleen t en dt, geen modelregels. */
+  function startEmptyModel() {
+    leaveExercise();
+    setSvRows([
+      { name: "t", value: "0", unit: "s" },
+      { name: "dt", value: "0.01", unit: "s" },
+    ]);
+    setModelText("");
+    setMaxIter(1000);
+    setCharts([{ id: nextChartId.current++, xVar: "t", yVar: "t" }]);
+    setLayout("single");
+    setRuns([]);
+    setActiveId(null);
+    setStatus({ msg: "", kind: "" });
   }
 
   function setChartAxis(id: number, axis: "xVar" | "yVar", value: string) {
@@ -344,7 +456,7 @@ export function App() {
               onBlur={() => setMaxIterText(String(maxIter))}
             />
             <button
-              className="start-btn"
+              className={"start-btn" + (floatVisible && currentLearnIdx >= 0 && !learnSimulated ? " pulse" : "")}
               style={{ marginLeft: "auto" }}
               onClick={() => commitRun(svRows, modelText, maxIter, runs)}
             >
@@ -432,9 +544,14 @@ export function App() {
         {/* Leer modelleren */}
         <LearnSection
           open={learnOpen}
-          onToggle={() => setLearnOpen((o) => !o)}
-          unlockedCount={unlockedCount}
-          onLoad={loadLearnModel}
+          onToggle={toggleLearnSection}
+          done={progress.done}
+          hasWork={(i) => !!progress.work[i]}
+          copiedIdx={copiedIdx}
+          expanded={expandedEx}
+          onToggleExercise={toggleExercise}
+          onStart={startExercise}
+          onCopyLink={copyExerciseLink}
         />
       </div>
 
@@ -443,8 +560,26 @@ export function App() {
           exercise={LEARN_EXERCISES[currentLearnIdx]}
           index={currentLearnIdx}
           total={LEARN_EXERCISES.length}
+          simulated={learnSimulated}
           onClose={closeFloat}
           onNext={nextExercise}
+          onReadUitleg={() => scrollToExercise(currentLearnIdx)}
+          onSimulate={() => commitRun(svRows, modelText, maxIter, runs)}
+          error={status.kind === "err" ? status.msg : ""}
+          resumedOwnWork={resumedOwnWork}
+          hasOwnWork={!!progress.work[currentLearnIdx]}
+          onRestart={() => startExercise(currentLearnIdx, "fresh")}
+        />
+      )}
+
+      {resumeIdx !== null && (
+        <ResumeDialog
+          index={resumeIdx}
+          title={LEARN_EXERCISES[resumeIdx].title}
+          hasWork={!!progress.work[resumeIdx]}
+          onResume={() => startExercise(resumeIdx, "resume")}
+          onEmpty={startEmptyModel}
+          onClose={() => setResumeIdx(null)}
         />
       )}
 
