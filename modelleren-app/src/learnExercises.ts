@@ -98,7 +98,7 @@ export const LEARN_EXERCISES: LearnExercise[] = [
   {
     "title": "Van tabel naar grafiek",
     "context": "Na het simuleren berekent de computer honderden waarden. Je kunt ze lezen als tabel of bekijken als grafiek.",
-    "uitleg": "Na het simuleren berekent de computer honderden waarden. Al die getallen staan in de tabel. Een tabel geeft exacte waarden maar je ziet geen patroon. Een grafiek laat het patroon zien maar je verliest precisie. Beide hebben hun waarde: gebruik de tabel voor exacte aflezing en de grafiek voor begrip.",
+    "uitleg": "Al die getallen staan in de tabel. Een tabel geeft exacte waarden maar je ziet geen patroon. Een grafiek laat het patroon zien maar je verliest precisie. Beide hebben hun waarde: gebruik de tabel voor exacte aflezing en de grafiek voor begrip.",
     "bouwen": [
       "Je begint met een kant-en-klaar model voor een vallend voorwerp. Je hoeft niets in te stellen."
     ],
@@ -186,7 +186,7 @@ export const LEARN_EXERCISES: LearnExercise[] = [
   {
     "title": "Versnelling",
     "context": "Tot nu toe was de snelheid constant. Maar wat als er een kracht werkt? Dan verandert de snelheid elke tijdstap.",
-    "uitleg": "Tot nu toe was de snelheid constant. Maar wat als er een kracht werkt op een object? Volgens Newton geldt F = m·a, dus a = F/m. Bij vrije val is de enige kracht de zwaartekracht: F = m·g. Dus a = g = 9,8 m/s².<br><br>De snelheid verandert elke tijdstap: <code>v = v + a*dt</code>. En de positie verandert op basis van de nieuwe snelheid: <code>x = x + v*dt</code>.<br><br>Let op de volgorde: bereken eerst de nieuwe snelheid, dan pas de nieuwe positie. Anders gebruik je een verouderde snelheidswaarde.",
+    "uitleg": "Volgens Newton geldt F = m·a, dus a = F/m. Bij vrije val is de enige kracht de zwaartekracht: F = m·g. Dus a = g = 9,8 m/s².<br><br>De snelheid verandert elke tijdstap: <code>v = v + a*dt</code>. En de positie verandert op basis van de nieuwe snelheid: <code>x = x + v*dt</code>.<br><br>Let op de volgorde: bereken eerst de nieuwe snelheid, dan pas de nieuwe positie. Anders gebruik je een verouderde snelheidswaarde.",
     "bouwen": [
       "Je begint met de regels voor <var>x</var> en <var>t</var> uit oefening 1.",
       "Voeg de regel voor <var>v</var> toe, bóven die twee regels."
@@ -365,7 +365,7 @@ export const LEARN_EXERCISES: LearnExercise[] = [
   {
     "title": "Hoe nauwkeurig is je model?",
     "context": "De numerieke methode maakt een fout bij elke iteratie. Hoe kleiner dt, hoe nauwkeuriger, maar hoe meer stappen je nodig hebt.",
-    "uitleg": "De numerieke methode maakt een fout bij elke iteratie. Hoe kleiner dt, hoe kleiner de fout per stap maar hoe meer stappen je nodig hebt.<br><br>Belangrijk: als je dt kleiner maakt moet je ook het aantal iteraties verhogen om dezelfde totale tijd te simuleren. Bij dt = 1 s en 100 iteraties simuleer je 100 seconden. Bij dt = 0,1 s heb je 1000 iteraties nodig voor dezelfde 100 seconden.<br><br>Bij constante snelheid maakt dt geen verschil want de verandering per stap is altijd exact. Bij versnelling stapelen kleine fouten op en zie je bij grote dt duidelijk dat het model afwijkt.",
+    "uitleg": "Belangrijk: als je dt kleiner maakt moet je ook het aantal iteraties verhogen om dezelfde totale tijd te simuleren. Bij dt = 1 s en 100 iteraties simuleer je 100 seconden. Bij dt = 0,1 s heb je 1000 iteraties nodig voor dezelfde 100 seconden.<br><br>Bij constante snelheid maakt dt geen verschil want de verandering per stap is altijd exact. Bij versnelling stapelen kleine fouten op en zie je bij grote dt duidelijk dat het model afwijkt.",
     "bouwen": [
       "Je begint met de startwaarden en modelregels van de vrije val, met <var>dt</var> = 1 s.",
       "Stel Max. iteraties zo in dat je 10 s simuleert."
@@ -544,7 +544,7 @@ export const LEARN_EXERCISES: LearnExercise[] = [
   {
     "title": "De raaklijn",
     "context": "De helling van de raaklijn aan een grafiek geeft de momentane veranderingssnelheid: de afgeleide.",
-    "uitleg": "De helling van de raaklijn aan een grafiek geeft de momentane veranderingssnelheid van de y-variabele ten opzichte van de x-variabele. Dit is de afgeleide.<br><br>Voorbeelden:<br>Helling van x-t grafiek = snelheid (dx/dt = v)<br>Helling van v-t grafiek = versnelling (dv/dt = a)<br><br>De raaklijn verbindt dus je grafiek direct met de bijbehorende modelregel.",
+    "uitleg": "Het gaat om de verandering van de grootheid op de y-as ten opzichte van de grootheid op de x-as.<br><br>Voorbeelden:<br>Helling van x-t grafiek = snelheid (dx/dt = v)<br>Helling van v-t grafiek = versnelling (dv/dt = a)<br><br>De raaklijn verbindt dus je grafiek direct met de bijbehorende modelregel.",
     "bouwen": [
       "Je begint met het model van oefening 6. Je hoeft niets in te stellen."
     ],
@@ -998,7 +998,7 @@ export const LEARN_EXERCISES: LearnExercise[] = [
   {
     "title": "Bouw je eigen model",
     "context": "Je gaat nu zelf een volledig model bouwen zonder hulp. De bungee jumper valt naar beneden vanaf een brug.",
-    "uitleg": "Je gaat nu zelf een volledig model bouwen zonder hulp. De bungee jumper valt naar beneden vanaf hoogte x = 0. Positieve richting is naar beneden.<br><br>Er werken drie krachten:<br>Zwaartekracht: Fz = m·g (naar beneden, positief)<br>Elastische kracht van het touw: Fe = k·(x-L) maar alleen als x &gt; L (naar boven)<br>Luchtweerstand: Fw = b·v² maar de richting hangt af van de beweging. Bij vallen (v &gt; 0) werkt Fw omhoog: Fw = +b·v². Bij stijgen (v &lt; 0) werkt Fw omlaag: Fw = -b·v². Gebruik twee als...dan regels voor Fw.<br><br>Bouw het model op in stappen: begin met alleen de zwaartekracht. Voeg dan de elastische kracht toe. Voeg als laatste de luchtweerstand toe.",
+    "uitleg": "De springer begint op hoogte x = 0. Positieve richting is naar beneden.<br><br>Er werken drie krachten:<br>Zwaartekracht: Fz = m·g (naar beneden, positief)<br>Elastische kracht van het touw: Fe = k·(x-L) maar alleen als x &gt; L (naar boven)<br>Luchtweerstand: Fw = b·v² maar de richting hangt af van de beweging. Bij vallen (v &gt; 0) werkt Fw omhoog: Fw = +b·v². Bij stijgen (v &lt; 0) werkt Fw omlaag: Fw = -b·v². Gebruik twee als...dan regels voor Fw.<br><br>Bouw het model op in stappen: begin met alleen de zwaartekracht. Voeg dan de elastische kracht toe. Voeg als laatste de luchtweerstand toe.",
     "bouwen": [
       "Voeg alle startwaarden toe: <var>m</var> = 80 kg, <var>g</var> = 9,8 m/s², <var>k</var> = 20 N/m, <var>L</var> = 10 m, <var>b</var> = 0,5, <var>x</var> = 0 m, <var>v</var> = 0 m/s, <var>dt</var> = 0,01 s.",
       "Schrijf alle modelregels zelf. Er zijn geen standaardregels voorgeladen."
@@ -1085,7 +1085,7 @@ export const LEARN_EXERCISES: LearnExercise[] = [
   {
     "title": "Twee dimensies",
     "context": "Tot nu toe bewoog alles in één richting. In twee dimensies heb je twee posities en twee snelheden.",
-    "uitleg": "Tot nu toe bewoog alles in één richting. In twee dimensies heb je twee posities (x en y) en twee snelheden (vx en vy). De zwaartekracht werkt alleen in de y-richting.<br><br>Afspraak: omhoog is positief voor y. De beginsnelheid vy is positief (omhoog) en de zwaartekracht is negatief: <code>vy = vy - g*dt</code>.<br><br>De horizontale snelheid vx verandert niet want er is geen horizontale kracht. Dat betekent dat vx constant blijft en je er geen modelregel voor nodig hebt.",
+    "uitleg": "De twee posities zijn x en y, de twee snelheden vx en vy. De zwaartekracht werkt alleen in de y-richting.<br><br>Afspraak: omhoog is positief voor y. De beginsnelheid vy is positief (omhoog) en de zwaartekracht is negatief: <code>vy = vy - g*dt</code>.<br><br>De horizontale snelheid vx verandert niet want er is geen horizontale kracht. Dat betekent dat vx constant blijft en je er geen modelregel voor nodig hebt.",
     "bouwen": [
       "Voeg de startwaarden toe: <var>vx</var> = 20 m/s, <var>vy</var> = 30 m/s, <var>g</var> = 9,8 m/s², <var>x</var> = 0 m, <var>y</var> = 0 m, <var>dt</var> = 0,01 s.",
       "Voeg de modelregel voor <var>vy</var> toe.",
