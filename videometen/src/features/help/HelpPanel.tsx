@@ -35,9 +35,10 @@ export function HelpPanel({ isOpen, onClose, toolVersion }: HelpPanelProps) {
             <strong>1. Video laden</strong> — sleep een MP4/MOV/WebM het grijze vak in.
           </p>
           <p>
-            <strong>2. Voorbereiden</strong> — controleer <Kbd>fps</Kbd>, kies je <em>trim</em>
-            -bereik, kalibreer de <strong>schaal</strong> (stap 4) en <strong>assen</strong> (stap
-            5).
+            <strong>2. Voorbereiden</strong>: de vier stappen bovenaan. Beantwoord eerst of je video
+            in <strong>slowmotion</strong> is gefilmd (stap 1, verplicht). Kies daarna eventueel je{" "}
+            <em>trim</em> (stap 2), en stel de <strong>schaal</strong> (stap 3) en de{" "}
+            <strong>assen</strong> (stap 4) in.
           </p>
           <p>
             <strong>3. Tracken</strong> — klik op <Kbd>▶ Start tracking</Kbd>, klik frame voor frame
@@ -139,10 +140,11 @@ export function HelpPanel({ isOpen, onClose, toolVersion }: HelpPanelProps) {
             kleiner.
           </p>
           <p>
-            Daarom vraagt Videometen na het laden of je video in slowmotion is gefilmd. Kies je{" "}
-            <strong>120</strong> of <strong>240 fps</strong>, dan rekent de tool met 1/120 of 1/240
-            s per frame. Je kunt het later nog aanpassen via de <Kbd>fps</Kbd>-chip, tot je eerste
-            meetpunt.
+            Daarom vraagt Videometen na het laden, als stap 1, of je video in slowmotion is gefilmd.
+            Pas als je die vraag hebt beantwoord kun je tracken. Kies je <strong>120</strong> of{" "}
+            <strong>240 fps</strong>, dan rekent de tool met 1/120 of 1/240 s per frame. Je kunt het
+            later nog aanpassen door op stap 1 te tikken (of via de <Kbd>fps</Kbd>-chip), tot je
+            eerste meetpunt.
           </p>
           <p>
             <strong>Trim alleen het vertraagde stuk.</strong> Een iPhone filmt het begin en het eind

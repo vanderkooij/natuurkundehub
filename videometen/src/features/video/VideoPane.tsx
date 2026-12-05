@@ -38,7 +38,6 @@ export function VideoPane() {
           ) : null
         }
       />
-      <SlowmoQuestion />
       <div className="relative flex flex-1 min-h-0 flex-col">
         {video ? (
           <VideoPlayer>
@@ -47,6 +46,8 @@ export function VideoPane() {
         ) : (
           <VideoDropZone />
         )}
+        {/* Stap 1: verplichte slowmotion-vraag, groot in het midden van het beeld. */}
+        <SlowmoQuestion />
       </div>
       {/* Uitleg bij schaal/assen staat onder het beeld, nooit eroverheen. */}
       {video ? <InstructionBar /> : null}

@@ -123,6 +123,7 @@ type Action =
   | { type: "CLEAR_LOAD_ERROR" }
   | { type: "LOAD_START" }
   | { type: "SET_CAPTURE_FPS"; captureFps: number | null; source: FpsSource }
+  | { type: "ASK_SLOWMO" }
   | { type: "DISMISS_SLOWMO" };
 
 const initialState: VideoState = {
@@ -210,6 +211,10 @@ function reducer(state: VideoState, action: Action): VideoState {
         video: { ...state.video, captureFps: action.captureFps, slowmoAnswered: true },
       };
     }
+    case "ASK_SLOWMO":
+      // Opnieuw vragen kan alleen zolang de fps nog niet vastligt.
+      if (!state.video || state.fpsAtFirstMeasurement !== null) return state;
+      return { ...state, video: { ...state.video, slowmoAnswered: false } };
     case "DISMISS_SLOWMO":
       if (!state.video || state.video.slowmoAnswered) return state;
       return { ...state, video: { ...state.video, slowmoAnswered: true } };
@@ -389,6 +394,8 @@ interface VideoContextValue extends VideoState {
   setCaptureFps: (captureFps: number | null, source: FpsSource) => void;
   /** Slowmotion-vraag wegklikken ("Nee"). */
   dismissSlowmo: () => void;
+  /** Stel de slowmotion-vraag opnieuw (stap 1), zolang er geen meetpunten zijn. */
+  askSlowmoAgain: () => void;
 }
 
 const VideoContext = createContext<VideoContextValue | null>(null);
@@ -571,6 +578,7 @@ export function VideoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const dismissSlowmo = useCallback(() => dispatch({ type: "DISMISS_SLOWMO" }), []);
+  const askSlowmoAgain = useCallback(() => dispatch({ type: "ASK_SLOWMO" }), []);
 
   const clearVideo = useCallback(() => {
     const previous = stateRef.current.video?.url;
@@ -667,6 +675,7 @@ export function VideoProvider({ children }: { children: ReactNode }) {
       clearLoadError,
       setCaptureFps,
       dismissSlowmo,
+      askSlowmoAgain,
     }),
     [
       state,
@@ -690,6 +699,7 @@ export function VideoProvider({ children }: { children: ReactNode }) {
       clearLoadError,
       setCaptureFps,
       dismissSlowmo,
+      askSlowmoAgain,
     ],
   );
 

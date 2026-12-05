@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Group, Panel, useGroupRef } from "react-resizable-panels";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -239,8 +239,9 @@ function AutoSwitchToAnalyseren() {
 }
 
 function AppShell() {
-  const { video, trim, setFrame } = useVideo();
-  const { scale, axesTouched, mode, startScaleEdit, startAxisEdit, cancelMode } = useCalibration();
+  const { video, trim, setFrame, fpsAtFirstMeasurement, askSlowmoAgain } = useVideo();
+  const { scale, axesTouched, mode, startScaleEdit, startAxisEdit, cancelMode, setMode } =
+    useCalibration();
   const { points } = useTracking();
   const { mode: appMode, enterTracking, setWorkMode } = useAppMode();
   const { setGraphsFocusMode, setPaneSize } = useGraphsLayout();
@@ -252,84 +253,166 @@ function AppShell() {
   const calibModeRef = useRef(mode);
   calibModeRef.current = mode;
 
-  // 09/09c: "Verberg" en "Pane-grootte" zijn tijdelijke view-voorkeuren — reset
-  // ze bij elke mode-wissel (Meten ↔ Analyseren ↔ Tracken). 11b: verlaat ook
-  // axis-edit, anders blijven de assen-hint + richting-toggles hangen in de
-  // nieuwe modus (bv. zichtbaar in Analyseren).
-  // Schaal of Assen gekozen vanuit Analyseren: eerst naar Meten (grote video),
-  // en pas na de mode-wissel het instellen starten. Anders zou het effect
-  // hieronder een net gestarte assen-bewerking meteen weer afbreken.
-  const pendingEditRef = useRef<"scale" | "axes" | null>(null);
+  // Instellen (schaal, assen, trim) gebeurt altijd in Meten, met de grote
+  // video. Begint het in Analyseren (via de stappenbalk, het schaal-knopje of
+  // door aan de assen te slepen in het kleine videovak), dan schakelen we
+  // eerst naar Meten en hervatten het daarna. pendingEditRef onthoudt wat er
+  // na de wissel weer aan moet.
+  const pendingEditRef = useRef<"scale" | "axes" | "trim" | null>(null);
 
+  // 09/09c: "Verberg" en "Pane-grootte" zijn tijdelijke view-voorkeuren; reset
+  // ze bij elke mode-wissel (Meten / Analyseren / Tracken). 11b: verlaat ook
+  // axis-edit (en de Trim-stap), anders blijven hint en knoppen hangen in de
+  // nieuwe modus.
   useEffect(() => {
     setGraphsFocusMode(false);
     setPaneSize(0);
-    if (isAxisEditing(calibModeRef.current)) cancelMode();
+    const huidig = calibModeRef.current;
+    if (isAxisEditing(huidig) || huidig === "trim-edit") cancelMode();
     const wacht = pendingEditRef.current;
     pendingEditRef.current = null;
     if (wacht === "scale") startScaleEdit();
     else if (wacht === "axes") startAxisEdit();
-  }, [appMode, setGraphsFocusMode, setPaneSize, cancelMode, startScaleEdit, startAxisEdit]);
+    else if (wacht === "trim") setMode("trim-edit");
+  }, [
+    appMode,
+    setGraphsFocusMode,
+    setPaneSize,
+    cancelMode,
+    startScaleEdit,
+    startAxisEdit,
+    setMode,
+  ]);
 
-  const openScaleEdit = useCallback(() => {
-    if (appMode === "analyseren") {
-      pendingEditRef.current = "scale";
-      setWorkMode("meten");
-    } else startScaleEdit();
-  }, [appMode, setWorkMode, startScaleEdit]);
-  const openAxisEdit = useCallback(() => {
-    if (appMode === "analyseren") {
-      pendingEditRef.current = "axes";
-      setWorkMode("meten");
-    } else startAxisEdit();
-  }, [appMode, setWorkMode, startAxisEdit]);
+  useEffect(() => {
+    if (appMode !== "analyseren" || mode === "idle") return;
+    pendingEditRef.current =
+      mode === "scale-edit" ? "scale" : mode === "trim-edit" ? "trim" : "axes";
+    setWorkMode("meten");
+  }, [mode, appMode, setWorkMode]);
+
+  // Stap 1: de slowmotion-vraag is verplicht. Na het eerste meetpunt ligt de
+  // fps vast en telt de vraag als beantwoord.
+  const slowmoKlaar = !!video && (video.slowmoAnswered || fpsAtFirstMeasurement !== null);
+  const fpsVast = fpsAtFirstMeasurement !== null;
+
+  // Stap 2 (Trim) staat op klaar zodra je de trim aanpast, of de stap bewust
+  // hebt geopend en weer gesloten (overslaan mag).
+  const [trimBekeken, setTrimBekeken] = useState(false);
+  useEffect(() => {
+    setTrimBekeken(false);
+  }, [video?.url]);
+
+  // De stappen lopen vanzelf door: na de slowmotion-vraag opent Trim, na Klaar
+  // bij Trim opent Schaal, na Klaar bij Schaal opent Assen. Alleen als die
+  // volgende stap nog niet gedaan is (later iets bijstellen springt dus niet
+  // door), en niet bij het herstellen van een opgeslagen meting.
+  const vorigeModeRef = useRef(mode);
+  useEffect(() => {
+    const vorige = vorigeModeRef.current;
+    vorigeModeRef.current = mode;
+    if (vorige === mode) return;
+    if (vorige === "trim-edit") setTrimBekeken(true);
+    if (mode !== "idle" || appMode !== "meten") return;
+    if (vorige === "trim-edit" && !scale) startScaleEdit();
+    else if (vorige === "scale-edit" && scale && !axesTouched) startAxisEdit();
+  }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const vorigeSlowmoRef = useRef(slowmoKlaar);
+  useEffect(() => {
+    const was = vorigeSlowmoRef.current;
+    vorigeSlowmoRef.current = slowmoKlaar;
+    if (was || !slowmoKlaar) return;
+    if (mode === "idle" && appMode === "meten" && !scale && points.length === 0) {
+      setMode("trim-edit");
+    }
+  }, [slowmoKlaar]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const steps = useMemo<WorkflowStep[]>(() => {
     const trimNonDefault =
       !!video && (trim.start > 0 || trim.end < Math.max(0, video.frameCount - 1));
     return [
-      { num: 1, label: "Video", state: video ? "done" : "active", enabled: false },
-      { num: 2, label: "fps", state: video ? "done" : "todo", enabled: false },
-      { num: 3, label: "Trim", state: trimNonDefault ? "done" : "todo", enabled: false },
       {
-        num: 4,
-        label: "Schaal",
-        state: mode === "scale-edit" ? "active" : scale ? "done" : "todo",
-        enabled: !!video,
-        onClick: openScaleEdit,
+        num: 1,
+        label: !slowmoKlaar
+          ? "Slowmotion?"
+          : video?.captureFps
+            ? `Slowmo ${video.captureFps} fps`
+            : "Geen slowmo",
+        state: !video ? "todo" : slowmoKlaar ? "done" : "active",
+        // Opnieuw kiezen kan zolang er nog geen meetpunten zijn.
+        enabled: !!video && slowmoKlaar && !fpsVast,
+        onClick: askSlowmoAgain,
       },
       {
-        num: 5,
+        num: 2,
+        label: "Trim",
+        state: mode === "trim-edit" ? "active" : trimNonDefault || trimBekeken ? "done" : "todo",
+        enabled: slowmoKlaar,
+        onClick: () => (mode === "trim-edit" ? cancelMode() : setMode("trim-edit")),
+      },
+      {
+        num: 3,
+        label: "Schaal",
+        state: mode === "scale-edit" ? "active" : scale ? "done" : "todo",
+        enabled: slowmoKlaar,
+        onClick: startScaleEdit,
+      },
+      {
+        num: 4,
         label: "Assen",
         // 08: "done" pas na bewuste aanraking van de assen-fase (axesTouched),
         // niet automatisch na video-load.
         state: mode === "axis-edit-by-angle" ? "active" : axesTouched ? "done" : "todo",
-        enabled: !!video,
-        onClick: openAxisEdit,
+        enabled: slowmoKlaar,
+        onClick: startAxisEdit,
       },
-      // 10: stap 6 "Analyse" verwijderd — die deed niets. Na voorbereiding
-      // (1-5) ga je via "Start tracking" verder; de auto-switch naar Analyseren
-      // bij het 2e meetpunt dekt de overgang naar de analyse-fase.
+      // Video laden is geen stap meer (dat gebeurt op het startscherm of via het
+      // menu), en fps is opgegaan in de slowmotion-vraag. Na de voorbereiding
+      // ga je via "Start tracking" verder.
     ];
-  }, [video, trim.start, trim.end, scale, axesTouched, mode, openScaleEdit, openAxisEdit]);
+  }, [
+    video,
+    trim.start,
+    trim.end,
+    scale,
+    axesTouched,
+    mode,
+    slowmoKlaar,
+    fpsVast,
+    trimBekeken,
+    askSlowmoAgain,
+    cancelMode,
+    setMode,
+    startScaleEdit,
+    startAxisEdit,
+  ]);
 
-  // 08: tracking pas mogelijk na de bewuste kalibratie-fase: schaal én assen.
-  const startTrackingEnabled = !!video && !!scale && axesTouched;
+  // Tracken kan pas na stap 1 (slowmotion), 3 (schaal) en 4 (assen).
+  const startTrackingEnabled = !!video && slowmoKlaar && !!scale && axesTouched;
   const startTrackingReason =
     !video || startTrackingEnabled
       ? undefined
-      : !scale && !axesTouched
-        ? "Stel eerst de schaal en assen in (stap 4 + 5)"
-        : !scale
-          ? "Stel eerst de schaal in (stap 4)"
-          : "Bevestig eerst de assen-oriëntatie (stap 5)";
-  const startTrackingHint =
-    video && !startTrackingEnabled
-      ? !scale && !axesTouched
-        ? "Schaal + assen instellen"
-        : !scale
-          ? "Stel eerst de schaal in"
-          : "Bevestig de assen"
+      : !slowmoKlaar
+        ? "Beantwoord eerst de slowmotion-vraag (stap 1)"
+        : !scale && !axesTouched
+          ? "Stel eerst de schaal en assen in (stap 3 en 4)"
+          : !scale
+            ? "Stel eerst de schaal in (stap 3)"
+            : "Bevestig eerst de assen-oriëntatie (stap 4)";
+  // Alles ingesteld en nog geen meetpunten: de knop licht op, zodat duidelijk
+  // is dat je nu kunt beginnen.
+  const klaarVoorTracken = startTrackingEnabled && points.length === 0 && mode === "idle";
+  const startTrackingHint = klaarVoorTracken
+    ? "Klaar: start hier met meten"
+    : video && !startTrackingEnabled
+      ? !slowmoKlaar
+        ? "Beantwoord eerst stap 1"
+        : !scale && !axesTouched
+          ? "Schaal + assen instellen"
+          : !scale
+            ? "Stel eerst de schaal in"
+            : "Bevestig de assen"
       : null;
 
   const onStartTracking = () => {
@@ -338,6 +421,7 @@ function AppShell() {
     // analyse-state. SkipSnap voorkomt dat de snap-coordinator (tussen het
     // dispatchen en de mode-switch nog actief) 'm naar een nabij meetpunt
     // duwt.
+    if (mode === "trim-edit") cancelMode();
     setFrame(trim.start, { skipSnap: true });
     enterTracking();
   };
@@ -370,6 +454,7 @@ function AppShell() {
             steps={steps}
             startTrackingEnabled={startTrackingEnabled}
             startTrackingHint={startTrackingHint}
+            startTrackingHighlight={klaarVoorTracken}
             startTrackingTooltip={startTrackingReason}
             onStartTracking={onStartTracking}
             trailingSlot={<WorkModeToggle />}

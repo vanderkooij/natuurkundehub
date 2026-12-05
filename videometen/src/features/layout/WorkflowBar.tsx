@@ -23,6 +23,8 @@ export interface WorkflowBarProps {
   startTrackingHint?: string | null;
   /** Tooltip-tekst op de Start-tracking-knop (uitleg waarom 'ie disabled is). */
   startTrackingTooltip?: string;
+  /** Alles is ingesteld: laat de Start-tracking-knop opvallen. */
+  startTrackingHighlight?: boolean;
   /**
    * Optionele extra slot in de actie-zone RECHTS, ná Start tracking. Bv. de
    * Meten/Analyseren-toggle (08: consistente actie-zone rechts).
@@ -36,6 +38,7 @@ export function WorkflowBar({
   onStartTracking,
   startTrackingHint,
   startTrackingTooltip,
+  startTrackingHighlight = false,
   trailingSlot,
 }: WorkflowBarProps) {
   return (
@@ -93,7 +96,11 @@ export function WorkflowBar({
                 size="sm"
                 disabled={!startTrackingEnabled}
                 onClick={onStartTracking}
-                className="h-9 px-4 text-[13px]"
+                className={cn(
+                  "h-9 px-4 text-[13px]",
+                  startTrackingHighlight &&
+                    "animate-pulse shadow-[0_0_0_4px_var(--accent-amber-glow,rgba(212,146,58,0.35))]",
+                )}
               >
                 <Play className="size-3.5 fill-current" />
                 Start tracking

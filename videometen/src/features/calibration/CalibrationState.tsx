@@ -50,7 +50,9 @@ export interface AxisCalibration {
   yPositiveDirection: AxisDirectionY;
 }
 
-export type ToolMode = "idle" | "scale-edit" | "origin-edit" | "axis-edit-by-angle";
+// trim-edit: de Trim-stap is open (alleen uitleg onder de video + oplichtende
+// trimknoppen); er wordt niets op de video geklikt.
+export type ToolMode = "idle" | "scale-edit" | "origin-edit" | "axis-edit-by-angle" | "trim-edit";
 
 /**
  * True als de mode een assen-bewerkings-context is (11b). Bepaalt of de

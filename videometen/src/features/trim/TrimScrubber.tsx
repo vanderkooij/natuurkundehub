@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useCalibration } from "@/features/calibration/CalibrationState";
 import { useVideo } from "@/features/video/VideoState";
 import { formatSeconds } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -13,12 +14,14 @@ type DragHandle = "position" | "trimStart" | "trimEnd";
  * trimknop onder het midden van de balk ligt. `grabTol`: binnen hoeveel px
  * van een grijppunt je een knop vastpakt.
  */
+// Muis: dezelfde blokjes onder de balk als bij een vinger (herkenbaar, en los
+// van de afspeelpositie te pakken), met een kleiner grijpgebied.
 const FINE = {
-  zoneClass: "px-2 py-2.5",
+  zoneClass: "px-2 pt-3 pb-8",
   padX: 8,
-  trimAnchorDy: 0,
-  grabTol: 9,
-  laneSplit: null,
+  trimAnchorDy: 19,
+  grabTol: 13,
+  laneSplit: 8,
 };
 const COARSE = {
   // Ruimte onder de balk voor de trimgrepen.
@@ -35,6 +38,8 @@ const COARSE = {
 
 export function TrimScrubber() {
   const { video, currentFrame, trim, setFrame, setTrim, snapCurrentFrame } = useVideo();
+  // Tijdens stap 2 (Trim) lichten de trimknoppen op.
+  const markeer = useCalibration().mode === "trim-edit";
   const coarse = useCoarsePointer();
   const trackRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragHandle | null>(null);
@@ -273,9 +278,9 @@ export function TrimScrubber() {
           style={{ width: `${100 - trimEndPct}%` }}
         />
 
-        {/* Trimknoppen. Muis: smal staafje door de balk. Vinger: een streep
-            door de balk met een greep eronder. Alleen weergave; vastpakken
-            gaat via pickHandle op de hele zone. */}
+        {/* Trimknoppen: een streep door de balk met een greep eronder, met muis
+            en vinger gelijk. Alleen weergave; vastpakken gaat via pickHandle
+            op de hele zone. */}
         {trimHandles.map(({ key, pctVal, label }) => (
           <div
             key={key}
@@ -283,17 +288,16 @@ export function TrimScrubber() {
             className="pointer-events-none absolute top-0"
             style={{ left: `${pctVal}%` }}
           >
-            {coarse ? (
-              <>
-                <div className="absolute -top-1.5 h-[22px] w-[3px] -translate-x-1/2 rounded-sm bg-(--accent)" />
-                <div className="absolute top-3 flex h-[22px] w-[18px] -translate-x-1/2 items-center justify-center gap-[3px] rounded-md bg-(--accent) shadow-[0_0_0_2px_var(--bg-card)]">
-                  <span className="h-2.5 w-px bg-white/70" />
-                  <span className="h-2.5 w-px bg-white/70" />
-                </div>
-              </>
-            ) : (
-              <div className="absolute -top-1 h-4 w-2 -translate-x-1/2 rounded-sm bg-(--accent) shadow-[0_0_0_2px_var(--bg-card)]" />
-            )}
+            <div className="absolute -top-1.5 h-[22px] w-[3px] -translate-x-1/2 rounded-sm bg-(--accent)" />
+            <div
+              className={cn(
+                "absolute top-3 flex h-[22px] w-[18px] -translate-x-1/2 items-center justify-center gap-[3px] rounded-md bg-(--accent) shadow-[0_0_0_2px_var(--bg-card)]",
+                markeer && "animate-pulse shadow-[0_0_0_3px_var(--accent-amber)]",
+              )}
+            >
+              <span className="h-2.5 w-px bg-white/70" />
+              <span className="h-2.5 w-px bg-white/70" />
+            </div>
           </div>
         ))}
 

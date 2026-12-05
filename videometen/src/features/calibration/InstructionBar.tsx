@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AxisDirectionControls } from "@/features/calibration/AxisDirectionControls";
 import { useCalibration } from "@/features/calibration/CalibrationState";
+import { cn } from "@/lib/utils";
 
 /**
  * Uitlegbalk ONDER de video (tussen beeld en afspeelknoppen) tijdens de
@@ -15,13 +16,20 @@ import { useCalibration } from "@/features/calibration/CalibrationState";
  * want op een iPad is er geen Esc-toets.
  */
 export function InstructionBar() {
-  const { mode, scale, scaleDraft, openScaleLengthEditor, clearScale, cancelMode } =
+  const { mode, scale, scaleDraft, axesTouched, openScaleLengthEditor, clearScale, cancelMode } =
     useCalibration();
 
   // Schaal bijstellen: sleep de eindpunten, of pas lengte aan / verwijder.
   if (mode === "scale-edit" && scale) {
     return (
-      <Bar text="Sleep de eindpunten om de schaal bij te stellen">
+      <Bar
+        stap="Stap 3 van 4 · Schaal"
+        text={
+          axesTouched
+            ? "Sleep de eindpunten om de schaal bij te stellen. Klik op Klaar als het goed staat."
+            : "Staat de schaal goed? Sleep anders de eindpunten bij. Klik op Klaar; daarna leg je het assenstelsel op de plek waar de beweging plaatsvindt."
+        }
+      >
         <Button
           variant="ghost"
           size="sm"
@@ -48,10 +56,13 @@ export function InstructionBar() {
   if (mode === "axis-edit-by-angle") {
     return (
       <Bar
+        stap="Stap 4 van 4 · Assen"
         text={
           <>
-            Sleep de oorsprong (<span className="font-mono text-(--accent)">●</span>) naar het begin
-            van je beweging. Draai de +x-pijl om de oriëntatie te wijzigen.
+            Leg het assenstelsel op de beweging: sleep de oorsprong (
+            <span className="font-mono text-(--accent)">●</span>) naar de plek waar de beweging
+            begint. Draai de assen als dat helpt, bijvoorbeeld met de x-as langs een helling. Klik
+            op Klaar als het goed staat.
           </>
         }
       >
@@ -61,17 +72,33 @@ export function InstructionBar() {
     );
   }
 
+  // Stap 2 Trim: alleen uitleg; het slepen zelf gebeurt op de tijdbalk.
+  if (mode === "trim-edit") {
+    return (
+      <Bar
+        stap="Stap 2 van 4 · Trim"
+        text="Sleep de blokjes onder de tijdbalk naar het begin en het eind van de beweging. Alleen dat stuk telt mee. Geen trim nodig? Klik dan meteen op Klaar."
+      >
+        <DoneButton onClick={cancelMode} />
+      </Bar>
+    );
+  }
+
   let text: string | null = null;
+  let stap: string | undefined;
   if (mode === "scale-edit") {
+    stap = "Stap 3 van 4 · Schaal";
     text =
-      scaleDraft.p1 === null ? "Klik het eerste punt op een bekend object" : "Klik het tweede punt";
+      scaleDraft.p1 === null
+        ? "Zoek in beeld iets waarvan je de lengte weet, zoals een meetlat. Klik op het ene uiteinde."
+        : "Klik nu op het andere uiteinde. Daarna vul je de lengte in.";
   } else if (mode === "origin-edit") {
     text = "Klik om de oorsprong te plaatsen";
   }
   if (!text) return null;
 
   return (
-    <Bar text={text}>
+    <Bar stap={stap} text={text}>
       <Button
         variant="ghost"
         size="sm"
@@ -85,13 +112,25 @@ export function InstructionBar() {
   );
 }
 
-function Bar({ text, children }: { text: ReactNode; children: ReactNode }) {
+function Bar({ stap, text, children }: { stap?: string; text: ReactNode; children: ReactNode }) {
+  // Met een stap erbij valt de balk op (accentkleur), zodat duidelijk is dat
+  // er nu iets van je verwacht wordt.
   return (
     <div
-      className="flex flex-shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t bg-(--bg-card) px-4 py-1.5"
-      style={{ borderColor: "var(--border)" }}
+      className={cn(
+        "flex flex-shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t px-4 py-1.5",
+        stap ? "border-l-4 border-l-(--accent) bg-(--accent)/[0.07] py-2" : "bg-(--bg-card)",
+      )}
+      style={{ borderTopColor: "var(--border)" }}
     >
-      <p className="min-w-0 flex-1 font-display text-[12px] text-(--text-secondary) pointer-coarse:text-[13px]">
+      {stap ? (
+        <span className="flex-shrink-0 rounded-full bg-(--accent) px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+          {stap}
+        </span>
+      ) : null}
+      {/* basis 14rem: bij weinig ruimte (klein videovak) gaan de knoppen onder de
+          tekst staan, in plaats van de tekst tot één woord per regel te knijpen. */}
+      <p className="min-w-0 flex-[1_1_14rem] font-display text-[12px] text-(--text-secondary) pointer-coarse:text-[13px]">
         {text}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">{children}</div>
