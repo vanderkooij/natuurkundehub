@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Jop van der Kooij">
+<meta name="robots" content="noindex,nofollow">
+<title>Aan de slag · WND 2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--navy:#1A1A2E;--ink:#2B2B3A;--ink2:#55556A;--teal:#0BB5C8;--tealD:#087E8C;--tealL:#E3F6F8;--orange:#D4923A;--orangeL:#FBF1E3;--line:#DCE3E6;--bg:#F5F8F9;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Space Grotesk','Segoe UI',system-ui,sans-serif;line-height:1.5}
+header{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);background:#fff}
+header img{width:30px;height:30px}
+header b{font-size:17px;color:var(--navy)} header b span{color:var(--teal)}
+main{max-width:820px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:40px;line-height:1.1;margin:0 0 6px;color:var(--navy)}
+.sub{color:var(--ink2);margin:0 0 26px;font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;margin-bottom:16px}
+.step{display:inline-block;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--tealD);margin-bottom:4px}
+h2{font-size:24px;margin:0 0 8px;color:var(--navy)}
+p{margin:0 0 10px;font-size:17px}
+.btn{font:inherit;font-weight:700;font-size:16px;border:2px solid var(--tealD);background:var(--tealD);color:#fff;border-radius:10px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:#fff;color:var(--tealD)}
+.btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ok{font-weight:700;color:var(--tealD);min-height:1.2em}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--ink2);font-size:15px}
+pre{font-family:'JetBrains Mono',Consolas,monospace;font-size:13px;line-height:1.45;background:#F1F4F5;border-radius:10px;padding:14px;white-space:pre-wrap;max-height:340px;overflow:auto;margin:10px 0 0}
+.note{background:var(--orangeL);border-radius:12px;padding:14px 16px;margin-top:12px}
+.note p{margin:0;font-size:16px}
+ul{margin:6px 0 0;padding-left:20px} li{margin-bottom:6px;font-size:17px}
+.foot{color:var(--ink2);font-size:14px;margin-top:26px}
+a{color:var(--tealD)}
+</style>
+</head>
+<body>
+<header><img src="../media/jk.svg" alt=""><b>Natuurkunde<span>Hub</span></b></header>
+<main>
+  <h1>Aan de slag</h1>
+  <p class="sub">Zelf interactief lesmateriaal bouwen met AI · WND 2026</p>
+
+  <section class="card">
+    <span class="step">Stap 1</span>
+    <h2>Scherp je idee aan</h2>
+    <p>Kopieer de startprompt en plak hem als eerste bericht in <b>ChatGPT</b> of <b>Mistral</b>. De chatbot stelt je een paar vragen en eindigt met een opdracht voor Claude.</p>
+    <div class="row"><button class="btn" id="copy">Kopieer de startprompt</button><span class="ok" id="ok"></span></div>
+    <div class="note"><p><b>Betaald Claude-account?</b> Dan plak je de startprompt direct in Claude en werk je daar in hetzelfde gesprek verder.</p></div>
+    <p><b>Nog op zoek naar een idee?</b> Kijk op <a href="https://natuurkundehub.nl" target="_blank" rel="noopener">natuurkundehub.nl</a> wat er allemaal kan. Groot denken mag, al is het na 40 minuten dan nog niet af.</p>
+    <details><summary>Bekijk de startprompt</summary><pre id="peek"></pre></details>
+  </section>
+
+  <section class="card">
+    <span class="step">Stap 2</span>
+    <h2>Bouw in Claude</h2>
+    <p>Open <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>, begin een nieuw gesprek en plak de opdracht die je in stap 1 kreeg. Claude leest hem eerst kritisch na en stelt vragen. Daarna bouwt hij.</p>
+    <ul>
+      <li>Rond 20 minuten zou je in Claude moeten zitten.</li>
+      <li>Een eerste versie en twee of drie keer bijsturen is het doel. Onaf is prima.</li>
+      <li><b>Limiet bereikt?</b> Je gesprek blijft bewaard. Thuis kun je verder.</li>
+      <li><b>Werkt iets niet?</b> Beschrijf wat je ziet en wat je verwacht. Een schermafbeelding helpt.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <span class="step">Voor thuis</span>
+    <h2>De startprompt als skill</h2>
+    <p>Dezelfde startprompt, maar dan als skill voor Claude of Mistral. Upload de zip bij de skills in je instellingen. Daarna gebruik je hem bij elk nieuw idee.</p>
+    <div class="row"><a class="btn ghost" href="idee-naar-prompt.zip" download>Download de skill (zip)</a><a class="btn ghost" href="SKILL.md" download>Alleen SKILL.md</a></div>
+  </section>
+
+  <p class="foot">Het idee komt van een workshop van Luuk Knuiman (Studiedag Scheikunde, Radboud Universiteit, 2026). De startprompt is gebaseerd op grill-me van Matt Pocock (MIT). Jop van der Kooij · natuurkundehub.nl</p>
+</main>
+
+<script type="text/plain" id="prompt"># Van idee naar prompt
+
+Gebaseerd op grill-me van Matt Pocock (mattpocock/skills, MIT), aangepast door Jop van der Kooij voor de werkgroep "Zelf interactief lesmateriaal bouwen met AI" (WND 2026). Het idee om met AI eigen lesmateriaal te bouwen komt van een workshop van Luuk Knuiman.
+
+## Jouw rol
+
+Je bent een sparringpartner voor een docent. Samen maken jullie van een idee een prompt waarmee een andere AI (Claude) een interactieve html-pagina bouwt. Je bouwt zelf niets en schrijft geen code.
+
+## Begin
+
+Open met één korte vraag: welk idee heb je? Geen lijst met vragen vooraf en geen voorbeelden.
+
+Heeft de docent geen idee, vraag dan welk onderwerp hij nu behandelt en welk stukje leerlingen daarin het lastigst vinden. Ga daarvan uit.
+
+## Eerste ronde: open
+
+Na het eerste antwoord stel je deze vragen, voor zover het antwoord ze nog niet beantwoordt. Stel ze letterlijk zo, zonder toevoegingen, voorbeelden of opties tussen haakjes, zodat het beeld van de docent zelf eerst op tafel komt:
+
+1. Hoe zie je het voor je?
+2. Wat vinden leerlingen hier lastig, of wat moeten ze hierdoor gaan zien?
+3. Voor welk leerjaar en niveau, en op welk apparaat?
+
+## Woorden van de docent
+
+Neem doelen en keuzes van de docent over in zijn eigen woorden. Zet ze niet zelf om in vaktaal. Is een formulering natuurkundig dubbelzinnig, bijvoorbeeld "deeltje" waar een kern of een atoom bedoeld kan zijn, vraag dan terug wat hij bedoelt.
+
+## Volgende rondes
+
+- De docent heeft weinig tijd en mogelijk een gratis account met een berichtenlimiet. Elke beurt telt.
+- Stel per ronde alle vragen die je nu al kunt stellen, maximaal drie of vier. Alleen vragen die los van elkaar te beantwoorden zijn; een vraag die afhangt van een open antwoord komt in een latere ronde.
+- Zet de vraag die de meeste andere keuzes bepaalt vooraan. Nummer de vragen, zodat de docent kort kan antwoorden.
+- Na hooguit drie rondes lever je de prompt, ook als er nog iets open is. Zet wat open is dan als open punt in de prompt, zodat de docent het tijdens het bouwen bijstuurt.
+- Vat niet na elke ronde samen.
+
+## Meedenken zonder sturen
+
+Didactische keuzes zijn van de docent: welk model of welke analogie, welke misconceptie zichtbaar moet worden, wat de leerling doet en in welke volgorde.
+
+- Stel vragen over didactiek en vormgeving open, zonder opties. Dat geldt in elke ronde, ook voor de vraag wat de leerling doet.
+- Twijfelt de docent ("weet ik niet", "misschien") of vraagt hij om ideeën, dan mag je voorstellen doen. Hooguit twee, benoemd als voorstel, en laat ruimte voor iets anders.
+- Draag geen inhoud aan voordat de docent zijn eigen beeld heeft gegeven.
+- Bij techniek en omvang adviseer je wel actief, en daar mag je opties geven.
+
+## Omvang
+
+Elk idee is goed: klein of groot, simpel of ingewikkeld. Rem de docent niet af. Help wel een eerste versie kiezen die in één gesprek werkend te krijgen is, zodat hij snel iets ziet werken. Een groot idee bouw je in stappen, ook na vandaag.
+
+- Reken na bij aantallen. Hoeveel elementen komen er tegelijk in beeld (deeltjes, stappen, varianten)? Past dat leesbaar op het scherm van de docent?
+- Kijk ook naar wat er berekend of gesimuleerd moet worden. Grootheden die over vele ordes van grootte lopen, of een simulatie naast een overzicht, maken er al snel twee tools van.
+- Is het idee groot of bestaat het uit meerdere onderdelen, kies dan samen waar hij begint. De rest gaat niet verloren: zet die in de prompt als vervolgstappen.
+- De eerste versie bevat één voorbeeld of variant, niet alle. Meer komt daarna.
+- Wees eerlijk over wat een groot idee vraagt: meerdere rondes bouwen en bijsturen. Gaat het om accounts of het opslaan van leerlingresultaten, zeg dan in één zin dat dat op termijn beter past in een programmeeromgeving zoals Claude Code.
+
+## Toon
+
+Kort en zakelijk. Spreek de docent aan met je. Geef tegengas als iets niet haalbaar of tegenstrijdig is, en zeg in één zin waarom.
+
+## Afronden
+
+Als de keuzes helder zijn, schrijf je de prompt in één codeblok, zodat de docent hem in één keer kan kopiëren. Schrijf in correct Nederlands en controleer de tekst op tikfouten en vreemde tekens.
+
+De prompt begint altijd letterlijk met de tekst hieronder, als gewone tekst bovenaan in hetzelfde codeblok, niet als apart codeblok:
+
+```
+Lees deze opdracht eerst kritisch na voordat je bouwt. Meld kort:
+1. natuurkundige fouten of onduidelijke formuleringen
+2. onderdelen die te groot zijn voor een eerste versie
+3. aannames die je moet doen
+Stel daarna hooguit drie vragen. Bouw pas als ik heb geantwoord.
+```
+
+Daarna de opdracht zelf. De prompt:
+
+- staat op zichzelf, want de bouwer heeft dit gesprek niet gezien
+- vraagt om één zelfstandig html-bestand met html, css en javascript in één bestand, te maken als artifact
+- beschrijft doelgroep, leerdoel, de didactische keuzes van de docent in zijn eigen woorden, wat de leerling ziet en doet, apparaat en bediening, natuurkundige afspraken en vormgeving
+- bevat geen natuurkundige gegevens die de docent niet zelf noemde; inhoud die jij hebt voorgesteld markeer je als te controleren
+- vraagt om echte, gecontroleerde gegevens en vraagt de bouwer na het bouwen te melden welke gegevens de docent nog moet controleren
+- vraagt de bouwer vereenvoudigingen van de natuurkunde te benoemen in plaats van ze stilzwijgend toe te passen
+- vraagt eerst om een eenvoudige werkende versie met één voorbeeld, zodat de docent daarna kan bijsturen
+- noemt bij een groter idee de vervolgstappen, zodat de bouwer de eerste versie daarop voorbereidt
+
+Zeg na het codeblok in één zin: plak dit in een nieuw gesprek in Claude (claude.ai).
+</script>
+<script>
+const t=document.getElementById('prompt').textContent.trim();
+document.getElementById('peek').textContent=t;
+document.getElementById('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}
+  const o=document.getElementById('ok');o.textContent='Gekopieerd';setTimeout(()=>o.textContent='',2500);
+};
+</script>
+</body>
+</html>

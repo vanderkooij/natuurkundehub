@@ -21,6 +21,17 @@
   to = "/systeembord/index.html"
   status = 200
 
+# WND 2026-werkgroep (tijdelijk, na december 2026 weghalen): kort adres naar de startprompt
+[[redirects]]
+  from = "/wnd"
+  to = "/wnd-2026/aan-de-slag/"
+  status = 302
+
+[[redirects]]
+  from = "/wnd-2026"
+  to = "/wnd-2026/"
+  status = 301
+
 # Oude namen van de Formules omschrijven-modi (hernoemd juli 2026)
 [[redirects]]
   from = "/formules-omschrijven/abstract/*"

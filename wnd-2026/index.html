@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Jop van der Kooij">
+<meta name="robots" content="noindex,nofollow">
+<title>Zelf lesmateriaal bouwen met AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="media/qrcode.js"></script>
+<style>
+:root{--navy:#1A1A2E;--ink:#2B2B3A;--ink2:#55556A;--mute:#8A8A9A;--teal:#0BB5C8;--tealD:#087E8C;--tealL:#E3F6F8;
+  --orange:#D4923A;--orangeD:#9A6219;--orangeL:#FBF1E3;--line:#DCE3E6;--paper:#F5F8F9;--ease:cubic-bezier(.65,0,.35,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Space Grotesk','Segoe UI',system-ui,sans-serif}
+#vp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1600px;height:900px;position:relative;overflow:hidden;flex:none;background:var(--navy)}
+.layer{position:absolute;inset:0}
+.hidden{opacity:0!important;pointer-events:none}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+video.on,img.end.on{opacity:1}
+img.base,img.end{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+img.end{opacity:0}
+
+#paper{background:var(--paper);opacity:0;transition:opacity .9s var(--ease)}
+#paper.on{opacity:1}
+
+/* titel */
+#title{display:flex;flex-direction:column;justify-content:center;padding:0 110px;color:#fff;transition:opacity .8s var(--ease)}
+#title .k{color:var(--teal)}
+#title h1{font-weight:700;font-size:92px;line-height:1.03;margin:0;max-width:980px;letter-spacing:-.02em}
+#title p{font-size:30px;color:#C9C9D6;margin:30px 0 0}
+
+/* logo: witte letters op de titel, donkere letters in de kop van de hub */
+#logo{position:absolute;left:1130px;top:270px;width:360px;height:356px;transition:all 1.4s var(--ease);z-index:30}
+#logo img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.1s var(--ease)}
+#logo .lt{opacity:0}
+#logo.docked{left:30px;top:16px;width:34px;height:34px}
+#logo.docked .dk{opacity:0}#logo.docked .lt{opacity:1}
+#logo.gone{opacity:0;transition:opacity .35s ease}
+
+/* de hub-film */
+#hub{transition:transform 1.2s var(--ease),border-radius 1.2s var(--ease),box-shadow 1.2s var(--ease),opacity .9s var(--ease);overflow:hidden;transform-origin:0 0}
+#hub.side{transform:translate(48px,150px) scale(.6);border-radius:30px;box-shadow:0 40px 100px rgba(26,26,46,.22)}
+#hub.away{transform:translate(160px,90px) scale(.8);opacity:0;border-radius:30px}
+
+/* gedeelde tekststijl */
+.k{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tealD);font-size:19px;margin:0 0 12px}
+h2{font-weight:700;color:var(--navy);font-size:54px;line-height:1.05;margin:0 0 24px;letter-spacing:-.01em}
+p{font-size:27px;line-height:1.4;color:var(--ink2);margin:0 0 16px}
+b{color:var(--navy)}
+
+/* tekst naast de film */
+.cap{position:absolute;left:1060px;top:150px;width:490px;opacity:0;transform:translateX(30px);transition:opacity .7s var(--ease),transform .7s var(--ease);pointer-events:none}
+.cap.on{opacity:1;transform:none;transition-delay:.45s}
+
+/* scènes */
+.scene{position:absolute;inset:0;padding:150px 90px 60px;opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none}
+.scene.on{opacity:1;transform:none;pointer-events:auto}
+.in{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.scene.on .in{opacity:1;transform:none}
+.scene.on .d1{transition-delay:.35s}.scene.on .d2{transition-delay:.8s}.scene.on .d3{transition-delay:1.3s}.scene.on .d4{transition-delay:1.8s}
+.cols{display:flex;gap:44px;align-items:flex-start}
+.col{flex:1;min-width:0}
+
+/* de cyclus bovenin */
+#cycle{position:absolute;left:90px;right:90px;top:46px;display:flex;align-items:center;gap:0;opacity:0;transform:translateY(-12px);transition:opacity .7s var(--ease),transform .7s var(--ease);z-index:5}
+#cycle.on{opacity:1;transform:none}
+.st{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:600;font-size:20px;color:var(--mute);transition:all .5s var(--ease);white-space:nowrap}
+.st i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--line);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;transition:all .5s var(--ease)}
+.st.done{color:var(--ink2);border-color:#BFE7EC}.st.done i{background:#7FCFD9}
+.st.cur{color:var(--navy);border-color:var(--teal);background:var(--tealL)}.st.cur i{background:var(--teal)}
+.st.mine{border-style:dashed}
+.ln{flex:1;height:2px;background:var(--line);min-width:20px}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:18px;max-width:1100px}
+.bub{border-radius:22px;padding:20px 26px;font-size:27px;line-height:1.45;max-width:900px}
+.bub .who{display:block;font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.bub.me{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:6px}
+.bub.me .who{color:var(--teal)}
+.bub.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:6px}
+.bub.bot .who{color:var(--orangeD)}
+.bub.claude .who{color:var(--tealD)}
+.bub ol{margin:4px 0 0;padding-left:30px}.bub li{margin:3px 0}
+.aside{position:absolute;right:90px;width:380px;background:var(--orangeL);border-radius:18px;padding:20px 24px}
+.aside p{font-size:23px;margin:0;color:var(--ink)}
+mark{background:#FDE7C8;color:var(--orangeD);padding:0 5px;border-radius:5px;font-weight:600}
+
+/* kaarten */
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 28px}
+.card h3{font-size:30px;margin:10px 0 8px;color:var(--navy)}
+.card p{font-size:23px;margin:0}
+.card.hl{border:3px solid var(--orange)}
+.tag{display:inline-block;font-weight:700;font-size:17px;padding:5px 14px;border-radius:999px}
+.tag.teal{background:var(--tealL);color:var(--tealD)}.tag.orange{background:var(--orangeL);color:var(--orangeD)}.tag.navy{background:var(--navy);color:#fff}
+.arrow{font-size:40px;color:var(--mute);align-self:center}
+
+/* panelen met film */
+.pane{position:absolute;left:48px;top:150px;width:960px;height:540px;border-radius:30px;overflow:hidden;box-shadow:0 40px 100px rgba(26,26,46,.22);background:#fff}
+
+/* les bewegen */
+#les{position:absolute;inset:0}
+#lesDia{position:absolute;left:40px;top:262px;width:1280px;height:720px;border:0;transform:scale(.704);transform-origin:0 0;pointer-events:none;background:#18303A}
+#lesBlad{position:absolute;left:981px;top:40px;width:579px;height:820px}
+#lesHead{position:absolute;left:40px;top:56px;width:920px}
+#lesHead h2{font-size:44px;margin:0 0 10px}#lesHead p{font-size:22px;margin:0}
+
+/* lijsten */
+ol.big{list-style:none;counter-reset:s;padding:0;margin:0 0 24px}
+ol.big li{counter-increment:s;position:relative;padding-left:72px;margin-bottom:22px;font-size:29px;line-height:1.35;color:var(--ink2)}
+ol.big li::before{content:counter(s);position:absolute;left:0;top:-3px;width:50px;height:50px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center}
+ul.dots{list-style:none;padding:0;margin:0}
+ul.dots li{font-size:29px;line-height:1.4;color:var(--ink2);padding-left:36px;position:relative;margin-bottom:16px}
+ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;height:15px;border-radius:50%;background:var(--teal)}
+.note{background:var(--orangeL);border-radius:16px;padding:16px 22px}
+.note p{font-size:23px;margin:0}
+
+/* de startprompt */
+.blocks{display:flex;flex-direction:column;gap:14px}
+.blk{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.blk b{display:block;font-size:24px;margin-bottom:2px}
+.blk span{font-size:21px;color:var(--ink2);line-height:1.35}
+.blk i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;background:var(--tealL);color:var(--tealD);font-weight:700;display:flex;align-items:center;justify-content:center}
+#promptBox{height:560px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;font-family:'JetBrains Mono',Consolas,monospace;font-size:15px;line-height:1.5;color:var(--ink);white-space:pre-wrap}
+
+/* QR */
+.qr{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.qrc svg{width:100%;height:100%;display:block}
+.url{font-weight:700;font-size:18px;color:var(--navy);text-align:center;word-break:break-all}
+
+/* werkscherm */
+.work{display:flex;gap:60px;align-items:center;height:100%}
+.goal .k{font-size:22px}
+.goal h2{font-size:76px;margin-bottom:30px}
+.timer{font-weight:700;font-size:150px;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
+.timer.over{color:var(--orangeD)}
+.tsub{font-size:22px;color:var(--mute);margin-top:6px}
+
+/* afsluiting */
+#sEnd .big{font-size:96px;font-weight:700;color:var(--navy);margin:0 0 40px;letter-spacing:-.02em}
+.contact p{font-size:32px;margin:0 0 12px;color:var(--ink)}
+.contact .lbl{display:inline-block;width:150px;color:var(--mute);font-size:24px}
+
+#hint{position:fixed;right:14px;bottom:10px;color:rgba(255,255,255,.28);font:600 13px system-ui;user-select:none}
+#count{position:fixed;left:14px;bottom:10px;color:rgba(255,255,255,.28);font:600 13px system-ui;user-select:none}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+  <div class="layer" id="paper"></div>
+
+  <!-- ══ de tocht over de hub ══ -->
+  <div class="layer hidden" id="hub">
+    <img class="base" src="media/hub-start.jpg" alt="">
+    <video src="media/deel-a.mp4" muted playsinline preload="auto"></video>
+    <video src="media/deel-b.mp4" muted playsinline preload="auto"></video>
+    <video src="media/deel-c.mp4" muted playsinline preload="auto"></video>
+    <video src="media/deel-d.mp4" muted playsinline preload="auto"></video>
+    <img class="end" src="media/deel-a-eind.jpg" alt="">
+    <img class="end" src="media/deel-b-eind.jpg" alt="">
+    <img class="end" src="media/deel-c-eind.jpg" alt="">
+    <img class="end" src="media/deel-d-eind.jpg" alt="">
+  </div>
+
+  <div class="cap" id="capFlow">
+    <p class="k">Een misconceptie</p>
+    <h2>“De stroom gaat sneller”</h2>
+    <p>Dat schrijven leerlingen regelmatig op toetsen. Ik vermoed dat het komt doordat ik vroeger <b>PhET</b> gebruikte.</p>
+    <p>Daarom staat in mijn simulatie de <b>snelheid vast</b> en verandert het <b>aantal elektronen</b>.</p>
+  </div>
+  <div class="cap" id="capForm">
+    <p class="k">Een tool groeit door hem te gebruiken</p>
+    <h2>Eerst oefenen, later de stapper</h2>
+    <p>Het begon met <b>procedureel oefenen</b>: eindeloos, op het niveau dat een leerling nodig heeft.</p>
+    <p>De stapper kwam pas toen ik zag waar leerlingen vastliepen.</p>
+  </div>
+  <div class="cap" id="capSb">
+    <p class="k">Uit het lokaal</p>
+    <h2>Het systeembord, ook thuis</h2>
+    <p>Het lijkt echt op het bord in het lokaal.</p>
+    <p>Leerlingen kunnen <b>thuis verder</b>. Dat kon al, maar nu online en mooier.</p>
+  </div>
+
+  <!-- ══ de cyclus ══ -->
+  <div id="cycle">
+    <div class="st" data-s="1"><i>1</i>Idee</div><div class="ln"></div>
+    <div class="st" data-s="2"><i>2</i>Doorvragen</div><div class="ln"></div>
+    <div class="st" data-s="3"><i>3</i>Opdracht voor Claude</div><div class="ln"></div>
+    <div class="st" data-s="4"><i>4</i>Kritisch lezen</div><div class="ln"></div>
+    <div class="st" data-s="5"><i>5</i>Bouwen en bijsturen</div>
+  </div>
+
+  <!-- brug -->
+  <section class="scene" id="sBrug" style="display:flex;flex-direction:column;justify-content:center;padding-top:120px">
+    <p class="k in">Vandaag</p>
+    <h2 class="in" style="font-size:76px;max-width:1250px">Van je eigen idee naar werkend lesmateriaal</h2>
+    <p class="in d1" style="font-size:34px"><b>Jij</b> maakt de didactische keuzes. <b>AI</b> bouwt.</p>
+    <p class="in d2" style="font-size:30px;margin-top:30px;max-width:1250px">Dit heet ook wel <b>vibe coding</b>: je beschrijft wat je wilt en AI schrijft de code. Het moet alleen niet bij een vibe blijven.</p>
+    <p class="in d3" style="font-size:30px;max-width:1250px">Om deze werkgroep te testen liep ik de route zelf, met een <b>gratis account</b>. Zoals de meesten van jullie vandaag.</p>
+  </section>
+
+  <!-- startpunt: de startprompt -->
+  <section class="scene" id="sStart">
+    <p class="k in">Het startpunt</p>
+    <h2 class="in">Een startprompt, in Mistral</h2>
+    <div class="cols">
+      <div class="col blocks" style="flex:.95">
+        <div class="blk in d1"><i>1</i><div><b>Begint open</b><span>Welk idee heb je? Geen voorbeelden, geen keuzes.</span></div></div>
+        <div class="blk in d1"><i>2</i><div><b>Vraagt door in rondes</b><span>Hooguit vier vragen per keer, na drie rondes klaar.</span></div></div>
+        <div class="blk in d2"><i>3</i><div><b>Denkt mee, stuurt niet</b><span>Voorstellen pas als jij twijfelt. Wel advies over waar je begint.</span></div></div>
+        <div class="blk in d2"><i>4</i><div><b>Eindigt met een opdracht voor Claude</b><span>Die Claude eerst kritisch laat lezen voordat hij bouwt.</span></div></div>
+        <div class="note in d3"><p><b>Waarom Mistral?</b> Gratis krijg je in Claude maar weinig berichten. Het doorvragen deed ik daarom in Mistral, het bouwen in Claude.</p></div>
+      </div>
+      <div class="col in d1" style="flex:1.05"><div id="promptBox" style="height:520px"></div></div>
+    </div>
+  </section>
+
+  <!-- 1 idee -->
+  <section class="scene" id="sIdee">
+    <div class="chat" style="margin-top:60px">
+      <div class="bub me in d1" style="font-size:36px;max-width:1000px"><span class="who">Mijn eerste bericht</span>ik wil een radioactieve keten maken. of ketens. dus hoe iets vervalt terwijl er alpha of beta straling wordt uitgezonden.</div>
+    </div>
+    <p class="in d2" style="margin-top:40px;font-size:30px">Meer had ik nog niet. Dat is genoeg om te beginnen.</p>
+  </section>
+
+  <!-- 2 doorvragen -->
+  <section class="scene" id="sVraag">
+    <div class="chat" style="max-width:1000px">
+      <div class="bub bot in d1"><span class="who">Mistral, met de startprompt</span>
+        <ol><li>Hoe zie je het voor je?</li><li>Wat vinden leerlingen hier lastig, of wat moeten ze hierdoor gaan zien?</li><li>Voor welk leerjaar en niveau, en op welk apparaat?</li></ol></div>
+      <div class="bub me in d2"><span class="who">Ik</span>…dat een isotoop maar 1x kan vervallen, en dat het dan dus óf de ene óf de andere dochter wordt.</div>
+    </div>
+    <div class="aside in d3" style="top:190px"><p><b>Open vragen.</b> Geen keuzes voorgezegd, zodat jouw beeld eerst op tafel komt.</p></div>
+  </section>
+
+  <!-- 3 opdracht voor claude -->
+  <section class="scene" id="sPrompt">
+    <div class="card in d1" style="max-width:1050px;padding:30px 34px">
+      <span class="tag navy">De opdracht die Mistral voor Claude schreef</span>
+      <p style="margin-top:18px;font-size:28px;color:var(--ink)">Leerdoel: leerlingen zien dat een radioactieve isotoop maar één keer kan vervallen, en daarna dus óf de ene óf de andere dochterkern wordt.</p>
+      <p style="font-size:28px;color:var(--ink)">De leerling kan elke isotoop aanklikken. Het verval loopt daarna vanzelf altijd één kant op.</p>
+    </div>
+    <p class="in d2" style="margin-top:34px;font-size:30px">Die plakte ik in een nieuw gesprek in Claude. Claude leest hem eerst kritisch, stelt een paar vragen en bouwt pas daarna.</p>
+  </section>
+
+  <!-- 5 bouwen: vervalreeks -->
+  <section class="scene" id="sVerval" style="padding:0">
+    <div class="pane" style="top:170px">
+      <img class="base" src="media/vervalreeks-start.jpg" alt="">
+      <video src="media/vervalreeks.mp4" muted playsinline preload="auto"></video>
+      <img class="end" src="media/vervalreeks-eind.jpg" alt="">
+    </div>
+    <div class="cap on" style="top:170px;transition-delay:0s">
+      <p class="k in d1">Gemaakt als test voor vandaag</p>
+      <p class="in d1" style="font-size:25px">Een idee dat ik nog wil uitwerken. In deze vorm komt het <b>niet</b> op de hub: daar stel ik hogere eisen.</p>
+      <p class="in d2" style="font-size:25px">Een tool zoals CircuitFlow vraagt veel meer rondes bijsturen dan in een werkgroep past.</p>
+    </div>
+  </section>
+
+  <!-- les bewegen -->
+  <section class="scene" id="sLes" style="padding:0">
+    <div id="les">
+      <iframe id="lesDia" src="media/les-vertragen.html#1" title="Dia vertragen en grafieken lezen" tabindex="-1"></iframe>
+      <img id="lesBlad" src="media/blad-0.jpg" alt="Uitdeelblad">
+    </div>
+    <div id="lesHead">
+      <p class="k in d1">Ook lesmateriaal</p>
+      <h2 class="in d1">Dia en uitdeelblad sluiten op elkaar aan</h2>
+      <p class="in d2">Project bewegen, klas 2. Haalbaar voor één les, waar je anders geen tijd voor hebt.</p>
+    </div>
+  </section>
+
+  <!-- deel 1: twee routes -->
+  <section class="scene" id="sRoutes" style="padding-top:90px">
+    <p class="k in">Deel 1 · ongeveer 20 minuten</p>
+    <h2 class="in">Twee routes naar dezelfde opdracht</h2>
+    <div class="cols" style="align-items:stretch">
+      <div class="col card in d1"><span class="tag teal">Gratis account</span><h3>Zoals ik het testte</h3><p>Startprompt in <b>ChatGPT</b> of <b>Mistral</b>. Daar vraag je door. De opdracht die eruit komt, plak je in Claude.</p></div>
+      <div class="col card hl in d2"><span class="tag orange">Betaald Claude-account</span><h3>Meteen in Claude</h3><p>Startprompt direct in Claude. Doorvragen en bouwen in één gesprek.</p></div>
+    </div>
+    <p class="in d3" style="margin-top:30px;font-size:24px;color:var(--mute)">ChatGPT en Mistral stellen de vragen elk op hun eigen manier. Probeer gerust een andere chatbot dan je buurman.</p>
+  </section>
+
+  <!-- hoe kom je aan een idee -->
+  <section class="scene" id="sIdeeVind">
+    <p class="k in">Geen idee? Of juist te veel?</p>
+    <h2 class="in">Hoe kom je aan een idee?</h2>
+    <ul class="dots" style="max-width:1250px">
+      <li class="in d1">Je laatste toets: bij welke vraag ging het mis?</li>
+      <li class="in d1">Een misconceptie die steeds terugkomt.</li>
+      <li class="in d2">Iets wat je op het bord tekent en eigenlijk wilt laten bewegen.</li>
+      <li class="in d2">Een oefening die leerlingen eindeloos zouden moeten herhalen.</li>
+      <li class="in d3">Een les die interactiever kan, zoals de les bewegen.</li>
+      <li class="in d3">Kijk op <b>natuurkundehub.nl</b> wat er allemaal kan.</li>
+    </ul>
+    <p class="in d4" style="margin-top:20px">Groot denken mag. Na 40 minuten is het dan alleen nog niet af.</p>
+  </section>
+
+  <!-- opdracht + qr -->
+  <section class="scene" id="sOpdr" style="padding-top:90px">
+    <p class="k in">Aan het werk</p>
+    <h2 class="in">Zo begin je</h2>
+    <div class="cols">
+      <div class="col" style="flex:1.5">
+        <ol class="big in d1">
+          <li>Scan de code en open de pagina op je laptop.</li>
+          <li>Kopieer de startprompt en plak hem in ChatGPT of Mistral. Betaald Claude-account? Meteen in Claude.</li>
+          <li>Krijg je een opdracht voor Claude? Plak die in een nieuw gesprek op claude.ai.</li>
+        </ol>
+      </div>
+      <div class="col in d1" style="flex:.8;display:flex;justify-content:center">
+        <div class="qr"><div class="qrc" style="width:330px;height:330px"></div><div class="url" style="max-width:330px"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- werkscherm deel 1 -->
+  <section class="scene" id="sWerk1">
+    <div class="work">
+      <div class="goal" style="flex:1.4">
+        <p class="k">Deel 1 · doel</p>
+        <h2>Een goede opdracht voor Claude</h2>
+        <div class="timer" data-min="20">20:00</div><div class="tsub">Rond die tijd zit je in Claude.</div>
+      </div>
+      <div style="flex:.6;display:flex;flex-direction:column;gap:18px;align-items:center">
+        <div class="qr"><div class="qrc" style="width:230px;height:230px"></div><div class="url" style="max-width:230px;font-size:15px"></div></div>
+        <div class="note"><p><b>Betaald Claude-account?</b> Direct in Claude.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- tussenstop -->
+  <section class="scene" id="sStop">
+    <p class="k in">Tussenstop</p>
+    <h2 class="in">Even opkijken</h2>
+    <ul class="dots" style="max-width:1150px">
+      <li class="in d1">Eén opdracht uit de zaal: wat vroeg de chatbot, wat koos jij?</li>
+      <li class="in d2">Nog in de chatbot? Rond af en plak je opdracht in Claude.</li>
+    </ul>
+  </section>
+
+  <!-- werkscherm deel 2 -->
+  <section class="scene" id="sWerk2">
+    <div class="work">
+      <div class="goal" style="flex:1.4">
+        <p class="k">Deel 2 · doel</p>
+        <h2>Een eerste versie die werkt, twee of drie keer bijgestuurd</h2>
+        <div class="timer" data-min="20">20:00</div><div class="tsub">Onaf is prima. Thuis kun je verder in hetzelfde gesprek.</div>
+      </div>
+      <div style="flex:.6;display:flex;flex-direction:column;gap:18px;align-items:center">
+        <div class="qr"><div class="qrc" style="width:230px;height:230px"></div><div class="url" style="max-width:230px;font-size:15px"></div></div>
+        <div class="note"><p><b>Werkt iets niet?</b> Beschrijf wat je ziet en wat je verwacht.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- nabespreken -->
+  <section class="scene" id="sNa">
+    <p class="k in">Nabespreken · in tweetallen of drietallen</p>
+    <h2 class="in">Laat elkaar zien wat je hebt</h2>
+    <div class="cols">
+      <ol class="big in d1 col" style="flex:1.6">
+        <li>Laat in één minuut je tool zien, ook als hij nog niet af is.</li>
+        <li>Wijs één plek aan waar AI deed wat je bedoelde, en één plek waar je moest bijsturen.</li>
+        <li>Kies samen de bijsturing die het meeste verschil maakte.</li>
+      </ol>
+      <div class="col in d1" style="flex:.5;text-align:right"><div class="timer" data-min="4" style="font-size:110px">4:00</div></div>
+    </div>
+  </section>
+
+  <!-- ophalen -->
+  <section class="scene" id="sOphaal" style="display:flex;flex-direction:column;justify-content:center;padding-top:60px">
+    <p class="k in">Samen</p>
+    <h2 class="in" style="font-size:80px;max-width:1300px">Welke bijsturing maakte bij jullie het verschil?</h2>
+  </section>
+
+  <!-- afsluiting -->
+  <section class="scene" id="sEnd" style="padding-top:110px">
+    <div class="cols">
+      <div class="col" style="flex:1.5">
+        <p class="big in">Dank je wel</p>
+        <div class="contact in d1">
+          <p><span class="lbl">Naam</span>Jop van der Kooij</p>
+          <p><span class="lbl">Website</span>natuurkundehub.nl</p>
+          <p><span class="lbl">Mail</span>jopvanderkooij@gmail.com</p>
+          <p><span class="lbl">Lezen</span>NVOX, eindejaarsspecial 2026: "Coderen zonder code"</p>
+        </div>
+        <p class="in d2" style="margin-top:34px;font-size:22px;color:var(--mute)">Het idee om zelf tools te bouwen komt van een workshop van Luuk Knuiman, Studiedag Scheikunde, Radboud Universiteit.</p>
+      </div>
+      <div class="col in d1" style="flex:.6;display:flex;flex-direction:column;align-items:center;gap:10px">
+        <div class="qr"><div class="qrc" style="width:250px;height:250px"></div><div class="url" style="max-width:250px;font-size:15px"></div></div>
+        <p style="font-size:20px;text-align:center;color:var(--mute);margin:0">Startprompt</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="layer" id="title">
+    <p class="k">WND 2026 · werkgroep</p>
+    <h1>Zelf interactief lesmateriaal bouwen met AI</h1>
+    <p>Jop van der Kooij · Roelof van Echten College</p>
+  </div>
+
+  <div id="logo"><img class="dk" src="media/jk-dark.svg" alt="JK"><img class="lt" src="media/jk.svg" alt=""></div>
+</div></div>
+<div id="count"></div>
+<div id="hint">→ volgende · ← vorige · f volledig scherm · t timer opnieuw</div>
+
+<script type="text/plain" id="promptText"># Van idee naar prompt
+
+Gebaseerd op grill-me van Matt Pocock (mattpocock/skills, MIT), aangepast door Jop van der Kooij voor de werkgroep "Zelf interactief lesmateriaal bouwen met AI" (WND 2026). Het idee om met AI eigen lesmateriaal te bouwen komt van een workshop van Luuk Knuiman.
+
+## Jouw rol
+
+Je bent een sparringpartner voor een docent. Samen maken jullie van een idee een prompt waarmee een andere AI (Claude) een interactieve html-pagina bouwt. Je bouwt zelf niets en schrijft geen code.
+
+## Begin
+
+Open met één korte vraag: welk idee heb je? Geen lijst met vragen vooraf en geen voorbeelden.
+
+Heeft de docent geen idee, vraag dan welk onderwerp hij nu behandelt en welk stukje leerlingen daarin het lastigst vinden. Ga daarvan uit.
+
+## Eerste ronde: open
+
+Na het eerste antwoord stel je deze vragen, voor zover het antwoord ze nog niet beantwoordt. Stel ze letterlijk zo, zonder toevoegingen, voorbeelden of opties tussen haakjes, zodat het beeld van de docent zelf eerst op tafel komt:
+
+1. Hoe zie je het voor je?
+2. Wat vinden leerlingen hier lastig, of wat moeten ze hierdoor gaan zien?
+3. Voor welk leerjaar en niveau, en op welk apparaat?
+
+## Woorden van de docent
+
+Neem doelen en keuzes van de docent over in zijn eigen woorden. Zet ze niet zelf om in vaktaal. Is een formulering natuurkundig dubbelzinnig, bijvoorbeeld "deeltje" waar een kern of een atoom bedoeld kan zijn, vraag dan terug wat hij bedoelt.
+
+## Volgende rondes
+
+- De docent heeft weinig tijd en mogelijk een gratis account met een berichtenlimiet. Elke beurt telt.
+- Stel per ronde alle vragen die je nu al kunt stellen, maximaal drie of vier. Alleen vragen die los van elkaar te beantwoorden zijn; een vraag die afhangt van een open antwoord komt in een latere ronde.
+- Zet de vraag die de meeste andere keuzes bepaalt vooraan. Nummer de vragen, zodat de docent kort kan antwoorden.
+- Na hooguit drie rondes lever je de prompt, ook als er nog iets open is. Zet wat open is dan als open punt in de prompt, zodat de docent het tijdens het bouwen bijstuurt.
+- Vat niet na elke ronde samen.
+
+## Meedenken zonder sturen
+
+Didactische keuzes zijn van de docent: welk model of welke analogie, welke misconceptie zichtbaar moet worden, wat de leerling doet en in welke volgorde.
+
+- Stel vragen over didactiek en vormgeving open, zonder opties. Dat geldt in elke ronde, ook voor de vraag wat de leerling doet.
+- Twijfelt de docent ("weet ik niet", "misschien") of vraagt hij om ideeën, dan mag je voorstellen doen. Hooguit twee, benoemd als voorstel, en laat ruimte voor iets anders.
+- Draag geen inhoud aan voordat de docent zijn eigen beeld heeft gegeven.
+- Bij techniek en omvang adviseer je wel actief, en daar mag je opties geven.
+
+## Omvang
+
+Elk idee is goed: klein of groot, simpel of ingewikkeld. Rem de docent niet af. Help wel een eerste versie kiezen die in één gesprek werkend te krijgen is, zodat hij snel iets ziet werken. Een groot idee bouw je in stappen, ook na vandaag.
+
+- Reken na bij aantallen. Hoeveel elementen komen er tegelijk in beeld (deeltjes, stappen, varianten)? Past dat leesbaar op het scherm van de docent?
+- Kijk ook naar wat er berekend of gesimuleerd moet worden. Grootheden die over vele ordes van grootte lopen, of een simulatie naast een overzicht, maken er al snel twee tools van.
+- Is het idee groot of bestaat het uit meerdere onderdelen, kies dan samen waar hij begint. De rest gaat niet verloren: zet die in de prompt als vervolgstappen.
+- De eerste versie bevat één voorbeeld of variant, niet alle. Meer komt daarna.
+- Wees eerlijk over wat een groot idee vraagt: meerdere rondes bouwen en bijsturen. Gaat het om accounts of het opslaan van leerlingresultaten, zeg dan in één zin dat dat op termijn beter past in een programmeeromgeving zoals Claude Code.
+
+## Toon
+
+Kort en zakelijk. Spreek de docent aan met je. Geef tegengas als iets niet haalbaar of tegenstrijdig is, en zeg in één zin waarom.
+
+## Afronden
+
+Als de keuzes helder zijn, schrijf je de prompt in één codeblok, zodat de docent hem in één keer kan kopiëren. Schrijf in correct Nederlands en controleer de tekst op tikfouten en vreemde tekens.
+
+De prompt begint altijd letterlijk met de tekst hieronder, als gewone tekst bovenaan in hetzelfde codeblok, niet als apart codeblok:
+
+```
+Lees deze opdracht eerst kritisch na voordat je bouwt. Meld kort:
+1. natuurkundige fouten of onduidelijke formuleringen
+2. onderdelen die te groot zijn voor een eerste versie
+3. aannames die je moet doen
+Stel daarna hooguit drie vragen. Bouw pas als ik heb geantwoord.
+```
+
+Daarna de opdracht zelf. De prompt:
+
+- staat op zichzelf, want de bouwer heeft dit gesprek niet gezien
+- vraagt om één zelfstandig html-bestand met html, css en javascript in één bestand, te maken als artifact
+- beschrijft doelgroep, leerdoel, de didactische keuzes van de docent in zijn eigen woorden, wat de leerling ziet en doet, apparaat en bediening, natuurkundige afspraken en vormgeving
+- bevat geen natuurkundige gegevens die de docent niet zelf noemde; inhoud die jij hebt voorgesteld markeer je als te controleren
+- vraagt om echte, gecontroleerde gegevens en vraagt de bouwer na het bouwen te melden welke gegevens de docent nog moet controleren
+- vraagt de bouwer vereenvoudigingen van de natuurkunde te benoemen in plaats van ze stilzwijgend toe te passen
+- vraagt eerst om een eenvoudige werkende versie met één voorbeeld, zodat de docent daarna kan bijsturen
+- noemt bij een groter idee de vervolgstappen, zodat de bouwer de eerste versie daarop voorbereidt
+
+Zeg na het codeblok in één zin: plak dit in een nieuw gesprek in Claude (claude.ai).
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+$('promptBox').textContent=$('promptText').textContent.trim();
+
+/* QR-codes naar de pagina "aan de slag", naast deze presentatie */
+const target='https://natuurkundehub.nl/wnd-2026/aan-de-slag/';
+document.querySelectorAll('.qrc').forEach(el=>{try{const q=qrcode(0,'M');q.addData(target);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});}catch(e){}});
+document.querySelectorAll('.url').forEach(el=>el.textContent='natuurkundehub.nl/wnd');
+
+/* Filmgroepen: een video wordt pas zichtbaar als hij echt speelt; terug toont een eindbeeld.
+   Zo zie je geen overgang, geen speler en hoeft er niet gezocht te worden in de video. */
+function group(root){ return {vids:[...root.querySelectorAll('video')], ends:[...root.querySelectorAll('img.end')]}; }
+const G={hub:group($('hub')), verval:group(document.querySelector('#sVerval .pane'))};
+function gOff(g){ g.vids.forEach(v=>{v.pause();v.classList.remove('on');}); g.ends.forEach(e=>e.classList.remove('on')); }
+function gEnd(g,i){ g.vids.forEach(v=>{v.pause();v.classList.remove('on');}); g.ends.forEach((e,k)=>e.classList.toggle('on',k===i)); }
+function gPlay(g,i,delay){
+  const v=g.vids[i]; v.pause(); v.currentTime=0;
+  v.addEventListener('playing',()=>{ g.ends.forEach(e=>e.classList.remove('on')); g.vids.forEach(x=>{x.classList.toggle('on',x===v); if(x!==v)x.pause();}); },{once:true});
+  const go=()=>v.play().catch(()=>{});
+  delay? setTimeout(()=>{ if(cur===stepAt) go(); },delay) : go();
+  const stepAt=cur;
+}
+
+/* timers */
+let tick=null;
+function startTimer(sec){
+  clearInterval(tick);
+  const el=document.querySelector('.scene.on .timer'); if(!el) return;
+  const total=+el.dataset.min*60, t0=Date.now();
+  const upd=()=>{ const left=total-Math.floor((Date.now()-t0)/1000), a=Math.abs(left);
+    el.textContent=(left<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0'); el.classList.toggle('over',left<0); };
+  upd(); tick=setInterval(upd,500);
+}
+
+/* Elke stap beschrijft het hele beeld. Vooruit speelt films af, terug toont eindbeelden. */
+const S=[
+  {title:1},
+  {hub:'still',logo:'dock'},
+  {hub:0},
+  {hub:0,side:1,cap:'capFlow'},
+  {hub:1},
+  {hub:1,side:1,cap:'capForm'},
+  {hub:2},
+  {hub:2,side:1,cap:'capSb'},
+  {hub:3},
+  {scene:'sBrug',hubAway:3,cycle:0},
+  {scene:'sStart',cycle:0},
+  {scene:'sIdee',cycle:1},
+  {scene:'sVraag',cycle:2},
+  {scene:'sPrompt',cycle:[3,4]},
+  {scene:'sVerval',cycle:5,film:['verval',0]},
+  {scene:'sLes',les:-1},
+  {scene:'sLes',les:0},
+  {scene:'sLes',les:1},
+  {scene:'sLes',les:2},
+  {scene:'sLes',les:3},
+  {scene:'sRoutes'},
+  {scene:'sIdeeVind'},
+  {scene:'sOpdr'},
+  {scene:'sWerk1',cycle:[1,2,3],timer:1},
+  {scene:'sStop'},
+  {scene:'sWerk2',cycle:[4,5],timer:1},
+  {scene:'sNa',timer:1},
+  {scene:'sOphaal'},
+  {scene:'sEnd'},
+];
+let cur=0, prev=-1;
+function render(i){
+  const s=S[i], fresh=(i===prev+1), P=S[prev]||{};
+  $('title').classList.toggle('hidden',!s.title);
+  $('logo').className = s.title ? '' : (s.logo==='dock' ? 'docked' : 'docked gone');
+  if(s.logo==='dock') setTimeout(()=>{ if(cur===i) $('logo').className='docked gone'; },1500);
+
+  // hub
+  const hub=$('hub'), showHub = s.hub!==undefined || s.hubAway!==undefined;
+  hub.classList.toggle('hidden',!showHub && !s.hubAway);
+  hub.classList.toggle('side',!!s.side);
+  hub.classList.toggle('away',s.hubAway!==undefined);
+  if(s.hubAway!==undefined) gEnd(G.hub,s.hubAway);
+  else if(!showHub || s.hub==='still') gOff(G.hub);
+  else if(!s.side && fresh && P.hub!==s.hub) gPlay(G.hub,s.hub);
+  else if(!(fresh && s.side)) gEnd(G.hub,s.hub);
+  ['capFlow','capForm','capSb'].forEach(c=>$(c).classList.toggle('on',s.cap===c));
+  $('paper').classList.toggle('on', !!s.side || !!s.scene);
+
+  // scènes (bij dezelfde scène niet opnieuw laten inkomen)
+  document.querySelectorAll('.scene').forEach(el=>el.classList.toggle('on',s.scene===el.id));
+
+  // cyclus
+  const cy=$('cycle'); cy.classList.toggle('on',s.cycle!==undefined);
+  cy.querySelectorAll('.st').forEach(st=>{ const n=+st.dataset.s;
+    const isCur = Array.isArray(s.cycle) ? s.cycle.includes(n) : n===s.cycle;
+    st.classList.toggle('cur',isCur);
+    st.classList.toggle('done',!Array.isArray(s.cycle) && n<s.cycle); });
+
+  // films in scènes
+  if(s.film && s.film[0]==='verval'){ if(fresh) gPlay(G.verval,0,800); else gEnd(G.verval,0); } else gOff(G.verval);
+  if(s.les!==undefined){
+    const k=s.les+1;
+    $('lesDia').contentWindow.postMessage({les:[1,k],anim:fresh},'*');
+    $('lesBlad').src='media/blad-'+(k<1?0:k<3?1:2)+'.jpg';
+  }
+
+  // timer
+  if(s.timer && fresh) startTimer(); else if(!s.timer) clearInterval(tick);
+  if(s.timer && !fresh) startTimer();
+
+  $('count').textContent=`${i+1}/${S.length}`;
+  prev=i;
+}
+function go(i){ cur=Math.max(0,Math.min(S.length-1,i)); render(cur); }
+addEventListener('keydown',e=>{
+  if(e.target.closest && e.target.closest('#promptBox')) return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1);}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1);}
+  if(e.key==='Home') go(0); if(e.key==='End') go(S.length-1);
+  if(e.key==='f') document.documentElement.requestFullscreen?.();
+  if(e.key==='t') startTimer();
+});
+stage.addEventListener('click',e=>{ if(e.target.closest('#promptBox')) return; go(cur+1); });
+go(0);
+})();
+</script>
+</body>
+</html>

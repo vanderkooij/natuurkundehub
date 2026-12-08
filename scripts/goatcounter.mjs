@@ -23,6 +23,7 @@ let overgeslagen = 0;
 for (const file of walk(DIST)) {
   const rel = path.relative(DIST, file).split(path.sep).join('/');
   if (rel.split('/').includes('admin')) { overgeslagen++; continue; }
+  if (rel.startsWith('wnd-2026/')) { overgeslagen++; continue; } // werkgroep WND 2026, tijdelijk
   const html = fs.readFileSync(file, 'utf8');
   if (html.includes('data-goatcounter=')) continue;
   const i = html.search(/<\/head>/i);

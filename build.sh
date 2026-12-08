@@ -79,6 +79,12 @@ cp -r contact dist/contact
 # Kopieer de Privacyverklaring (statische HTML)
 cp -r privacy dist/privacy
 
+# Kopieer de WND 2026-werkgroep (verborgen: niet gelinkt, noindex, geen GoatCounter).
+# Na de werkgroep (december 2026) weer verwijderen. Reservekopieën en _to_delete gaan niet mee.
+cp -r wnd-2026 dist/wnd-2026
+rm -rf dist/wnd-2026/_to_delete
+find dist/wnd-2026 -name '*.backup-*' -delete
+
 # Kopieer de gebouwde CircuitSketch app
 cp -r circuitsketch/dist dist/circuitsketch
 
