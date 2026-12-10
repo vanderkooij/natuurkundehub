@@ -57,6 +57,8 @@ b{color:var(--navy)}
 /* scènes */
 .scene{position:absolute;inset:0;padding:150px 90px 60px;opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none}
 .scene.on{opacity:1;transform:none;pointer-events:auto}
+[data-sub]{transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.sub-off{opacity:0!important;transform:translateY(16px)!important}
 .in{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .scene.on .in{opacity:1;transform:none}
 .scene.on .d1{transition-delay:.35s}.scene.on .d2{transition-delay:.8s}.scene.on .d3{transition-delay:1.3s}.scene.on .d4{transition-delay:1.8s}
@@ -102,6 +104,8 @@ mark{background:#FDE7C8;color:var(--orangeD);padding:0 5px;border-radius:5px;fon
 /* les bewegen */
 #les{position:absolute;inset:0}
 #lesDia{position:absolute;left:40px;top:262px;width:1280px;height:720px;border:0;transform:scale(.704);transform-origin:0 0;pointer-events:none;background:#18303A}
+#lesDia.off{opacity:0}#lesDia{transition:opacity .6s var(--ease)}
+#lesStap{font-size:26px;color:var(--navy);font-weight:600;margin:6px 0 0}
 #lesBlad{position:absolute;left:981px;top:40px;width:579px;height:820px}
 #lesHead{position:absolute;left:40px;top:56px;width:920px}
 #lesHead h2{font-size:44px;margin:0 0 10px}#lesHead p{font-size:22px;margin:0}
@@ -140,7 +144,7 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
 /* afsluiting */
 #sEnd .big{font-size:96px;font-weight:700;color:var(--navy);margin:0 0 40px;letter-spacing:-.02em}
 .contact p{font-size:32px;margin:0 0 12px;color:var(--ink)}
-.contact .lbl{display:inline-block;width:150px;color:var(--mute);font-size:24px}
+.contact p{display:flex}.contact .lbl{flex:none;display:inline-block;width:200px;color:var(--mute);font-size:24px}
 
 #hint{position:fixed;right:14px;bottom:10px;color:rgba(255,255,255,.28);font:600 13px system-ui;user-select:none}
 #count{position:fixed;left:14px;bottom:10px;color:rgba(255,255,255,.28);font:600 13px system-ui;user-select:none}
@@ -167,20 +171,20 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
   <div class="cap" id="capFlow">
     <p class="k">Een misconceptie</p>
     <h2>“De stroom gaat sneller”</h2>
-    <p>Dat schrijven leerlingen regelmatig op toetsen. Ik vermoed dat het komt doordat ik vroeger <b>PhET</b> gebruikte.</p>
-    <p>Daarom staat in mijn simulatie de <b>snelheid vast</b> en verandert het <b>aantal elektronen</b>.</p>
+    <p>Dat schrijven leerlingen regelmatig op toetsen. Jop vermoedt dat het komt doordat hij vroeger PhET gebruikte.</p>
+    <p>Daarom staat in zijn simulatie de snelheid vast en verandert het aantal elektronen.</p>
   </div>
   <div class="cap" id="capForm">
     <p class="k">Een tool groeit door hem te gebruiken</p>
     <h2>Eerst oefenen, later de stapper</h2>
-    <p>Het begon met <b>procedureel oefenen</b>: eindeloos, op het niveau dat een leerling nodig heeft.</p>
-    <p>De stapper kwam pas toen ik zag waar leerlingen vastliepen.</p>
+    <p>Het begon met procedureel oefenen: eindeloos, op het niveau dat een leerling nodig heeft.</p>
+    <p>De stapper kwam pas toen Jop zag waar leerlingen vastliepen.</p>
   </div>
   <div class="cap" id="capSb">
     <p class="k">Uit het lokaal</p>
-    <h2>Het systeembord, ook thuis</h2>
-    <p>Het lijkt echt op het bord in het lokaal.</p>
-    <p>Leerlingen kunnen <b>thuis verder</b>. Dat kon al, maar nu online en mooier.</p>
+    <h2>Het systeembord, in eigen beheer</h2>
+    <p>Een online systeembord bestond al, gemaakt door Jeroen van Tilburg.</p>
+    <p>Jop maakte het met vibe coding zelf na. Dan heb je het in eigen beheer en pas je het aan op je eigen lessen.</p>
   </div>
 
   <!-- ══ de cyclus ══ -->
@@ -196,9 +200,9 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
   <section class="scene" id="sBrug" style="display:flex;flex-direction:column;justify-content:center;padding-top:120px">
     <p class="k in">Vandaag</p>
     <h2 class="in" style="font-size:76px;max-width:1250px">Van je eigen idee naar werkend lesmateriaal</h2>
-    <p class="in d1" style="font-size:34px"><b>Jij</b> maakt de didactische keuzes. <b>AI</b> bouwt.</p>
-    <p class="in d2" style="font-size:30px;margin-top:30px;max-width:1250px">Dit heet ook wel <b>vibe coding</b>: je beschrijft wat je wilt en AI schrijft de code. Het moet alleen niet bij een vibe blijven.</p>
-    <p class="in d3" style="font-size:30px;max-width:1250px">Om deze werkgroep te testen liep ik de route zelf, met een <b>gratis account</b>. Zoals de meesten van jullie vandaag.</p>
+    <p class="in d1" style="font-size:34px">Jij maakt de didactische keuzes. AI bouwt.</p>
+    <p class="in d2" style="font-size:30px;margin-top:30px;max-width:1250px">Dit heet ook wel vibe coding: je beschrijft wat je wilt en AI schrijft de code. Het moet alleen niet bij een vibe blijven.</p>
+    <p class="in d3" style="font-size:30px;max-width:1250px">Om deze werkgroep te testen liep Jop de route zelf, met een gratis account. Zoals de meesten van jullie vandaag.</p>
   </section>
 
   <!-- startpunt: de startprompt -->
@@ -211,38 +215,30 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
         <div class="blk in d1"><i>2</i><div><b>Vraagt door in rondes</b><span>Hooguit vier vragen per keer, na drie rondes klaar.</span></div></div>
         <div class="blk in d2"><i>3</i><div><b>Denkt mee, stuurt niet</b><span>Voorstellen pas als jij twijfelt. Wel advies over waar je begint.</span></div></div>
         <div class="blk in d2"><i>4</i><div><b>Eindigt met een opdracht voor Claude</b><span>Die Claude eerst kritisch laat lezen voordat hij bouwt.</span></div></div>
-        <div class="note in d3"><p><b>Waarom Mistral?</b> Gratis krijg je in Claude maar weinig berichten. Het doorvragen deed ik daarom in Mistral, het bouwen in Claude.</p></div>
+        <div class="note in d3"><p><b>Waarom Mistral?</b> Gratis krijg je in Claude maar weinig berichten. Jop deed het doorvragen daarom in Mistral, het bouwen in Claude.</p></div>
       </div>
       <div class="col in d1" style="flex:1.05"><div id="promptBox" style="height:520px"></div></div>
     </div>
   </section>
 
-  <!-- 1 idee -->
-  <section class="scene" id="sIdee">
-    <div class="chat" style="margin-top:60px">
-      <div class="bub me in d1" style="font-size:36px;max-width:1000px"><span class="who">Mijn eerste bericht</span>ik wil een radioactieve keten maken. of ketens. dus hoe iets vervalt terwijl er alpha of beta straling wordt uitgezonden.</div>
+  <!-- route: idee, doorvragen, opdracht (stap voor stap) -->
+  <section class="scene" id="sRoute">
+    <div class="cols" style="gap:40px">
+      <div class="col chat" style="flex:1.15;gap:14px">
+        <div class="bub me" data-sub="1" style="font-size:25px"><span class="who">Jops eerste bericht</span>Ik wil een tool ontwikkelen waarin radioactieve ketens inzichtelijk worden gemaakt. Dus hoe iets vervalt en wat er dan ontstaat.</div>
+        <div class="bub bot" data-sub="2" style="font-size:24px"><span class="who">Mistral vraagt door</span>
+          <ol><li>Hoe zie je het voor je?</li><li>Wat vinden leerlingen hier lastig, of wat moeten ze hierdoor gaan zien?</li><li>Voor welk leerjaar en niveau, en op welk apparaat?</li></ol></div>
+        <div class="bub me" data-sub="2" style="font-size:25px"><span class="who">Jop</span>…dat een isotoop maar 1x kan vervallen, en dat het dan dus óf de ene óf de andere dochter wordt.</div>
+      </div>
+      <div class="col" data-sub="3" style="flex:.85">
+        <div class="card" style="padding:24px 26px">
+          <span class="tag navy">Mistral schrijft een opdracht voor Claude</span>
+          <p style="margin-top:14px;font-size:23px;color:var(--ink)">Leerdoel: leerlingen zien dat een radioactieve isotoop maar één keer kan vervallen, en daarna dus óf de ene óf de andere dochterkern wordt.</p>
+          <p style="margin-top:10px;font-size:23px;color:var(--ink)">De leerling kan elke isotoop aanklikken. Het verval loopt daarna vanzelf altijd één kant op.</p>
+        </div>
+        <p style="margin-top:22px;font-size:23px">Die opdracht gaat naar een nieuw gesprek in Claude. Claude leest eerst kritisch, stelt een paar vragen en bouwt pas daarna.</p>
+      </div>
     </div>
-    <p class="in d2" style="margin-top:40px;font-size:30px">Meer had ik nog niet. Dat is genoeg om te beginnen.</p>
-  </section>
-
-  <!-- 2 doorvragen -->
-  <section class="scene" id="sVraag">
-    <div class="chat" style="max-width:1000px">
-      <div class="bub bot in d1"><span class="who">Mistral, met de startprompt</span>
-        <ol><li>Hoe zie je het voor je?</li><li>Wat vinden leerlingen hier lastig, of wat moeten ze hierdoor gaan zien?</li><li>Voor welk leerjaar en niveau, en op welk apparaat?</li></ol></div>
-      <div class="bub me in d2"><span class="who">Ik</span>…dat een isotoop maar 1x kan vervallen, en dat het dan dus óf de ene óf de andere dochter wordt.</div>
-    </div>
-    <div class="aside in d3" style="top:190px"><p><b>Open vragen.</b> Geen keuzes voorgezegd, zodat jouw beeld eerst op tafel komt.</p></div>
-  </section>
-
-  <!-- 3 opdracht voor claude -->
-  <section class="scene" id="sPrompt">
-    <div class="card in d1" style="max-width:1050px;padding:30px 34px">
-      <span class="tag navy">De opdracht die Mistral voor Claude schreef</span>
-      <p style="margin-top:18px;font-size:28px;color:var(--ink)">Leerdoel: leerlingen zien dat een radioactieve isotoop maar één keer kan vervallen, en daarna dus óf de ene óf de andere dochterkern wordt.</p>
-      <p style="font-size:28px;color:var(--ink)">De leerling kan elke isotoop aanklikken. Het verval loopt daarna vanzelf altijd één kant op.</p>
-    </div>
-    <p class="in d2" style="margin-top:34px;font-size:30px">Die plakte ik in een nieuw gesprek in Claude. Claude leest hem eerst kritisch, stelt een paar vragen en bouwt pas daarna.</p>
   </section>
 
   <!-- 5 bouwen: vervalreeks -->
@@ -254,7 +250,7 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
     </div>
     <div class="cap on" style="top:170px;transition-delay:0s">
       <p class="k in d1">Gemaakt als test voor vandaag</p>
-      <p class="in d1" style="font-size:25px">Een idee dat ik nog wil uitwerken. In deze vorm komt het <b>niet</b> op de hub: daar stel ik hogere eisen.</p>
+      <p class="in d1" style="font-size:25px">Een idee dat Jop nog wil uitwerken. In deze vorm komt het niet op de hub: daar gelden hogere eisen.</p>
       <p class="in d2" style="font-size:25px">Een tool zoals CircuitFlow vraagt veel meer rondes bijsturen dan in een werkgroep past.</p>
     </div>
   </section>
@@ -266,10 +262,17 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
       <img id="lesBlad" src="media/blad-0.jpg" alt="Uitdeelblad">
     </div>
     <div id="lesHead">
-      <p class="k in d1">Ook lesmateriaal</p>
-      <h2 class="in d1">Dia en uitdeelblad sluiten op elkaar aan</h2>
-      <p class="in d2">Project bewegen, klas 2. Haalbaar voor één les, waar je anders geen tijd voor hebt.</p>
+      <p class="k in d1">Ook lesmateriaal · Project bewegen, klas 2</p>
+      <h2 class="in d1">Werkblad en groot scherm tegelijk</h2>
+      <p id="lesStap"></p>
     </div>
+  </section>
+
+  <!-- waarom de les bewegen werkt -->
+  <section class="scene" id="sWaarom" style="display:flex;flex-direction:column;justify-content:center;padding-top:60px">
+    <p class="k in">Waarom dit werkt</p>
+    <h2 class="in" style="font-size:68px;max-width:1300px">Hier voegt beweging echt iets toe boven het bord of het boek</h2>
+    <p class="in d1" style="font-size:30px;max-width:1200px">Leerlingen zien eerst de beweging en tekenen daarna zelf de grafiek. Haalbaar om voor één les te maken, waar je anders geen tijd voor hebt.</p>
   </section>
 
   <!-- deel 1: twee routes -->
@@ -277,7 +280,7 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
     <p class="k in">Deel 1 · ongeveer 20 minuten</p>
     <h2 class="in">Twee routes naar dezelfde opdracht</h2>
     <div class="cols" style="align-items:stretch">
-      <div class="col card in d1"><span class="tag teal">Gratis account</span><h3>Zoals ik het testte</h3><p>Startprompt in <b>ChatGPT</b> of <b>Mistral</b>. Daar vraag je door. De opdracht die eruit komt, plak je in Claude.</p></div>
+      <div class="col card in d1"><span class="tag teal">Gratis account</span><h3>Zoals Jop het testte</h3><p>Startprompt in ChatGPT of Mistral. Daar vraag je door. De opdracht die eruit komt, plak je in Claude.</p></div>
       <div class="col card hl in d2"><span class="tag orange">Betaald Claude-account</span><h3>Meteen in Claude</h3><p>Startprompt direct in Claude. Doorvragen en bouwen in één gesprek.</p></div>
     </div>
     <p class="in d3" style="margin-top:30px;font-size:24px;color:var(--mute)">ChatGPT en Mistral stellen de vragen elk op hun eigen manier. Probeer gerust een andere chatbot dan je buurman.</p>
@@ -293,7 +296,7 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
       <li class="in d2">Iets wat je op het bord tekent en eigenlijk wilt laten bewegen.</li>
       <li class="in d2">Een oefening die leerlingen eindeloos zouden moeten herhalen.</li>
       <li class="in d3">Een les die interactiever kan, zoals de les bewegen.</li>
-      <li class="in d3">Kijk op <b>natuurkundehub.nl</b> wat er allemaal kan.</li>
+      <li class="in d3">Kijk op natuurkundehub.nl wat er allemaal kan.</li>
     </ul>
     <p class="in d4" style="margin-top:20px">Groot denken mag. Na 40 minuten is het dan alleen nog niet af.</p>
   </section>
@@ -382,9 +385,10 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
       <div class="col" style="flex:1.5">
         <p class="big in">Dank je wel</p>
         <div class="contact in d1">
-          <p><span class="lbl">Naam</span>Jop van der Kooij</p>
+          <p><span class="lbl">Werkgroep</span>Gijs Koetsenruijter</p>
+          <p><span class="lbl">Gemaakt door</span>Jop van der Kooij</p>
+          <p><span class="lbl">Vragen</span>jopvanderkooij@gmail.com</p>
           <p><span class="lbl">Website</span>natuurkundehub.nl</p>
-          <p><span class="lbl">Mail</span>jopvanderkooij@gmail.com</p>
           <p><span class="lbl">Lezen</span>NVOX, eindejaarsspecial 2026: "Coderen zonder code"</p>
         </div>
         <p class="in d2" style="margin-top:34px;font-size:22px;color:var(--mute)">Het idee om zelf tools te bouwen komt van een workshop van Luuk Knuiman, Studiedag Scheikunde, Radboud Universiteit.</p>
@@ -399,7 +403,8 @@ ul.dots li::before{content:"";position:absolute;left:4px;top:.5em;width:15px;hei
   <div class="layer" id="title">
     <p class="k">WND 2026 · werkgroep</p>
     <h1>Zelf interactief lesmateriaal bouwen met AI</h1>
-    <p>Jop van der Kooij · Roelof van Echten College</p>
+    <p>Gijs Koetsenruijter · Roelof van Echten College</p>
+    <p style="font-size:22px;margin-top:14px;color:#9A9AB0">Gemaakt door Jop van der Kooij, die er vandaag helaas niet bij kan zijn.</p>
   </div>
 
   <div id="logo"><img class="dk" src="media/jk-dark.svg" alt="JK"><img class="lt" src="media/jk.svg" alt=""></div>
@@ -542,15 +547,15 @@ const S=[
   {hub:3},
   {scene:'sBrug',hubAway:3,cycle:0},
   {scene:'sStart',cycle:0},
-  {scene:'sIdee',cycle:1},
-  {scene:'sVraag',cycle:2},
-  {scene:'sPrompt',cycle:[3,4]},
+  {scene:'sRoute',sub:1,cycle:1},
+  {scene:'sRoute',sub:2,cycle:2},
+  {scene:'sRoute',sub:3,cycle:[3,4]},
   {scene:'sVerval',cycle:5,film:['verval',0]},
-  {scene:'sLes',les:-1},
-  {scene:'sLes',les:0},
-  {scene:'sLes',les:1},
-  {scene:'sLes',les:2},
-  {scene:'sLes',les:3},
+  {scene:'sLes',les:'blad'},
+  {scene:'sLes',les:'beeld'},
+  {scene:'sLes',les:'vraag'},
+  {scene:'sLes',les:'rijden'},
+  {scene:'sWaarom'},
   {scene:'sRoutes'},
   {scene:'sIdeeVind'},
   {scene:'sOpdr'},
@@ -582,6 +587,7 @@ function render(i){
 
   // scènes (bij dezelfde scène niet opnieuw laten inkomen)
   document.querySelectorAll('.scene').forEach(el=>el.classList.toggle('on',s.scene===el.id));
+  document.querySelectorAll('[data-sub]').forEach(el=>el.classList.toggle('sub-off',!(s.sub>=+el.dataset.sub)));
 
   // cyclus
   const cy=$('cycle'); cy.classList.toggle('on',s.cycle!==undefined);
@@ -593,9 +599,13 @@ function render(i){
   // films in scènes
   if(s.film && s.film[0]==='verval'){ if(fresh) gPlay(G.verval,0,800); else gEnd(G.verval,0); } else gOff(G.verval);
   if(s.les!==undefined){
-    const k=s.les+1;
-    $('lesDia').contentWindow.postMessage({les:[1,k],anim:fresh},'*');
-    $('lesBlad').src='media/blad-'+(k<1?0:k<3?1:2)+'.jpg';
+    const w=$('lesDia').contentWindow;
+    $('lesDia').classList.toggle('off',s.les==='blad');
+    if(s.les==='beeld') w.postMessage({les:[1,0],anim:false,hold:true,noprompt:true},'*');
+    if(s.les==='vraag') w.postMessage({les:[1,1],anim:false,hold:true},'*');
+    if(s.les==='rijden') w.postMessage({les:[1,1],anim:fresh},'*');
+    $('lesBlad').src='media/blad-'+(s.les==='vraag'||s.les==='rijden'?1:0)+'.jpg';
+    $('lesStap').textContent={blad:'Leerlingen hebben een werkblad voor zich.',beeld:'Op het grote scherm staat hetzelfde karretje.',vraag:'Eerst de vraag. Wat verwacht je?',rijden:'Dan pas rijdt het karretje. Leerlingen kijken en tekenen.'}[s.les];
   }
 
   // timer

@@ -571,6 +571,7 @@ function mountMotion(box){
     }
   }
   box._apply=apply;
+  box._reset=()=>{stop();carts.forEach(c=>c.style.transition='none');setCart(0);};
   apply(0,false);
 }
 
@@ -602,7 +603,7 @@ function next(){if(k<steps(s)){k++;render(true);}else if(s<slides.length-1){s++;
 function prev(){if(k>0){k--;render(false);}else if(s>0){s--;k=steps(s);render(false);}}
 const EMBED=window!==window.top;
 if(EMBED)document.documentElement.classList.add('embed');
-addEventListener('message',e=>{const d=e.data;if(d&&d.les){s=d.les[0];k=d.les[1];render(!!d.anim);}});
+addEventListener('message',e=>{const d=e.data;if(d&&d.les){s=d.les[0];k=d.les[1];render(!!d.anim);const sl=slides[s];if(d.hold)sl.querySelectorAll('.motion').forEach(b=>b._reset&&b._reset());if(d.noprompt)sl.querySelectorAll('.prompt').forEach(x=>x.classList.add('gone'));}});
 addEventListener('keydown',e=>{if(EMBED)return;
   if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
