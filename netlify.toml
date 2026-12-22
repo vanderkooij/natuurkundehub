@@ -21,16 +21,16 @@
   to = "/systeembord/index.html"
   status = 200
 
-# WND 2026-werkgroep (tijdelijk, na december 2026 weghalen): kort adres naar de startprompt
+# WND 2026-werkgroep is van de site af (zie WORKFLOW.md > Gearchiveerd); oude links en QR-codes gaan naar de homepage
 [[redirects]]
   from = "/wnd"
-  to = "/wnd-2026/aan-de-slag/"
+  to = "/"
   status = 302
 
 [[redirects]]
-  from = "/wnd-2026"
-  to = "/wnd-2026/"
-  status = 301
+  from = "/wnd-2026/*"
+  to = "/"
+  status = 302
 
 # Oude namen van de Formules omschrijven-modi (hernoemd juli 2026)
 [[redirects]]

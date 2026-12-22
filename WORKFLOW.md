@@ -308,6 +308,10 @@ De hoofd-`netlify.toml` regelt redirects en headers voor de hele site; pas die a
 
 Automatisch deployen na een push staat uit: na een push start Jop zelf de deploy in Netlify.
 
+### Gearchiveerd
+
+`wnd-2026/` is de werkgroep van de WND-conferentie (december 2026): presentatie, startprompt en skill. De map blijft in de repo voor een volgende cursus, maar `build.sh` kopieert hem sinds 2026-12-22 niet meer naar de site. `/wnd` en `/wnd-2026/` gaan naar de homepage. Weer online zetten: `cp -r wnd-2026 dist/wnd-2026` terug in `build.sh` (vóór de GoatCounter-stap) en in `netlify.toml` de regel voor `/wnd-2026/*` weghalen en `/wnd` naar `/wnd-2026/aan-de-slag/` laten wijzen.
+
 ### Versienummers
 
 Elke update aan een tool die naar de site gaat, krijgt een hoger versienummer. Doe dat in dezelfde commit als de wijziging zelf.
