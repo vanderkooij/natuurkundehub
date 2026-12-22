@@ -28,6 +28,7 @@ import { TrackingProvider, useTracking } from "@/features/tracking/TrackingState
 import { VideoPane } from "@/features/video/VideoPane";
 import { VideoPlayer } from "@/features/video/VideoPlayer";
 import { VideoProvider, useVideo } from "@/features/video/VideoState";
+import { ZoomProvider } from "@/features/video/ZoomState";
 import { useVideoKeyboard } from "@/features/video/useVideoKeyboard";
 import packageJson from "../package.json";
 
@@ -481,21 +482,23 @@ export default function App() {
     <TooltipProvider delayDuration={300}>
       <AppModeProvider>
         <VideoProvider>
-          <CalibrationProvider>
-            <TrackingProvider>
-              <MeasurementHoverProvider>
-                {/* GraphsLayout en InteractionZone wrappen samen alles wat over
+          <ZoomProvider>
+            <CalibrationProvider>
+              <TrackingProvider>
+                <MeasurementHoverProvider>
+                  {/* GraphsLayout en InteractionZone wrappen samen alles wat over
                     mode-switches heen blijft leven. Graphs-panes overleven dus
                     een wissel Meten ↔ Analyseren. */}
-                <GraphsLayoutProvider>
-                  <InteractionZoneProvider>
-                    <AppShell />
-                    <Toaster />
-                  </InteractionZoneProvider>
-                </GraphsLayoutProvider>
-              </MeasurementHoverProvider>
-            </TrackingProvider>
-          </CalibrationProvider>
+                  <GraphsLayoutProvider>
+                    <InteractionZoneProvider>
+                      <AppShell />
+                      <Toaster />
+                    </InteractionZoneProvider>
+                  </GraphsLayoutProvider>
+                </MeasurementHoverProvider>
+              </TrackingProvider>
+            </CalibrationProvider>
+          </ZoomProvider>
         </VideoProvider>
       </AppModeProvider>
     </TooltipProvider>

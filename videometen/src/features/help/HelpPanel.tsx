@@ -194,6 +194,12 @@ export function HelpPanel({ isOpen, onClose, toolVersion }: HelpPanelProps) {
             </li>
           </ul>
           <p>
+            <strong>Nauwkeurig klikken?</strong> Zoom in met <Kbd>+</Kbd> rechtsboven in het beeld,
+            met het scrollwiel of door met twee vingers te knijpen. Sleep daarna om te schuiven en
+            klik om een punt te zetten. Dit werkt bij de schaal, de assen en het tracken, en de zoom
+            blijft staan als je naar het volgende beeldje gaat.
+          </p>
+          <p>
             <strong>Assen kwijt of scheef?</strong> Klik onder het beeld op{" "}
             <Kbd>Assen terugzetten</Kbd>. De oorsprong gaat dan weer naar links-onder; je schaal en
             meetpunten blijven staan.

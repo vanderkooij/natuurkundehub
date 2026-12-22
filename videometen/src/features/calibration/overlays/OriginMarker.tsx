@@ -2,6 +2,7 @@ import { useRef } from "react";
 
 import { isAxisEditing, useCalibration } from "@/features/calibration/CalibrationState";
 import { useVideo } from "@/features/video/VideoState";
+import { useVideoZoom } from "@/features/video/ZoomState";
 import { trackPointerDrag } from "@/lib/pointerDrag";
 
 import { clampToBounds, clientToPixel, frameBounds } from "./geometry";
@@ -16,6 +17,7 @@ const TEAL = "#0BB5C8";
 export function OriginMarker() {
   const { video } = useVideo();
   const { axes, setOrigin, mode, startAxisEdit } = useCalibration();
+  const { view } = useVideoZoom();
   const dragging = useRef(false);
 
   const onPointerDown = (e: React.PointerEvent<SVGGElement>) => {
@@ -47,7 +49,9 @@ export function OriginMarker() {
     );
   };
 
-  const baseR = video ? Math.max(4, Math.min(video.width, video.height) * 0.008) : 4;
+  // Delen door de zoom: op het scherm blijft de stip even groot, zodat hij
+  // ingezoomd niet de plek bedekt die je zoekt.
+  const baseR = video ? Math.max(4, Math.min(video.width, video.height) * 0.008) / view.zoom : 4;
   const { visibleR: r, hitR } = useHandleSize(baseR, baseR * 2.5, 6);
 
   if (!video) return null;
@@ -56,7 +60,7 @@ export function OriginMarker() {
   // hoek maar een kwart van over.
   const hit = clampToBounds(axes.origin, frameBounds(video), hitR * 0.6);
 
-  const labelFs = Math.max(10, Math.min(video.width, video.height) * 0.022);
+  const labelFs = Math.max(10, Math.min(video.width, video.height) * 0.022) / view.zoom;
 
   return (
     <g onPointerDown={onPointerDown} style={{ cursor: dragging.current ? "grabbing" : "grab" }}>

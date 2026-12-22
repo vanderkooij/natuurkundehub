@@ -26,6 +26,10 @@ export function clampToBounds(p: Pixel, b: Bounds, margin = 0): Pixel {
   };
 }
 
+export function isInBounds(p: Pixel, b: Bounds): boolean {
+  return p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1;
+}
+
 /** Schermpositie (clientX/Y) naar videopixels, voor de overlay-SVG. */
 export function clientToPixel(svg: SVGSVGElement, clientX: number, clientY: number): Pixel | null {
   const rect = svg.getBoundingClientRect();

@@ -2,6 +2,7 @@ import { useRef } from "react";
 
 import { useCalibration } from "@/features/calibration/CalibrationState";
 import { useVideo } from "@/features/video/VideoState";
+import { useVideoZoom } from "@/features/video/ZoomState";
 import { formatSigFigs } from "@/lib/numbers";
 import { trackPointerDrag } from "@/lib/pointerDrag";
 
@@ -22,6 +23,7 @@ const AMBER = "#D4923A";
 export function ScaleOverlay() {
   const { video } = useVideo();
   const { scale, scaleDraft, mode, updateScalePoint } = useCalibration();
+  const { view } = useVideoZoom();
   const draggingRef = useRef<"p1" | "p2" | null>(null);
 
   const startHandleDrag = (which: "p1" | "p2") => (e: React.PointerEvent<SVGCircleElement>) => {
@@ -52,16 +54,19 @@ export function ScaleOverlay() {
     );
   };
 
-  const baseHandleR = video ? Math.max(5, Math.min(video.width, video.height) * 0.011) : 5;
+  // Delen door de zoom: op het scherm blijven punten en lijn even groot.
+  const baseHandleR = video
+    ? Math.max(5, Math.min(video.width, video.height) * 0.011) / view.zoom
+    : 5;
   const { visibleR: handleR, hitR: handleHitR } = useHandleSize(baseHandleR, baseHandleR * 2.2, 6);
 
   if (!video) return null;
   // Hidden in any mode other than scale-edit.
   if (mode !== "scale-edit") return null;
 
-  const tick = Math.max(6, Math.min(video.width, video.height) * 0.012);
-  const strokeWidth = Math.max(1.5, Math.min(video.width, video.height) * 0.003);
-  const fontSize = Math.max(10, Math.min(video.width, video.height) * 0.022);
+  const tick = Math.max(6, Math.min(video.width, video.height) * 0.012) / view.zoom;
+  const strokeWidth = Math.max(1.5, Math.min(video.width, video.height) * 0.003) / view.zoom;
+  const fontSize = Math.max(10, Math.min(video.width, video.height) * 0.022) / view.zoom;
 
   // Editing sub-mode: committed scale + draggable handles.
   if (scale) {

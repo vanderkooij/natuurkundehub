@@ -4,10 +4,11 @@ import { useAppMode } from "@/features/app/AppMode";
 import { useCalibration } from "@/features/calibration/CalibrationState";
 import { TrailOverlay } from "@/features/tracking/TrailOverlay";
 import { useVideo } from "@/features/video/VideoState";
+import { useVideoTap, useVideoZoom } from "@/features/video/ZoomState";
 
 import { AxesGrid } from "./AxesGrid";
 import { AxesOverlay } from "./AxesOverlay";
-import { clientToPixel } from "./geometry";
+import { clientToPixel, frameBounds, isInBounds } from "./geometry";
 import { OriginMarker } from "./OriginMarker";
 import { OverlayScaleContext } from "./OverlayScale";
 import { ScaleOverlay } from "./ScaleOverlay";
@@ -30,6 +31,7 @@ export function CalibrationOverlay() {
   const { video } = useVideo();
   const { mode, scale, registerScaleClick, setOrigin } = useCalibration();
   const { mode: appMode } = useAppMode();
+  const { view } = useVideoZoom();
   const svgRef = useRef<SVGSVGElement>(null);
   // Videopixels per CSS-pixel, voor sleepknoppen met een vaste schermmaat.
   const [unitsPerPx, setUnitsPerPx] = useState(1);
@@ -58,13 +60,14 @@ export function CalibrationOverlay() {
   // niet-tracken-modus, mits geen click-capture vecht om events.
   const calibrationInteractive = !isTracking && !calibClickCapturing;
 
-  const onCaptureClick = (e: React.PointerEvent<SVGRectElement>) => {
-    if (!calibClickCapturing) return;
-    const p = svgRef.current ? clientToPixel(svgRef.current, e.clientX, e.clientY) : null;
-    if (!p) return;
+  useVideoTap(calibClickCapturing, (clientX, clientY) => {
+    if (!video) return;
+    const p = svgRef.current ? clientToPixel(svgRef.current, clientX, clientY) : null;
+    // Naast de video (de donkere balken) telt niet.
+    if (!p || !isInBounds(p, frameBounds(video))) return;
     if (mode === "scale-edit") registerScaleClick(p);
     else if (mode === "origin-edit") setOrigin(p);
-  };
+  });
 
   if (!video) return null;
 
@@ -72,6 +75,7 @@ export function CalibrationOverlay() {
   let cursorClass = "cursor-default";
   if (calibClickCapturing) cursorClass = "cursor-crosshair";
   else if (isTracking) cursorClass = "cursor-crosshair";
+  else if (view.zoom > 1) cursorClass = "cursor-grab active:cursor-grabbing";
 
   // The wrapper SVG needs pointer-events: auto whenever ANY sub-layer wants
   // clicks. Calibration click-capture, tracking click-capture, or any handle.
@@ -99,7 +103,6 @@ export function CalibrationOverlay() {
           width={video.width}
           height={video.height}
           fill="transparent"
-          onPointerDown={onCaptureClick}
           style={{ pointerEvents: calibClickCapturing ? "auto" : "none" }}
         />
 

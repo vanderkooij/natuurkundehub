@@ -7,10 +7,12 @@ import {
   clampToBounds,
   clientToPixel,
   frameBounds,
+  isInBounds,
 } from "@/features/calibration/overlays/geometry";
 import { useMeasurementHover } from "@/features/measurements/MeasurementHoverState";
 import { useTracking } from "@/features/tracking/TrackingState";
 import { useVideo } from "@/features/video/VideoState";
+import { useVideoTap, useVideoZoom } from "@/features/video/ZoomState";
 import { trackPointerDrag } from "@/lib/pointerDrag";
 
 const CLICK_DRAG_THRESHOLD_PX = 4;
@@ -38,19 +40,21 @@ export function TrailOverlay() {
   const { mode: appMode } = useAppMode();
   const { hoveredFrame, setHoveredFrame } = useMeasurementHover();
 
+  const { view } = useVideoZoom();
+  const captureRef = useRef<SVGRectElement>(null);
+
   // Track "completion" toast so we only fire it once per end-reaching session.
   const completedRef = useRef(false);
   if (currentFrame < trim.end && completedRef.current) {
     completedRef.current = false;
   }
 
-  const handleClickCapture = (e: React.PointerEvent<SVGRectElement>) => {
-    if (appMode !== "tracken") return;
-    if (!video) return;
-    const svg = e.currentTarget.ownerSVGElement;
-    if (!svg) return;
-    const p = clientToPixel(svg, e.clientX, e.clientY);
-    if (!p) return;
+  useVideoTap(appMode === "tracken", (clientX, clientY) => {
+    const svg = captureRef.current?.ownerSVGElement;
+    if (!video || !svg) return;
+    const p = clientToPixel(svg, clientX, clientY);
+    // Naast de video (de donkere balken) telt niet.
+    if (!p || !isInBounds(p, frameBounds(video))) return;
     setPointAt(currentFrame, p);
 
     // Auto-advance, unless we've already passed (or just reached) the trim end.
@@ -69,7 +73,7 @@ export function TrailOverlay() {
     } else {
       setFrame(next);
     }
-  };
+  });
 
   // Dot-handler is alleen actief in niet-tracken-modi; in tracken-modus zit
   // pointer-events op `none` op de dot-hit-area, dus dit fires nooit.
@@ -140,34 +144,37 @@ export function TrailOverlay() {
 
   const isTracking = appMode === "tracken";
 
+  // Delen door de zoom: op het scherm blijven stippen en lijnen even groot.
+  const scaled = (css: string) => `calc(${css} / ${view.zoom})`;
+
   // Inline-style helpers — typecast omdat React.CSSProperties' SVG-keys per
   // versie verschillen; deze cast houdt de TS-checks rustig.
   const dotStyle = (active: boolean): CSSProperties =>
     ({
-      r: active ? "var(--track-dot-active-radius)" : "var(--track-dot-radius)",
+      r: scaled(active ? "var(--track-dot-active-radius)" : "var(--track-dot-radius)"),
       fill: "var(--trail-dot)",
       pointerEvents: "none",
     }) as CSSProperties;
 
   const ringStyle: CSSProperties = {
-    r: "var(--track-dot-active-radius)",
+    r: scaled("var(--track-dot-active-radius)"),
     stroke: "var(--trail-ring)",
-    strokeWidth: "var(--track-trail-stroke-width)",
+    strokeWidth: scaled("var(--track-trail-stroke-width)"),
     pointerEvents: "none",
   } as CSSProperties;
 
   // Hover-ring (vanuit MeasurementHoverState): subtieler dan de actieve-ring,
   // dunner stroke en accent-kleur in plaats van trail-ring-kleur.
   const hoverRingStyle: CSSProperties = {
-    r: "var(--track-dot-active-radius)",
+    r: scaled("var(--track-dot-active-radius)"),
     stroke: "var(--accent)",
-    strokeWidth: "calc(var(--track-trail-stroke-width) * 0.65)",
+    strokeWidth: scaled("var(--track-trail-stroke-width) * 0.65"),
     pointerEvents: "none",
   } as CSSProperties;
 
   const lineStyle: CSSProperties = {
     stroke: "var(--trail-dot)",
-    strokeWidth: "var(--track-trail-stroke-width)",
+    strokeWidth: scaled("var(--track-trail-stroke-width)"),
     opacity: "var(--trail-line-opacity)" as unknown as number,
     pointerEvents: "none",
   };
@@ -176,6 +183,7 @@ export function TrailOverlay() {
     <g>
       {/* Click capture rect — alleen actief in tracking-modus. */}
       <rect
+        ref={captureRef}
         x={0}
         y={0}
         width={video.width}
@@ -185,7 +193,6 @@ export function TrailOverlay() {
           pointerEvents: isTracking ? "auto" : "none",
           cursor: isTracking ? "crosshair" : "default",
         }}
-        onPointerDown={handleClickCapture}
       />
 
       {/* Dashed trail line — nooit interactief. */}
@@ -196,7 +203,7 @@ export function TrailOverlay() {
           y1={a.pixel.y}
           x2={b.pixel.x}
           y2={b.pixel.y}
-          strokeDasharray="2,3"
+          strokeDasharray={`${2 / view.zoom},${3 / view.zoom}`}
           style={lineStyle}
         />
       ))}
@@ -215,7 +222,7 @@ export function TrailOverlay() {
             <circle
               cx={pt.pixel.x}
               cy={pt.pixel.y}
-              r={8}
+              r={8 / view.zoom}
               fill="transparent"
               style={{
                 cursor: isTracking ? "default" : "pointer",

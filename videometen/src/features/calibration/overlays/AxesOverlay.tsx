@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 
 import { isAxisEditing, useCalibration } from "@/features/calibration/CalibrationState";
 import { useVideo } from "@/features/video/VideoState";
+import { useVideoZoom, VisibleBoundsContext } from "@/features/video/ZoomState";
 import { trackPointerDrag } from "@/lib/pointerDrag";
 
 import {
@@ -9,6 +10,7 @@ import {
   clientToPixel,
   distanceToEdge,
   frameBounds,
+  isInBounds,
   placeRotateHandle,
   type HandleSide,
 } from "./geometry";
@@ -41,10 +43,14 @@ export function AxesOverlay() {
   const { axes, setAxisAngle, mode, startAxisEdit } = useCalibration();
   const [dragging, setDragging] = useState(false);
   const draggingRef = useRef(false);
+  const { view } = useVideoZoom();
+  const visible = useContext(VisibleBoundsContext);
   // De halve as waar de knop tijdens het slepen op vastzit.
   const [dragSide, setDragSide] = useState<HandleSide | null>(null);
 
-  const baseHandleR = video ? Math.max(4, Math.min(video.width, video.height) * 0.01) : 4;
+  const baseHandleR = video
+    ? Math.max(4, Math.min(video.width, video.height) * 0.01) / view.zoom
+    : 4;
   // Met een vinger: zichtbare knop minstens 7 px, aanraakgebied 44 px doorsnee.
   const { visibleR: handleR, hitR: handleHitR } = useHandleSize(baseHandleR, baseHandleR * 2.2, 7);
 
@@ -52,8 +58,8 @@ export function AxesOverlay() {
 
   const W = video.width;
   const H = video.height;
-  const strokeWidth = Math.max(1.2, Math.min(W, H) * 0.0022);
-  const labelFs = Math.max(10, Math.min(W, H) * 0.024);
+  const strokeWidth = Math.max(1.2, Math.min(W, H) * 0.0022) / view.zoom;
+  const labelFs = Math.max(10, Math.min(W, H) * 0.024) / view.zoom;
   const headLen = baseHandleR * 1.8;
   const headW = baseHandleR * 1.2;
 
@@ -66,7 +72,11 @@ export function AxesOverlay() {
   const negYDir = { x: -yDir.x, y: -yDir.y };
 
   // Afstand tot de rand van het beeld langs elke halve as.
-  const bounds = frameBounds(video);
+  // Ingezoomd
+  // komen pijlen en draaiknop aan de rand van wat je ziet, zodat ze bereikbaar
+  // blijven; ligt de oorsprong zelf buiten beeld, dan aan de rand van de video.
+  const frame = frameBounds(video);
+  const bounds = visible && isInBounds(axes.origin, visible) ? visible : frame;
   const tXPlus = distanceToEdge(axes.origin, xDir, bounds);
   const tXMinus = distanceToEdge(axes.origin, negXDir, bounds);
   const tYPlus = distanceToEdge(axes.origin, yDir, bounds);
@@ -149,9 +159,9 @@ export function AxesOverlay() {
     // ook tabel en grafieken opnieuw rekenen, en een iPad stuurt meer
     // aanraakgebeurtenissen dan dat bij kan houden (dat voelde schokkerig).
     let laatste: PointerEvent | null = null;
-    let frame = 0;
+    let raf = 0;
     const pasToe = () => {
-      frame = 0;
+      raf = 0;
       if (!draggingRef.current || !laatste) return;
       const p = clientToPixel(svg, laatste.clientX, laatste.clientY);
       if (!p) return;
@@ -166,11 +176,11 @@ export function AxesOverlay() {
       (ev) => {
         if (!draggingRef.current) return;
         laatste = ev;
-        if (!frame) frame = requestAnimationFrame(pasToe);
+        if (!raf) raf = requestAnimationFrame(pasToe);
       },
       () => {
-        if (frame) {
-          cancelAnimationFrame(frame);
+        if (raf) {
+          cancelAnimationFrame(raf);
           pasToe();
         }
         draggingRef.current = false;
@@ -190,8 +200,19 @@ export function AxesOverlay() {
       <g style={{ pointerEvents: "none" }}>
         {/* Full-screen axis lines (both positive and negative directions). */}
         <g stroke={TEAL} strokeWidth={strokeWidth} fill="none">
-          <line x1={xMinusTip.x} y1={xMinusTip.y} x2={xPlusTip.x} y2={xPlusTip.y} />
-          <line x1={yMinusTip.x} y1={yMinusTip.y} x2={yPlusTip.x} y2={yPlusTip.y} />
+          {[xDir, yDir].map((dir, i) => {
+            const plus = distanceToEdge(axes.origin, dir, frame);
+            const min = distanceToEdge(axes.origin, { x: -dir.x, y: -dir.y }, frame);
+            return (
+              <line
+                key={i}
+                x1={axes.origin.x - dir.x * min}
+                y1={axes.origin.y - dir.y * min}
+                x2={axes.origin.x + dir.x * plus}
+                y2={axes.origin.y + dir.y * plus}
+              />
+            );
+          })}
         </g>
 
         {/* Arrowheads at the positive (mogelijk geflipte) tips. */}

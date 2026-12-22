@@ -1,6 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { useZoomGestures } from "@/features/video/useZoomGestures";
 import { useVideo } from "@/features/video/VideoState";
+import { layoutView, visibleBounds } from "@/features/video/videoView";
+import { ZoomButtons } from "@/features/video/ZoomButtons";
+import { useVideoZoom, VisibleBoundsContext } from "@/features/video/ZoomState";
 
 /** Compute the largest box of `aspectW × aspectH` that fits inside `outer`. */
 function fitBox(outerW: number, outerH: number, aspectW: number, aspectH: number) {
@@ -35,6 +39,13 @@ export function VideoPlayer({ children }: { children?: ReactNode }) {
   const localRef = useRef<HTMLVideoElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  const [stage, setStage] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  const { view } = useVideoZoom();
+  const gestures = useZoomGestures(stageRef, stage, box, !!video);
+  const visible = useMemo(
+    () => (video && box.w > 0 ? visibleBounds(view, stage, box, video) : null),
+    [view, stage, box, video],
+  );
 
   // Expose to context
   useEffect(() => {
@@ -46,15 +57,16 @@ export function VideoPlayer({ children }: { children?: ReactNode }) {
 
   // Recompute the letterboxed bounds whenever the stage or video aspect changes.
   useLayoutEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || !video) return;
+    const el = stageRef.current;
+    if (!el || !video) return;
     const update = () => {
-      const rect = stage.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      setStage({ w: rect.width, h: rect.height });
       setBox(fitBox(rect.width, rect.height, video.width, video.height));
     };
     update();
     const ro = new ResizeObserver(update);
-    ro.observe(stage);
+    ro.observe(el);
     return () => ro.disconnect();
   }, [video]);
 
@@ -82,6 +94,9 @@ export function VideoPlayer({ children }: { children?: ReactNode }) {
 
   if (!video) return null;
 
+  // Ingezoomd is de video groter dan het vak; de rest valt buiten beeld.
+  const place = layoutView(view, stage, box);
+
   const onTimeUpdate = () => {
     const el = localRef.current;
     if (!el) return;
@@ -96,7 +111,9 @@ export function VideoPlayer({ children }: { children?: ReactNode }) {
   return (
     <div
       ref={stageRef}
-      className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#1a1f2e]"
+      className="relative h-full w-full overflow-hidden bg-[#1a1f2e]"
+      style={{ touchAction: "none" }}
+      {...gestures}
     >
       {/* Subtle background grid (only visible if box hasn't filled the stage). */}
       <div
@@ -108,7 +125,10 @@ export function VideoPlayer({ children }: { children?: ReactNode }) {
         }}
       />
 
-      <div className="relative" style={{ width: box.w, height: box.h }}>
+      <div
+        className="absolute"
+        style={{ left: place.left, top: place.top, width: place.w, height: place.h }}
+      >
         <video
           ref={localRef}
           src={video.url}
@@ -134,9 +154,13 @@ export function VideoPlayer({ children }: { children?: ReactNode }) {
         />
         {/* Overlay slot — same bounds as the video, pixel-coord context for children. */}
         {box.w > 0 && box.h > 0 ? (
-          <div className="absolute inset-0 h-full w-full">{children}</div>
+          <VisibleBoundsContext.Provider value={visible}>
+            <div className="absolute inset-0 h-full w-full">{children}</div>
+          </VisibleBoundsContext.Provider>
         ) : null}
       </div>
+
+      <ZoomButtons stage={stage} box={box} />
 
       {!isPlaying ? (
         <div className="pointer-events-none absolute bottom-3 left-3 rounded-md bg-black/40 px-2 py-1 font-mono text-[10px] text-white/80">

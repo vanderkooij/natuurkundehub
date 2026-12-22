@@ -1,5 +1,6 @@
 import { useCalibration, pixelDistance } from "@/features/calibration/CalibrationState";
 import { useVideo } from "@/features/video/VideoState";
+import { useVideoZoom } from "@/features/video/ZoomState";
 
 const ACCENT = "#0BB5C8";
 const REGULAR_OPACITY = 0.15;
@@ -18,6 +19,7 @@ const ORIGIN_OPACITY = 0.3;
 export function AxesGrid() {
   const { video } = useVideo();
   const { mode, scale, axes } = useCalibration();
+  const { view } = useVideoZoom();
 
   if (!video) return null;
   if (mode !== "axis-edit-by-angle") return null;
@@ -42,7 +44,7 @@ export function AxesGrid() {
     y2: number;
     opacity: number;
   }> = [];
-  const stroke = Math.max(0.5, Math.min(video.width, video.height) * 0.0015);
+  const stroke = Math.max(0.5, Math.min(video.width, video.height) * 0.0015) / view.zoom;
 
   for (let i = -n; i <= n; i += 1) {
     const offset = i * spacing;
