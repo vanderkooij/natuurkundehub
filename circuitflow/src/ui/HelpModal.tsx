@@ -50,6 +50,7 @@ export function HelpModal({ onClose }: Props) {
         <ul className="flex flex-col gap-2.5">
           <Row k="sleep">Sleep een onderdeel uit de balk bovenaan (of een meter uit de rechterstrook) op het canvas.</Row>
           <Row k="verbind">Sleep vanaf een aansluitpunt naar een ander om ze met een draad te verbinden; klik onderweg voor een knikpunt.</Row>
+          <Row k="ertussen">Sleep een onderdeel op een draad. Licht de draad op, dan klikt het onderdeel ertussen als je loslaat. Dat werkt ook met een los onderdeel dat al op het canvas ligt. De voltmeter en de analoge meters sluit je zelf aan.</Row>
           <Row k="klik">Klik een onderdeel om z'n waarde, kleur of bereik in te stellen (of met de pijltjestoetsen ← →; Shift = grote stap). Bij de LDR/NTC stel je zo het licht of de temperatuur in. De ⇄-knop (of toets F) draait het onderdeel om (+/− van een bron, LED-richting, meetsnoeren van een meter). Toets R draait een geselecteerd onderdeel een kwartslag.</Row>
           <Row k="raster">Onderdelen en draden springen bij het slepen op het raster, zodat alles netjes uitlijnt. Houd Alt ingedrukt om vrij te slepen.</Row>
           <Row k="kader">Sleep over leeg canvas voor een selectiekader: meerdere onderdelen tegelijk selecteren, dan dupliceren of verwijderen. Pannen = Alt+slepen (of middelste muisknop).</Row>

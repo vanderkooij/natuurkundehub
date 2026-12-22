@@ -20,6 +20,7 @@ import {
   analogPortPos,
   isAnalog,
 } from "@/model/meterSpec";
+import type { WireDrop } from "@/model/wireDrop";
 import type { CircuitComponent, CircuitDoc, TextLabel } from "@/model/types";
 import { formatCurrent, formatOhm, formatVoltage, formatVolts } from "@/lib/format";
 import type { SolveResult } from "@/sim";
@@ -56,6 +57,8 @@ interface Props {
   schematic: boolean;
   measureMode: boolean;
   snapTargetId: string | null;
+  /** Draadstuk dat oplicht omdat het gesleepte onderdeel ertussen klikt. */
+  wireDrop: WireDrop | null;
   /** Zoomfactor: het klikgebied van een draad blijft op het scherm even breed. */
   scale: number;
   onComponentPointerDown: (id: string, e: React.PointerEvent) => void;
@@ -68,6 +71,24 @@ interface Props {
   onCutNode: (vid: string, e: React.PointerEvent) => void;
   onLabelPointerDown: (id: string, e: React.PointerEvent) => void;
   onLabelDoubleClick: (id: string) => void;
+}
+
+/** Lichtgevende draad met de twee plekken waar het onderdeel wordt aangesloten. */
+function WireDropGlow({ doc, drop }: { doc: CircuitDoc; drop: WireDrop }) {
+  const nodes = doc.wires.find((w) => w.id === drop.wireId)?.nodes;
+  const a = nodes && resolveVertex(doc, nodes[drop.segIndex]);
+  const b = nodes && resolveVertex(doc, nodes[drop.segIndex + 1]);
+  if (!a || !b) return null;
+  const line = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "var(--cf-select)", strokeLinecap: "round" as const };
+  return (
+    <g pointerEvents="none" data-wire-drop={drop.wireId}>
+      <line {...line} strokeWidth={18} opacity={0.3} />
+      <line {...line} strokeWidth={5} />
+      {[drop.p0, drop.p1].map((p, i) => (
+        <circle key={i} cx={p.x} cy={p.y} r={7} fill="var(--bg-card)" stroke="var(--cf-select)" strokeWidth={3} />
+      ))}
+    </g>
+  );
 }
 
 const isMeter = (t: CircuitComponent["type"]) => t === "voltmeter" || t === "ammeter";
@@ -199,6 +220,7 @@ export function CircuitSvg({
   schematic,
   measureMode,
   snapTargetId,
+  wireDrop,
   scale,
   onComponentPointerDown,
   onTerminalPointerDown,
@@ -297,6 +319,8 @@ export function CircuitSvg({
         );
       })}
 
+      {wireDrop && <WireDropGlow doc={doc} drop={wireDrop} />}
+
       {/* Vertakkingsstippen */}
       {junctions.map((id) => {
         const p = resolveVertex(doc, id);
@@ -378,7 +402,7 @@ export function CircuitSvg({
         const shorted = result.shortedSources.includes(c.id);
         const vertical = Math.abs(g.uy) > Math.abs(g.ux);
         let labelPos: { x: number; y: number; anchor: "start" | "middle" | "end" } =
-          schematic && vertical
+          vertical && !meter
             ? { x: g.center.x + 36, y: g.center.y - (status ? 2 : -5), anchor: "start" }
             : { x: g.center.x, y: g.center.y + 34, anchor: "middle" };
         if (pot && vertical) {
@@ -541,8 +565,8 @@ export function CircuitSvg({
               </text>
             ) : (
               <>
-                {/* uitlezing onder het component (rechtop); in de schemaweergave
-                    staat een verticaal symbool zo lang dat de tekst ernaast moet */}
+                {/* uitlezing onder het component (rechtop); staat het onderdeel verticaal,
+                    dan ernaast, anders loopt de draad door de tekst */}
                 <text
                   x={labelPos.x}
                   y={labelPos.y}
