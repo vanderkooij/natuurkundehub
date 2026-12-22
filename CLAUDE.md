@@ -26,5 +26,7 @@ Vuistregel: idee ontstaat en rijpt in Cowork → landt in `IDEEEN.md` → wordt 
 
 ## Git & bestanden
 
+- **Begin elke sessie op de laptop met ophalen.** Er kan onderweg in een cloudsessie gewerkt en gepusht zijn. Doe vóór de eerste wijziging `git fetch` en `git status`. Loopt de lokale kopie achter en zijn er geen lokale wijzigingen of eigen commits, doe dan `git pull --ff-only`. Zijn die er wel, meld dat dan eerst aan Jop en overschrijf niets.
+- **Eindig een cloudsessie met pushen** (de container is tijdelijk) en herinner Jop eraan om op de laptop eerst te pullen.
 - Cowork bewerkt bestanden rechtstreeks op schijf via de gekoppelde map (device bridge) — geen git-acties.
 - Jop bekijkt wijzigingen in zijn eigen git-tool en commit/pusht zelf, of doet dit via Claude Code in de terminal (daar is dit al ingericht, zie `.claude/settings.local.json`).
