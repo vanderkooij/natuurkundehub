@@ -1,4 +1,4 @@
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { Check, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -16,8 +16,16 @@ import { cn } from "@/lib/utils";
  * want op een iPad is er geen Esc-toets.
  */
 export function InstructionBar() {
-  const { mode, scale, scaleDraft, axesTouched, openScaleLengthEditor, clearScale, cancelMode } =
-    useCalibration();
+  const {
+    mode,
+    scale,
+    scaleDraft,
+    axesTouched,
+    openScaleLengthEditor,
+    clearScale,
+    resetAxes,
+    cancelMode,
+  } = useCalibration();
 
   // Schaal bijstellen: sleep de eindpunten, of pas lengte aan / verwijder.
   if (mode === "scale-edit" && scale) {
@@ -67,6 +75,15 @@ export function InstructionBar() {
         }
       >
         <AxisDirectionControls />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 gap-1.5 px-2 text-(--text-secondary) pointer-coarse:h-9"
+          onClick={resetAxes}
+          title="Oorsprong en draaiing terug naar de beginstand"
+        >
+          <RotateCcw className="size-3.5" /> Assen terugzetten
+        </Button>
         <DoneButton onClick={cancelMode} />
       </Bar>
     );

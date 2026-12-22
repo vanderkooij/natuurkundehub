@@ -194,6 +194,11 @@ export function HelpPanel({ isOpen, onClose, toolVersion }: HelpPanelProps) {
             </li>
           </ul>
           <p>
+            <strong>Assen kwijt of scheef?</strong> Klik onder het beeld op{" "}
+            <Kbd>Assen terugzetten</Kbd>. De oorsprong gaat dan weer naar links-onder; je schaal en
+            meetpunten blijven staan.
+          </p>
+          <p>
             <strong>Slim:</strong> de assen-controls verschijnen automatisch zodra je de oorsprong
             of de rotatie-handle aanraakt — ook als je in een andere stap zit. Klik op een andere
             stap om ze weer te verbergen.

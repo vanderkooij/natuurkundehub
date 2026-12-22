@@ -120,6 +120,7 @@ type Action =
   | { type: "SCALE_UPDATE_POINT"; which: "p1" | "p2"; point: Pixel }
   | { type: "SET_ORIGIN"; point: Pixel }
   | { type: "SET_AXIS_ANGLE"; angle: number }
+  | { type: "RESET_AXES"; width: number; height: number }
   | { type: "FLIP_X_DIRECTION" }
   | { type: "FLIP_Y_DIRECTION" }
   | { type: "LOAD_FROM_PROJECT"; scale: ScaleCalibration | null; axes: AxisCalibration };
@@ -219,6 +220,8 @@ function reducer(state: CalibrationState, action: Action): CalibrationState {
         axes: { ...state.axes, angle: action.angle },
         axesTouched: true,
       };
+    case "RESET_AXES":
+      return { ...state, axes: defaultAxes(action.width, action.height), axesTouched: true };
     case "FLIP_X_DIRECTION":
       return {
         ...state,
@@ -273,6 +276,8 @@ interface CalibrationContextValue extends CalibrationState {
   updateScalePoint: (which: "p1" | "p2", point: Pixel) => void;
   setOrigin: (point: Pixel) => void;
   setAxisAngle: (angle: number) => void;
+  /** Zet alleen de assen terug op de beginstand; de schaal blijft staan. */
+  resetAxes: () => void;
   /** Flip de positieve x-richting (rechts ↔ links). */
   flipXDirection: () => void;
   /** Flip de positieve y-richting (omhoog ↔ omlaag). */
@@ -337,6 +342,9 @@ export function CalibrationProvider({ children }: { children: ReactNode }) {
     (angle: number) => dispatch({ type: "SET_AXIS_ANGLE", angle }),
     [],
   );
+  const resetAxes = useCallback(() => {
+    if (video) dispatch({ type: "RESET_AXES", width: video.width, height: video.height });
+  }, [video]);
   const flipXDirection = useCallback(() => dispatch({ type: "FLIP_X_DIRECTION" }), []);
   const flipYDirection = useCallback(() => dispatch({ type: "FLIP_Y_DIRECTION" }), []);
 
@@ -368,6 +376,7 @@ export function CalibrationProvider({ children }: { children: ReactNode }) {
       updateScalePoint,
       setOrigin,
       setAxisAngle,
+      resetAxes,
       flipXDirection,
       flipYDirection,
       resetCalibration,
@@ -389,6 +398,7 @@ export function CalibrationProvider({ children }: { children: ReactNode }) {
       updateScalePoint,
       setOrigin,
       setAxisAngle,
+      resetAxes,
       flipXDirection,
       flipYDirection,
       resetCalibration,

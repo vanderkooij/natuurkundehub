@@ -1,10 +1,11 @@
-import { useCallback, useRef } from "react";
+import { useRef } from "react";
 
-import { useCalibration, type Pixel } from "@/features/calibration/CalibrationState";
+import { useCalibration } from "@/features/calibration/CalibrationState";
 import { useVideo } from "@/features/video/VideoState";
 import { formatSigFigs } from "@/lib/numbers";
 import { trackPointerDrag } from "@/lib/pointerDrag";
 
+import { clampToBounds, clientToPixel, frameBounds } from "./geometry";
 import { useHandleSize } from "./OverlayScale";
 
 const AMBER = "#D4923A";
@@ -23,33 +24,27 @@ export function ScaleOverlay() {
   const { scale, scaleDraft, mode, updateScalePoint } = useCalibration();
   const draggingRef = useRef<"p1" | "p2" | null>(null);
 
-  const toPixel = useCallback(
-    (svg: SVGSVGElement, clientX: number, clientY: number): Pixel | null => {
-      const rect = svg.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
-      const w = svg.viewBox.baseVal.width || 1;
-      const h = svg.viewBox.baseVal.height || 1;
-      return {
-        x: ((clientX - rect.left) / rect.width) * w,
-        y: ((clientY - rect.top) / rect.height) * h,
-      };
-    },
-    [],
-  );
-
   const startHandleDrag = (which: "p1" | "p2") => (e: React.PointerEvent<SVGCircleElement>) => {
     e.stopPropagation();
     e.preventDefault();
     const svg = e.currentTarget.ownerSVGElement;
-    if (!svg) return;
+    const start = svg ? clientToPixel(svg, e.clientX, e.clientY) : null;
+    if (!svg || !start || !video || !scale) return;
+    // Verschil tussen vinger en eindpunt bewaren, zodat het punt niet verspringt.
+    const grab = { x: scale[which].x - start.x, y: scale[which].y - start.y };
+    const bounds = frameBounds(video);
     draggingRef.current = which;
 
     trackPointerDrag(
       e,
       (ev) => {
         if (!draggingRef.current) return;
-        const p = toPixel(svg, ev.clientX, ev.clientY);
-        if (p) updateScalePoint(draggingRef.current, p);
+        const p = clientToPixel(svg, ev.clientX, ev.clientY);
+        if (!p) return;
+        updateScalePoint(
+          draggingRef.current,
+          clampToBounds({ x: p.x + grab.x, y: p.y + grab.y }, bounds),
+        );
       },
       () => {
         draggingRef.current = null;
@@ -92,11 +87,12 @@ export function ScaleOverlay() {
         {/* Endpoint handles */}
         {(["p1", "p2"] as const).map((which) => {
           const p = scale[which];
+          const hit = clampToBounds(p, frameBounds(video), handleHitR * 0.6);
           return (
             <g key={which}>
               <circle
-                cx={p.x}
-                cy={p.y}
+                cx={hit.x}
+                cy={hit.y}
                 r={handleHitR}
                 fill="transparent"
                 style={{ cursor: "move" }}

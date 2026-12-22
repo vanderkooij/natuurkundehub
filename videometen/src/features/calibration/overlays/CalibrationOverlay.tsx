@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAppMode } from "@/features/app/AppMode";
-import { useCalibration, type Pixel } from "@/features/calibration/CalibrationState";
+import { useCalibration } from "@/features/calibration/CalibrationState";
 import { TrailOverlay } from "@/features/tracking/TrailOverlay";
 import { useVideo } from "@/features/video/VideoState";
 
 import { AxesGrid } from "./AxesGrid";
 import { AxesOverlay } from "./AxesOverlay";
+import { clientToPixel } from "./geometry";
 import { OriginMarker } from "./OriginMarker";
 import { OverlayScaleContext } from "./OverlayScale";
 import { ScaleOverlay } from "./ScaleOverlay";
@@ -57,22 +58,9 @@ export function CalibrationOverlay() {
   // niet-tracken-modus, mits geen click-capture vecht om events.
   const calibrationInteractive = !isTracking && !calibClickCapturing;
 
-  const toPixel = useCallback((clientX: number, clientY: number): Pixel | null => {
-    const svg = svgRef.current;
-    if (!svg) return null;
-    const rect = svg.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return null;
-    const w = svg.viewBox.baseVal.width || 1;
-    const h = svg.viewBox.baseVal.height || 1;
-    return {
-      x: ((clientX - rect.left) / rect.width) * w,
-      y: ((clientY - rect.top) / rect.height) * h,
-    };
-  }, []);
-
   const onCaptureClick = (e: React.PointerEvent<SVGRectElement>) => {
     if (!calibClickCapturing) return;
-    const p = toPixel(e.clientX, e.clientY);
+    const p = svgRef.current ? clientToPixel(svgRef.current, e.clientX, e.clientY) : null;
     if (!p) return;
     if (mode === "scale-edit") registerScaleClick(p);
     else if (mode === "origin-edit") setOrigin(p);

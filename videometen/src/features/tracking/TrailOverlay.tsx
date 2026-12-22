@@ -1,8 +1,13 @@
-import { useCallback, useRef, type CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 
 import { toast } from "@/_reusable/Toaster";
 import { useAppMode } from "@/features/app/AppMode";
 import { type Pixel } from "@/features/calibration/CalibrationState";
+import {
+  clampToBounds,
+  clientToPixel,
+  frameBounds,
+} from "@/features/calibration/overlays/geometry";
 import { useMeasurementHover } from "@/features/measurements/MeasurementHoverState";
 import { useTracking } from "@/features/tracking/TrackingState";
 import { useVideo } from "@/features/video/VideoState";
@@ -39,26 +44,12 @@ export function TrailOverlay() {
     completedRef.current = false;
   }
 
-  const toPixel = useCallback(
-    (svg: SVGSVGElement, clientX: number, clientY: number): Pixel | null => {
-      const rect = svg.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
-      const w = svg.viewBox.baseVal.width || 1;
-      const h = svg.viewBox.baseVal.height || 1;
-      return {
-        x: ((clientX - rect.left) / rect.width) * w,
-        y: ((clientY - rect.top) / rect.height) * h,
-      };
-    },
-    [],
-  );
-
   const handleClickCapture = (e: React.PointerEvent<SVGRectElement>) => {
     if (appMode !== "tracken") return;
     if (!video) return;
     const svg = e.currentTarget.ownerSVGElement;
     if (!svg) return;
-    const p = toPixel(svg, e.clientX, e.clientY);
+    const p = clientToPixel(svg, e.clientX, e.clientY);
     if (!p) return;
     setPointAt(currentFrame, p);
 
@@ -87,7 +78,8 @@ export function TrailOverlay() {
     e.stopPropagation();
     e.preventDefault();
     const svg = e.currentTarget.ownerSVGElement;
-    if (!svg) return;
+    if (!svg || !video) return;
+    const bounds = frameBounds(video);
     const startX = e.clientX;
     const startY = e.clientY;
     // Startpositie vastleggen: de drag wordt op pointerup als ÉÉN undo-stap
@@ -107,8 +99,9 @@ export function TrailOverlay() {
         document.body.style.cursor = "move";
       }
       if (!moved) return;
-      const p = toPixel(svg, ev.clientX, ev.clientY);
-      if (!p) return;
+      const raw = clientToPixel(svg, ev.clientX, ev.clientY);
+      if (!raw) return;
+      const p = clampToBounds(raw, bounds);
       lastPixel = p;
       previewMovePointAt(frame, p);
     };

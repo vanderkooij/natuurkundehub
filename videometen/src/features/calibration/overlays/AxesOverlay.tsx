@@ -4,6 +4,14 @@ import { isAxisEditing, useCalibration } from "@/features/calibration/Calibratio
 import { useVideo } from "@/features/video/VideoState";
 import { trackPointerDrag } from "@/lib/pointerDrag";
 
+import {
+  clampToBounds,
+  clientToPixel,
+  distanceToEdge,
+  frameBounds,
+  placeRotateHandle,
+  type HandleSide,
+} from "./geometry";
 import { useHandleSize } from "./OverlayScale";
 
 const TEAL = "#0BB5C8";
@@ -24,27 +32,6 @@ function maybeSnap(angleRad: number, shiftActive: boolean): number {
 }
 
 /**
- * Given an origin and a direction vector (in screen-space), return the
- * smallest positive `t` such that origin + t*dir hits the rectangle
- * [0, w] × [0, h]. Returns null if the direction is zero or already outside.
- */
-function exitParameter(
-  origin: { x: number; y: number },
-  dir: { x: number; y: number },
-  w: number,
-  h: number,
-): number | null {
-  const ts: number[] = [];
-  if (dir.x > 0) ts.push((w - origin.x) / dir.x);
-  if (dir.x < 0) ts.push(-origin.x / dir.x);
-  if (dir.y > 0) ts.push((h - origin.y) / dir.y);
-  if (dir.y < 0) ts.push(-origin.y / dir.y);
-  const positives = ts.filter((t) => t > 0 && Number.isFinite(t));
-  if (positives.length === 0) return null;
-  return Math.min(...positives);
-}
-
-/**
  * Volledige scherm-vullende as-lijnen vanaf de oorsprong. Pijl-koppen op de
  * +x en +y tip op de viewBox-rand. y blijft 90° loodrecht op x.
  * Drag-to-rotate aan de tip van +x (volgt mee tot de rand).
@@ -54,6 +41,8 @@ export function AxesOverlay() {
   const { axes, setAxisAngle, mode, startAxisEdit } = useCalibration();
   const [dragging, setDragging] = useState(false);
   const draggingRef = useRef(false);
+  // De halve as waar de knop tijdens het slepen op vastzit.
+  const [dragSide, setDragSide] = useState<HandleSide | null>(null);
 
   const baseHandleR = video ? Math.max(4, Math.min(video.width, video.height) * 0.01) : 4;
   // Met een vinger: zichtbare knop minstens 7 px, aanraakgebied 44 px doorsnee.
@@ -76,11 +65,12 @@ export function AxesOverlay() {
   const negXDir = { x: -xDir.x, y: -xDir.y };
   const negYDir = { x: -yDir.x, y: -yDir.y };
 
-  // Edge intersection parameters (clamped).
-  const tXPlus = exitParameter(axes.origin, xDir, W, H) ?? 0;
-  const tXMinus = exitParameter(axes.origin, negXDir, W, H) ?? 0;
-  const tYPlus = exitParameter(axes.origin, yDir, W, H) ?? 0;
-  const tYMinus = exitParameter(axes.origin, negYDir, W, H) ?? 0;
+  // Afstand tot de rand van het beeld langs elke halve as.
+  const bounds = frameBounds(video);
+  const tXPlus = distanceToEdge(axes.origin, xDir, bounds);
+  const tXMinus = distanceToEdge(axes.origin, negXDir, bounds);
+  const tYPlus = distanceToEdge(axes.origin, yDir, bounds);
+  const tYMinus = distanceToEdge(axes.origin, negYDir, bounds);
 
   const xPlusTip = { x: axes.origin.x + tXPlus * xDir.x, y: axes.origin.y + tXPlus * xDir.y };
   const xMinusTip = {
@@ -107,8 +97,19 @@ export function AxesOverlay() {
   // by the viewBox edge.
   // Met een vinger ruimer, zodat het hele aanraakgebied binnen beeld valt.
   const handleInset = Math.max(handleR * 2.5, handleHitR);
-  const handleX = xPlusTip.x - xDir.x * handleInset;
-  const handleY = xPlusTip.y - xDir.y * handleInset;
+  // Ligt de oorsprong bij de rand, dan komt de knop op een andere halve as:
+  // anders valt hij over de oorsprong heen en kun je niet meer draaien.
+  const handle = placeRotateHandle(
+    axes.origin,
+    axes.angle,
+    bounds,
+    handleInset,
+    handleHitR * 2.2,
+    dragSide,
+  );
+  const handleX = handle.point.x;
+  const handleY = handle.point.y;
+  const handleHit = clampToBounds(handle.point, bounds, handleHitR * 0.6);
 
   // Arrowhead polygon at tip with given direction.
   const arrowHead = (tip: { x: number; y: number }, dirX: number, dirY: number) => {
@@ -141,19 +142,9 @@ export function AxesOverlay() {
     const svg = e.currentTarget.ownerSVGElement;
     if (!svg) return;
     setDragging(true);
+    setDragSide(handle.side);
     draggingRef.current = true;
-    // Rechthoek per beweging opnieuw meten: het videovenster kan tijdens het
-    // slepen van maat veranderen.
-    const toPixel = (clientX: number, clientY: number) => {
-      const rect = svg.getBoundingClientRect();
-      const vw = svg.viewBox.baseVal.width || 1;
-      const vh = svg.viewBox.baseVal.height || 1;
-      return {
-        x: ((clientX - rect.left) / rect.width) * vw,
-        y: ((clientY - rect.top) / rect.height) * vh,
-      };
-    };
-
+    const sideAngle = (handle.side * Math.PI) / 2;
     // Hooguit één keer per beeldverversing bijwerken: elke hoekwijziging laat
     // ook tabel en grafieken opnieuw rekenen, en een iPad stuurt meer
     // aanraakgebeurtenissen dan dat bij kan houden (dat voelde schokkerig).
@@ -162,8 +153,11 @@ export function AxesOverlay() {
     const pasToe = () => {
       frame = 0;
       if (!draggingRef.current || !laatste) return;
-      const p = toPixel(laatste.clientX, laatste.clientY);
-      const raw = Math.atan2(-(p.y - axes.origin.y), p.x - axes.origin.x);
+      const p = clientToPixel(svg, laatste.clientX, laatste.clientY);
+      if (!p) return;
+      const naarKnop = Math.atan2(-(p.y - axes.origin.y), p.x - axes.origin.x) - sideAngle;
+      // Terug naar één rondje (−180° tot 180°).
+      const raw = Math.atan2(Math.sin(naarKnop), Math.cos(naarKnop));
       setAxisAngle(maybeSnap(raw, laatste.shiftKey));
     };
 
@@ -181,6 +175,7 @@ export function AxesOverlay() {
         }
         draggingRef.current = false;
         setDragging(false);
+        setDragSide(null);
         // 11b: draaiknop slepen in een willekeurige stap → axis-edit. Pas bij
         // loslaten, zodat het beeld niet verspringt onder je vinger.
         if (!isAxisEditing(mode)) startAxisEdit();
@@ -190,42 +185,46 @@ export function AxesOverlay() {
 
   return (
     <g>
-      {/* Full-screen axis lines (both positive and negative directions). */}
-      <g stroke={TEAL} strokeWidth={strokeWidth} fill="none">
-        <line x1={xMinusTip.x} y1={xMinusTip.y} x2={xPlusTip.x} y2={xPlusTip.y} />
-        <line x1={yMinusTip.x} y1={yMinusTip.y} x2={yPlusTip.x} y2={yPlusTip.y} />
+      {/* Lijnen, pijlen en labels vangen geen klikken: ze liggen over de
+          oorsprong heen, en anders pak je in het midden van de stip de lijn. */}
+      <g style={{ pointerEvents: "none" }}>
+        {/* Full-screen axis lines (both positive and negative directions). */}
+        <g stroke={TEAL} strokeWidth={strokeWidth} fill="none">
+          <line x1={xMinusTip.x} y1={xMinusTip.y} x2={xPlusTip.x} y2={xPlusTip.y} />
+          <line x1={yMinusTip.x} y1={yMinusTip.y} x2={yPlusTip.x} y2={yPlusTip.y} />
+        </g>
+
+        {/* Arrowheads at the positive (mogelijk geflipte) tips. */}
+        <polygon points={arrowHead(xArrowTip, xArrowDir.x, xArrowDir.y)} fill={TEAL} />
+        <polygon points={arrowHead(yArrowTip, yArrowDir.x, yArrowDir.y)} fill={TEAL} />
+
+        {/* Labels just inside the edge, op de +x/+y pijl-tip. */}
+        <text
+          x={labelX - xArrowDir.x * labelFs * 0.2}
+          y={labelYx - xArrowDir.y * labelFs * 0.2 + labelFs * 0.35}
+          fill={TEAL}
+          fontSize={labelFs}
+          textAnchor="middle"
+          fontFamily="JetBrains Mono, monospace"
+        >
+          +x
+        </text>
+        <text
+          x={labelXy - yArrowDir.x * labelFs * 0.2}
+          y={labelYy - yArrowDir.y * labelFs * 0.2 + labelFs * 0.35}
+          fill={TEAL}
+          fontSize={labelFs}
+          textAnchor="middle"
+          fontFamily="JetBrains Mono, monospace"
+        >
+          +y
+        </text>
       </g>
 
-      {/* Arrowheads at the positive (mogelijk geflipte) tips. */}
-      <polygon points={arrowHead(xArrowTip, xArrowDir.x, xArrowDir.y)} fill={TEAL} />
-      <polygon points={arrowHead(yArrowTip, yArrowDir.x, yArrowDir.y)} fill={TEAL} />
-
-      {/* Labels just inside the edge, op de +x/+y pijl-tip. */}
-      <text
-        x={labelX - xArrowDir.x * labelFs * 0.2}
-        y={labelYx - xArrowDir.y * labelFs * 0.2 + labelFs * 0.35}
-        fill={TEAL}
-        fontSize={labelFs}
-        textAnchor="middle"
-        fontFamily="JetBrains Mono, monospace"
-      >
-        +x
-      </text>
-      <text
-        x={labelXy - yArrowDir.x * labelFs * 0.2}
-        y={labelYy - yArrowDir.y * labelFs * 0.2 + labelFs * 0.35}
-        fill={TEAL}
-        fontSize={labelFs}
-        textAnchor="middle"
-        fontFamily="JetBrains Mono, monospace"
-      >
-        +y
-      </text>
-
-      {/* Rotation handle — inset from the +x edge so it stays visible. */}
+      {/* Draaiknop, iets binnen de rand zodat hij helemaal zichtbaar is. */}
       <circle
-        cx={handleX}
-        cy={handleY}
+        cx={handleHit.x}
+        cy={handleHit.y}
         r={handleHitR}
         fill="transparent"
         style={{ cursor: dragging ? "grabbing" : "grab" }}
