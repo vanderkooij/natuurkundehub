@@ -606,11 +606,18 @@ function operanden(links, rechts){
   };
   // Een blok van een paar letters samen, zoals n·m. Die komen achteraan, na
   // de losse letters.
-  const voegBlokToe = (factoren) => {
+  // Een blok met behalveEen staat op het scherm achter de knop
+  // "alles behalve één"; een hele noemer staat er altijd direct bij.
+  const voegBlokToe = (factoren, behalveEen) => {
     const n = bouwMaal(factoren.map(kopie), []);
     const sleutel = naarTekst(n);
-    if(gezien.has(sleutel)) return;
+    if(gezien.has(sleutel)){
+      const eerder = blokken.find(b => naarTekst(b) === sleutel);
+      if(eerder && !behalveEen) eerder.behalveEen = false;
+      return;
+    }
     gezien.set(sleutel, null);
+    n.behalveEen = !!behalveEen;
     blokken.push(n);
   };
   const loop = (n, inProduct) => {
@@ -622,21 +629,17 @@ function operanden(links, rechts){
       const T = [], N = [];
       platMaal(n, T, N, false);
       for(const f of T.concat(N)) if(f.t === 'add' || f.t === 'sub' || f.t === 'pow') voegToe(f, false);
-      // Blokken: elk tweetal letters boven de deelstreep (x·q, x·c en q·c in
-      // w = x·q·c), elk tweetal eronder en de hele noemer. Vanaf vier factoren
-      // ook elk blok met alles behalve één factor (g·m·q in g·h·m·q = n), zodat
-      // je de gezochte letter altijd in één keer vrij kunt maken. Alleen het
-      // goede blok aanbieden zou het antwoord verraden. Bij meer dan vier
-      // factoren (alleen na een omweg) vervallen de tweetallen, anders wordt de
-      // keuze te groot. De 1 uit een breuk als 1/2 telt niet mee als factor.
+      // Blokken: de hele noemer, en vanaf drie factoren elk blok met alles
+      // behalve één factor (x·q, x·c en q·c in w = x·q·c; g·m·q in g·h·m·q = n),
+      // zodat je de gezochte letter altijd in één keer vrij kunt maken. Alleen
+      // het goede blok aanbieden zou het antwoord verraden. Bij twee factoren
+      // is "alles behalve één" een losse letter, en die staat er al. De 1 uit
+      // een breuk als 1/2 telt niet mee als factor.
       if(!inProduct){
         for(const alle of [T, N]){
           const groep = alle.filter(f => !(f.t === 'num' && f.waarde === 1));
-          if(groep.length >= 2 && groep.length <= 4)
-            for(let i = 0; i < groep.length; i++)
-              for(let j = i + 1; j < groep.length; j++) voegBlokToe([groep[i], groep[j]]);
-          if(groep.length >= 4)
-            for(let i = groep.length - 1; i >= 0; i--) voegBlokToe(groep.filter((f, j) => j !== i));
+          if(groep.length >= 3)
+            for(let i = groep.length - 1; i >= 0; i--) voegBlokToe(groep.filter((f, j) => j !== i), true);
         }
         if(N.length >= 2) voegBlokToe(N);
       }
@@ -803,6 +806,9 @@ function initStapper(el){
     tekenKnoppen();
     if(!gekozenBewerking){ operandRij.hidden = true; return; }
     operandRij.innerHTML = '<span class="operand-label">' + bewNaam(sleutel) + '</span>';
+    const uitklap = document.createElement('div');
+    uitklap.className = 'operand-uitklap';
+    uitklap.hidden = true;
     for(const o of operanden(links, rechts)){
       const knop = document.createElement('button');
       knop.type = 'button';
@@ -810,7 +816,22 @@ function initStapper(el){
       knop.dataset.tekst = naarTekst(o);
       knop.innerHTML = teken(o, null, RANG.mul);   // haakjes om een hele som
       knop.onclick = () => pasToe(sleutel, o);
-      operandRij.appendChild(knop);
+      (o.behalveEen ? uitklap : operandRij).appendChild(knop);
+    }
+    // De blokken met alles behalve één letter klappen pas uit als je erom
+    // vraagt: zo blijft de rij kort, en kiest de leerling zelf het goede blok.
+    if(uitklap.childElementCount){
+      const meer = document.createElement('button');
+      meer.type = 'button';
+      meer.className = 'operand-btn operand-meer';
+      meer.textContent = 'alles behalve één';
+      meer.setAttribute('aria-expanded', 'false');
+      meer.onclick = () => {
+        uitklap.hidden = !uitklap.hidden;
+        meer.setAttribute('aria-expanded', String(!uitklap.hidden));
+      };
+      operandRij.appendChild(meer);
+      operandRij.appendChild(uitklap);
     }
     operandRij.hidden = false;
   }

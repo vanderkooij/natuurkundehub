@@ -362,12 +362,16 @@ test('stapper: blokken als operand, elk tweetal zodat het goede blok niet opvalt
   assert.strictEqual(naarTekst(s.rechts), 'r');
 });
 
-test('stapper: vanaf vier factoren ook elk blok met alles behalve één letter', () => {
+test('stapper: vanaf drie factoren elk blok met alles behalve één letter', () => {
   const blokken = f => { const [l, r] = f.split('='); return operanden(parse(l), parse(r)).map(o => naarTekst(o).replace(/[()]/g, '')).filter(t => /\*/.test(t)); };
   const lang = (f, n) => blokken(f).filter(t => t.split('*').length === n).sort();
   // g = n/(h·m·q) naar h: na keer h·m·q moet delen door g·m·q kunnen.
   assert.deepStrictEqual(lang('g*h*m*q = n', 3), ['g*h*m', 'g*h*q', 'g*m*q', 'h*m*q']);
-  assert.strictEqual(lang('g*h*m*q = n', 2).length, 6, 'de tweetallen blijven');
+  assert.strictEqual(lang('g*h*m*q = n', 2).length, 0, 'geen tweetallen bij vier letters');
+  // Achter de knop: alles behalve één. De hele noemer staat er direct bij.
+  const direct = f => { const [l, r] = f.split('='); return operanden(parse(l), parse(r)).filter(o => !o.behalveEen).map(o => naarTekst(o).replace(/[()]/g, '')); };
+  assert.deepStrictEqual(direct('g*h*m*q = n'), ['g', 'h', 'm', 'q', 'n']);
+  assert.deepStrictEqual(direct('g = n/(h*m*q)'), ['g', 'n', 'h', 'm', 'q', 'h*m*q']);
   const s = doeStap(parse('g*h*m*q'), parse('n'), 'deel', parse('g*m*q'));
   assert.strictEqual(naarTekst(s.links), 'h');
   // Vijf factoren: geen enkel blok valt op als het goede.
