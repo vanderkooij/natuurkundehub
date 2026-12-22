@@ -194,6 +194,12 @@ export function HelpPanel({ isOpen, onClose, toolVersion }: HelpPanelProps) {
             </li>
           </ul>
           <p>
+            <strong>Video op zijn kant?</strong> Klik boven het beeld op <Kbd>Draaien</Kbd>, elke
+            klik is een kwartslag. Doe dit het liefst als eerste. Draai je later, dan draaien
+            schaal, assen en meetpunten mee en blijven je meetwaarden gelijk. Wil je daarna de x-as
+            weer naar rechts, klik dan bij stap 4 op <Kbd>Assen terugzetten</Kbd>.
+          </p>
+          <p>
             <strong>Nauwkeurig klikken?</strong> Zoom in met <Kbd>+</Kbd> rechtsboven in het beeld,
             met het scrollwiel of door met twee vingers te knijpen. Sleep daarna om te schuiven en
             klik om een punt te zetten. Dit werkt bij de schaal, de assen en het tracken, en de zoom

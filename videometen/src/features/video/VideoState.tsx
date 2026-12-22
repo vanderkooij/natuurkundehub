@@ -31,6 +31,9 @@ export interface FailedVideo {
   track: VideoTrackInfo | null;
 }
 
+/** Draaiing van de video, rechtsom. */
+export type VideoRotation = 0 | 90 | 180 | 270;
+
 export interface LoadedVideo {
   file: File;
   url: string;
@@ -42,9 +45,14 @@ export interface LoadedVideo {
   duration: number;
   /** Total frame count = round(duration * fps). Updates if fps changes. */
   frameCount: number;
-  /** Native video resolution in pixels. Falls back to 16:9 placeholder if metadata fails. */
+  /**
+   * Beeldmaat in pixels zoals je de video ziet, dus na het draaien: bij een
+   * kwartslag zijn breedte en hoogte van het bestand verwisseld.
+   */
   width: number;
   height: number;
+  /** Kwartslagen die de leerling de video rechtsom heeft gedraaid, in graden. */
+  rotation: VideoRotation;
   /**
    * Opname-fps bij slowmotion (bv. 240), `null` = gewone video. De tijd per
    * frame is 1/captureFps; stappen en zoeken blijven op `fps` (afspeel-fps).
@@ -123,6 +131,7 @@ type Action =
   | { type: "CLEAR_LOAD_ERROR" }
   | { type: "LOAD_START" }
   | { type: "SET_CAPTURE_FPS"; captureFps: number | null; source: FpsSource }
+  | { type: "SET_ROTATION"; rotation: VideoRotation }
   | { type: "ASK_SLOWMO" }
   | { type: "DISMISS_SLOWMO" };
 
@@ -209,6 +218,20 @@ function reducer(state: VideoState, action: Action): VideoState {
       return {
         ...state,
         video: { ...state.video, captureFps: action.captureFps, slowmoAnswered: true },
+      };
+    }
+    case "SET_ROTATION": {
+      const v = state.video;
+      if (!v || v.rotation === action.rotation) return state;
+      const swap = (action.rotation - v.rotation) % 180 !== 0;
+      return {
+        ...state,
+        video: {
+          ...v,
+          rotation: action.rotation,
+          width: swap ? v.height : v.width,
+          height: swap ? v.width : v.height,
+        },
       };
     }
     case "ASK_SLOWMO":
@@ -392,6 +415,11 @@ interface VideoContextValue extends VideoState {
   clearLoadError: () => void;
   /** Opname-fps bij slowmotion; `null` = gewone video. Zelfde lock als setFps. */
   setCaptureFps: (captureFps: number | null, source: FpsSource) => void;
+  /**
+   * Zet alleen de draaiing van het beeld. Schaal, assen en meetpunten draaien
+   * hier niet mee; gebruik daarvoor `useRotateVideo`.
+   */
+  setRotation: (rotation: VideoRotation) => void;
   /** Slowmotion-vraag wegklikken ("Nee"). */
   dismissSlowmo: () => void;
   /** Stel de slowmotion-vraag opnieuw (stap 1), zolang er geen meetpunten zijn. */
@@ -453,6 +481,7 @@ export function VideoProvider({ children }: { children: ReactNode }) {
               frameCount,
               width,
               height,
+              rotation: 0,
               captureFps: null,
               slowmoAnswered: false,
               format,
@@ -577,6 +606,10 @@ export function VideoProvider({ children }: { children: ReactNode }) {
     dispatch({ type: "SET_CAPTURE_FPS", captureFps, source });
   }, []);
 
+  const setRotation = useCallback(
+    (rotation: VideoRotation) => dispatch({ type: "SET_ROTATION", rotation }),
+    [],
+  );
   const dismissSlowmo = useCallback(() => dispatch({ type: "DISMISS_SLOWMO" }), []);
   const askSlowmoAgain = useCallback(() => dispatch({ type: "ASK_SLOWMO" }), []);
 
@@ -674,6 +707,7 @@ export function VideoProvider({ children }: { children: ReactNode }) {
       reportPlaybackError,
       clearLoadError,
       setCaptureFps,
+      setRotation,
       dismissSlowmo,
       askSlowmoAgain,
     }),
@@ -698,6 +732,7 @@ export function VideoProvider({ children }: { children: ReactNode }) {
       reportPlaybackError,
       clearLoadError,
       setCaptureFps,
+      setRotation,
       dismissSlowmo,
       askSlowmoAgain,
     ],

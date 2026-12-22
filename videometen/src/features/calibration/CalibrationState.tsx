@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { rotatePixelCw } from "@/features/calibration/overlays/geometry";
 import { useVideo } from "@/features/video/VideoState";
 
 // ---------------------------------------------------------------------------
@@ -121,6 +122,7 @@ type Action =
   | { type: "SET_ORIGIN"; point: Pixel }
   | { type: "SET_AXIS_ANGLE"; angle: number }
   | { type: "RESET_AXES"; width: number; height: number }
+  | { type: "ROTATE_CW"; width: number; height: number }
   | { type: "FLIP_X_DIRECTION" }
   | { type: "FLIP_Y_DIRECTION" }
   | { type: "LOAD_FROM_PROJECT"; scale: ScaleCalibration | null; axes: AxisCalibration };
@@ -135,7 +137,7 @@ function initialState(): CalibrationState {
   };
 }
 
-function reducer(state: CalibrationState, action: Action): CalibrationState {
+export function calibrationReducer(state: CalibrationState, action: Action): CalibrationState {
   switch (action.type) {
     case "RESET_FOR_VIDEO":
       return {
@@ -222,6 +224,29 @@ function reducer(state: CalibrationState, action: Action): CalibrationState {
       };
     case "RESET_AXES":
       return { ...state, axes: defaultAxes(action.width, action.height), axesTouched: true };
+    case "ROTATE_CW": {
+      // `width` en `height` zijn de beeldmaten van vóór de kwartslag.
+      const turn = (p: Pixel) => rotatePixelCw(p, action.height);
+      const { scale, scaleDraft, axes } = state;
+      const angle = axes.angle - Math.PI / 2;
+      return {
+        ...state,
+        scale: scale && { ...scale, p1: turn(scale.p1), p2: turn(scale.p2) },
+        scaleDraft: {
+          p1: scaleDraft.p1 && turn(scaleDraft.p1),
+          p2: scaleDraft.p2 && turn(scaleDraft.p2),
+        },
+        // Zelf ingestelde assen blijven op dezelfde plek in de film, zodat de
+        // meetwaarden gelijk blijven. Anders gewoon de beginstand: x naar rechts.
+        axes: state.axesTouched
+          ? {
+              ...axes,
+              origin: turn(axes.origin),
+              angle: Math.atan2(Math.sin(angle), Math.cos(angle)),
+            }
+          : defaultAxes(action.height, action.width),
+      };
+    }
     case "FLIP_X_DIRECTION":
       return {
         ...state,
@@ -278,6 +303,8 @@ interface CalibrationContextValue extends CalibrationState {
   setAxisAngle: (angle: number) => void;
   /** Zet alleen de assen terug op de beginstand; de schaal blijft staan. */
   resetAxes: () => void;
+  /** Draai schaal en assen een kwartslag mee; `width`/`height` van vóór de draai. */
+  rotateCw: (width: number, height: number) => void;
   /** Flip de positieve x-richting (rechts ↔ links). */
   flipXDirection: () => void;
   /** Flip de positieve y-richting (omhoog ↔ omlaag). */
@@ -292,7 +319,7 @@ const CalibrationContext = createContext<CalibrationContextValue | null>(null);
 
 export function CalibrationProvider({ children }: { children: ReactNode }) {
   const { video } = useVideo();
-  const [state, dispatch] = useReducer(reducer, undefined, initialState);
+  const [state, dispatch] = useReducer(calibrationReducer, undefined, initialState);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -345,6 +372,10 @@ export function CalibrationProvider({ children }: { children: ReactNode }) {
   const resetAxes = useCallback(() => {
     if (video) dispatch({ type: "RESET_AXES", width: video.width, height: video.height });
   }, [video]);
+  const rotateCw = useCallback(
+    (width: number, height: number) => dispatch({ type: "ROTATE_CW", width, height }),
+    [],
+  );
   const flipXDirection = useCallback(() => dispatch({ type: "FLIP_X_DIRECTION" }), []);
   const flipYDirection = useCallback(() => dispatch({ type: "FLIP_Y_DIRECTION" }), []);
 
@@ -377,6 +408,7 @@ export function CalibrationProvider({ children }: { children: ReactNode }) {
       setOrigin,
       setAxisAngle,
       resetAxes,
+      rotateCw,
       flipXDirection,
       flipYDirection,
       resetCalibration,
@@ -399,6 +431,7 @@ export function CalibrationProvider({ children }: { children: ReactNode }) {
       setOrigin,
       setAxisAngle,
       resetAxes,
+      rotateCw,
       flipXDirection,
       flipYDirection,
       resetCalibration,

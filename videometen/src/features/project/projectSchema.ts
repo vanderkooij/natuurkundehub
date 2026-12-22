@@ -7,6 +7,7 @@ import {
 } from "@/features/calibration/CalibrationState";
 import { type GraphTypeKey } from "@/features/measurements/graph-types";
 import { type FitConfig } from "@/features/measurements/GraphsLayoutState";
+import type { VideoRotation } from "@/features/video/VideoState";
 import { type ZoomState } from "@nh/shared/InteractiveChart";
 import { type TrackedPoint, type TrailColor } from "@/features/tracking/TrackingState";
 
@@ -40,8 +41,10 @@ import { type TrackedPoint, type TrailColor } from "@/features/tracking/Tracking
  *                  'right' / 'up' bij migratie.
  * Schema-versie 9: `video.captureFps` (opname-fps bij slowmotion, `null` =
  *                  gewone video). v8-bestanden krijgen `null` bij migratie.
+ * Schema-versie 10: `video.rotation` (kwartslagen rechtsom, in graden). Alle
+ *                  posities zijn in het gedraaide beeld. v9-bestanden krijgen 0.
  */
-export const PROJECT_SCHEMA_VERSION = 9 as const;
+export const PROJECT_SCHEMA_VERSION = 10 as const;
 
 /** Per-pane snapshot in de save-file (subset van runtime PaneState). */
 export interface ProjectPaneJSON {
@@ -57,7 +60,7 @@ export interface ProjectPaneJSON {
 }
 
 export interface ProjectJSON {
-  schemaVersion: 9;
+  schemaVersion: 10;
   meta: {
     toolName: "videometen";
     toolVersion: string;
@@ -68,6 +71,8 @@ export interface ProjectJSON {
     fps: number;
     /** v9: opname-fps bij slowmotion; `null` = gewone video. */
     captureFps: number | null;
+    /** v10: draaiing van het beeld, rechtsom in graden. */
+    rotation: VideoRotation;
     lastFrame: number;
     trim: { start: number; end: number };
   };
@@ -115,6 +120,7 @@ export interface ProjectSnapshot {
   videoFileName: string | null;
   fps: number;
   captureFps: number | null;
+  rotation: VideoRotation;
   lastFrame: number;
   trim: { start: number; end: number };
   scale: ScaleCalibration | null;
@@ -140,6 +146,7 @@ export function serializeProject(snapshot: ProjectSnapshot): ProjectJSON {
     video: {
       fps: snapshot.fps,
       captureFps: snapshot.captureFps,
+      rotation: snapshot.rotation,
       lastFrame: snapshot.lastFrame,
       trim: { ...snapshot.trim },
     },
@@ -253,6 +260,13 @@ function migrateV1toV2(v1: Record<string, unknown>): Record<string, unknown> {
     }
     out.ui = ui;
   }
+  return out;
+}
+
+/** Migreer een v9-project naar v10: `video.rotation` erbij met 0 (niet gedraaid). */
+function migrateV9toV10(v9: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...v9, schemaVersion: 10 };
+  if (isObject(v9.video)) out.video = { ...v9.video, rotation: 0 };
   return out;
 }
 
@@ -414,6 +428,7 @@ const MIGRATIONS: Record<number, (input: Record<string, unknown>) => Record<stri
   6: migrateV6toV7,
   7: migrateV7toV8,
   8: migrateV8toV9,
+  9: migrateV9toV10,
 };
 
 /**
@@ -422,7 +437,7 @@ const MIGRATIONS: Record<number, (input: Record<string, unknown>) => Record<stri
  * nodig — beter een nette foutmelding dan stille corruptie van state.
  *
  * Versie-dispatch: een bestand van versie n doorloopt alle migraties vanaf
- * n tot de huidige versie (v1 → v2 → … → v9). Onbekende of ontbrekende versie:
+ * n tot de huidige versie (v1 → v2 → … → v10). Onbekende of ontbrekende versie:
  * nette foutmelding.
  */
 export function deserializeProject(input: unknown): ProjectJSON {
@@ -442,7 +457,7 @@ export function deserializeProject(input: unknown): ProjectJSON {
   for (let version = v; version < PROJECT_SCHEMA_VERSION; version += 1) {
     normalized = MIGRATIONS[version](normalized);
   }
-  // Vanaf hier werkt de parser op het (mogelijk gemigreerde) v9-object.
+  // Vanaf hier werkt de parser op het (mogelijk gemigreerde) v10-object.
   const data = normalized;
 
   // ---- meta -------------------------------------------------------------
@@ -468,6 +483,12 @@ export function deserializeProject(input: unknown): ProjectJSON {
   // v9: migrator vult null in voor oudere bestanden; defensief valideren.
   const captureFps =
     typeof video.captureFps === "number" && video.captureFps > 0 ? video.captureFps : null;
+  const rotation = requireField(
+    video,
+    "rotation",
+    (x): x is VideoRotation => x === 0 || x === 90 || x === 180 || x === 270,
+    "video.rotation",
+  );
   const lastFrame = requireField(
     video,
     "lastFrame",
@@ -624,7 +645,7 @@ export function deserializeProject(input: unknown): ProjectJSON {
   return {
     schemaVersion: PROJECT_SCHEMA_VERSION,
     meta: { toolName: "videometen", toolVersion, savedAt, videoFileName },
-    video: { fps, captureFps, lastFrame, trim },
+    video: { fps, captureFps, rotation, lastFrame, trim },
     calibration: { scale, axes },
     tracking: { points, frameStep },
     ui: {

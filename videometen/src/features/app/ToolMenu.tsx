@@ -117,8 +117,17 @@ async function saveJsonFile(json: string, suggestedName: string) {
  *  - "Andere video laden..." → reset alles + opent file-picker
  */
 export function ToolMenu() {
-  const { video, loadFile, clearVideo, resetTrim, setFps, setCaptureFps, setTrim, trim } =
-    useVideo();
+  const {
+    video,
+    loadFile,
+    clearVideo,
+    resetTrim,
+    setFps,
+    setCaptureFps,
+    setRotation,
+    setTrim,
+    trim,
+  } = useVideo();
   const {
     points,
     frameStep,
@@ -187,6 +196,7 @@ export function ToolMenu() {
       videoFileName: video.file.name,
       fps: video.fps,
       captureFps: video.captureFps,
+      rotation: video.rotation,
       lastFrame: Math.max(0, video.frameCount - 1),
       trim,
       scale,
@@ -330,6 +340,8 @@ export function ToolMenu() {
     setFps(project.video.fps, "project-load");
     // Ook bij een gewone video (null): dan is de slowmotion-vraag beantwoord.
     setCaptureFps(project.video.captureFps, "project-load");
+    // Posities in het project horen bij het gedraaide beeld, dus eerst draaien.
+    setRotation(project.video.rotation);
     setTrim(project.video.trim);
     loadCalibration(project.calibration.scale, project.calibration.axes);
     loadTracking(project.tracking.points, project.tracking.frameStep, project.ui.trailColor);

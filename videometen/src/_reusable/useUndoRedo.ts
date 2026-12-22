@@ -35,6 +35,11 @@ export interface UndoRedoApi<A> {
   redo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  /**
+   * Vervang elke actie in beide stacks. Voor als het assenstelsel van de
+   * domein-state verandert (bv. beeld gedraaid) en undo moet blijven kloppen.
+   */
+  mapActions: (fn: (action: A) => A) => void;
   /** Wis beide stacks (bv. bij nieuwe video). */
   reset: () => void;
 }
@@ -89,6 +94,11 @@ export function useUndoRedo<A>({
     onUndoRedoRef.current?.(action);
   }, [limit]);
 
+  const mapActions = useCallback((fn: (action: A) => A) => {
+    past.current = past.current.map(fn);
+    future.current = future.current.map(fn);
+  }, []);
+
   const reset = useCallback(() => {
     past.current = [];
     future.current = [];
@@ -101,6 +111,7 @@ export function useUndoRedo<A>({
     redo,
     canUndo: past.current.length > 0,
     canRedo: future.current.length > 0,
+    mapActions,
     reset,
   };
 }

@@ -96,6 +96,7 @@ export function VideoPlayer({ children }: { children?: ReactNode }) {
 
   // Ingezoomd is de video groter dan het vak; de rest valt buiten beeld.
   const place = layoutView(view, stage, box);
+  const sideways = video.rotation % 180 !== 0;
 
   const onTimeUpdate = () => {
     const el = localRef.current;
@@ -132,7 +133,14 @@ export function VideoPlayer({ children }: { children?: ReactNode }) {
         <video
           ref={localRef}
           src={video.url}
-          className="absolute inset-0 h-full w-full"
+          className="absolute left-1/2 top-1/2 max-w-none"
+          // Op zijn kant heeft het element de maten van het bestand; de draaiing
+          // laat het precies in het vak vallen.
+          style={{
+            width: sideways ? place.h : place.w,
+            height: sideways ? place.w : place.h,
+            transform: `translate(-50%, -50%) rotate(${video.rotation}deg)`,
+          }}
           playsInline
           controls={false}
           onTimeUpdate={onTimeUpdate}

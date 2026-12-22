@@ -56,6 +56,11 @@ export function distanceToEdge(origin: Pixel, dir: Pixel, b: Bounds): number {
   return Number.isFinite(t) ? Math.max(0, t) : 0;
 }
 
+/** Plek van een punt nadat het beeld (hoogte `height`) een kwartslag rechtsom draait. */
+export function rotatePixelCw(p: Pixel, height: number): Pixel {
+  return { x: height - p.y, y: p.x };
+}
+
 /** Welke halve as de draaiknop draagt, in kwartslagen linksom vanaf de x-as. */
 export type HandleSide = 0 | 1 | 2 | 3;
 

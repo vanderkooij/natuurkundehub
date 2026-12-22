@@ -11,6 +11,7 @@ import {
 
 import { useUndoRedo, type UndoRedoApi } from "@/_reusable/useUndoRedo";
 import { type Pixel } from "@/features/calibration/CalibrationState";
+import { rotatePixelCw } from "@/features/calibration/overlays/geometry";
 import { useVideo } from "@/features/video/VideoState";
 
 // ---------------------------------------------------------------------------
@@ -73,6 +74,7 @@ type InternalAction =
   | { type: "__SET_TRAIL"; visible: boolean }
   | { type: "__SET_TRAIL_COLOR"; color: TrailColor }
   | { type: "__RESET" }
+  | { type: "__ROTATE_CW"; height: number }
   | {
       type: "__LOAD_FROM_PROJECT";
       points: TrackedPoint[];
@@ -111,6 +113,35 @@ function insertSorted(points: TrackedPoint[], next: TrackedPoint): TrackedPoint[
   return out;
 }
 
+function rotatePointCw(p: TrackedPoint, height: number): TrackedPoint {
+  return { ...p, pixel: rotatePixelCw(p.pixel, height) };
+}
+
+/** Draai de posities in een undo-stap mee, anders zet Ctrl+Z een punt verkeerd terug. */
+export function rotateActionCw(action: TrackingAction, height: number): TrackingAction {
+  const turn = (p: TrackedPoint) => rotatePointCw(p, height);
+  switch (action.kind) {
+    case "set-point":
+      return {
+        ...action,
+        point: turn(action.point),
+        previous: action.previous && turn(action.previous),
+      };
+    case "remove-point":
+      return { ...action, point: turn(action.point) };
+    case "move-point":
+      return {
+        ...action,
+        from: rotatePixelCw(action.from, height),
+        to: rotatePixelCw(action.to, height),
+      };
+    case "set-step":
+      return action;
+    case "bulk-set":
+      return { ...action, next: action.next.map(turn), previous: action.previous.map(turn) };
+  }
+}
+
 function applyToState(state: TrackingState, action: TrackingAction): TrackingState {
   switch (action.kind) {
     case "set-point":
@@ -145,6 +176,8 @@ function reducer(state: TrackingState, internal: InternalAction): TrackingState 
     case "__RESET":
       // Behoud trailColor over reset — display-preference, niet metings-state.
       return { ...initialState(), trailColor: state.trailColor };
+    case "__ROTATE_CW":
+      return { ...state, points: state.points.map((p) => rotatePointCw(p, internal.height)) };
     case "__LOAD_FROM_PROJECT":
       return {
         ...state,
@@ -169,6 +202,8 @@ interface TrackingContextValue extends TrackingState {
   removeAllPoints: () => void;
   /** Harde reset: wis points, history, frameStep terug naar default; trailColor blijft. */
   resetTracking: () => void;
+  /** Draai alle meetpunten en undo-stappen een kwartslag mee; `height` van vóór de draai. */
+  rotateCw: (height: number) => void;
   /** Laad alle tracking-state uit een project. Wist history. */
   loadFromProject: (points: TrackedPoint[], frameStep: number, trailColor: TrailColor) => void;
   /**
@@ -303,6 +338,14 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
     history.reset();
   }, [history]);
 
+  const rotateCw = useCallback(
+    (height: number) => {
+      dispatch({ type: "__ROTATE_CW", height });
+      history.mapActions((a) => rotateActionCw(a, height));
+    },
+    [history],
+  );
+
   const loadFromProject = useCallback(
     (points: TrackedPoint[], frameStep: number, trailColor: TrailColor) => {
       dispatch({ type: "__LOAD_FROM_PROJECT", points, frameStep, trailColor });
@@ -385,6 +428,7 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
       removePointAt,
       removeAllPoints,
       resetTracking,
+      rotateCw,
       loadFromProject,
       movePointAt,
       previewMovePointAt,
@@ -402,6 +446,7 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
       removePointAt,
       removeAllPoints,
       resetTracking,
+      rotateCw,
       loadFromProject,
       movePointAt,
       previewMovePointAt,

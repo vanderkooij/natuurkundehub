@@ -1,4 +1,5 @@
 import { Pane, PaneHeader } from "@/_reusable/ThreePaneLayout";
+import { useAppMode } from "@/features/app/AppMode";
 import { InstructionBar } from "@/features/calibration/InstructionBar";
 import { ScaleChip } from "@/features/calibration/ScaleChip";
 import { ScaleDialog } from "@/features/calibration/ScaleDialog";
@@ -8,6 +9,7 @@ import { FrameStepChip } from "@/features/tracking/FrameStepChip";
 import { TrailColorChip } from "@/features/tracking/TrailColorChip";
 import { UndoRedoButtons } from "@/features/tracking/UndoRedoButtons";
 import { FpsChip } from "@/features/video/FpsChip";
+import { RotateButton } from "@/features/video/RotateButton";
 import { SlowmoQuestion } from "@/features/video/SlowmoQuestion";
 import { VideoControls } from "@/features/video/VideoControls";
 import { VideoDropZone } from "@/features/video/VideoDropZone";
@@ -17,6 +19,7 @@ import { useVideo } from "@/features/video/VideoState";
 
 export function VideoPane() {
   const { video } = useVideo();
+  const { mode: appMode } = useAppMode();
   useFpsDetection();
   useEscapeMode();
 
@@ -27,6 +30,8 @@ export function VideoPane() {
         actions={
           video ? (
             <div className="flex flex-wrap items-center justify-end gap-1.5">
+              {/* In Analyseren is het videovak smal en is de video al ingesteld. */}
+              {appMode === "meten" ? <RotateButton /> : null}
               <FpsChip />
               <TrailColorChip />
               <ScaleChip />

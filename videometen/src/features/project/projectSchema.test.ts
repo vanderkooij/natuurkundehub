@@ -16,6 +16,7 @@ function snapshot(overrides: Partial<ProjectSnapshot> = {}): ProjectSnapshot {
     videoFileName: "val.mp4",
     fps: 30,
     captureFps: null,
+    rotation: 0,
     lastFrame: 299,
     trim: { start: 10, end: 250 },
     scale: { p1: { x: 0, y: 0 }, p2: { x: 100, y: 0 }, length: 1, unit: "m" },
@@ -65,6 +66,11 @@ describe("serialize → deserialize roundtrip", () => {
     const back = deserializeProject(JSON.parse(JSON.stringify(json)));
     expect(back.video.captureFps).toBe(240);
     expect(back.video.fps).toBe(30);
+  });
+
+  it("bewaart de draaiing van de video", () => {
+    const json = serializeProject(snapshot({ rotation: 270 }));
+    expect(deserializeProject(JSON.parse(JSON.stringify(json))).video.rotation).toBe(270);
   });
 
   it("scale null blijft null", () => {
@@ -117,6 +123,15 @@ describe("migraties van oude versies", () => {
     expect(back.ui.graphs.fitConfig.yFit).toBe("linear");
   });
 
+  it("oude projecten zijn niet gedraaid en houden hun meting", () => {
+    const v9 = { ...serializeProject(snapshot()), schemaVersion: 9 } as Record<string, unknown>;
+    delete (v9.video as Record<string, unknown>).rotation;
+    const back = deserializeProject(v9);
+    expect(back.video.rotation).toBe(0);
+    expect(back.tracking.points).toEqual(snapshot().points);
+    expect(deserializeProject(v1File()).video.rotation).toBe(0);
+  });
+
   it("v8 krijgt captureFps null (gewone video), oudere versies ook", () => {
     const v8 = { ...serializeProject(snapshot()), schemaVersion: 8 } as Record<string, unknown>;
     delete (v8.video as Record<string, unknown>).captureFps;
@@ -144,6 +159,8 @@ describe("foutpaden", () => {
     expect(() => deserializeProject(badPoint)).toThrow(/tracking.points/);
     const badFps = { ...base, video: { ...base.video, fps: -1 } };
     expect(() => deserializeProject(badFps)).toThrow(/video.fps/);
+    const badTurn = { ...base, video: { ...base.video, rotation: 45 } };
+    expect(() => deserializeProject(badTurn)).toThrow(/video.rotation/);
   });
 
   it("weigert een ongeldige trail-kleur en ongeldig pane-type", () => {
