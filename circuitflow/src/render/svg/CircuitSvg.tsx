@@ -20,7 +20,7 @@ import {
   analogPortPos,
   isAnalog,
 } from "@/model/meterSpec";
-import type { WireDrop } from "@/model/wireDrop";
+import type { Drop } from "@/model/wireDrop";
 import type { CircuitComponent, CircuitDoc, TextLabel } from "@/model/types";
 import { formatCurrent, formatOhm, formatVoltage, formatVolts } from "@/lib/format";
 import type { SolveResult } from "@/sim";
@@ -57,8 +57,8 @@ interface Props {
   schematic: boolean;
   measureMode: boolean;
   snapTargetId: string | null;
-  /** Draadstuk dat oplicht omdat het gesleepte onderdeel ertussen klikt. */
-  wireDrop: WireDrop | null;
+  /** Draadstuk of gat dat oplicht omdat het gesleepte onderdeel daar vastklikt. */
+  dropTarget: Drop | null;
   /** Zoomfactor: het klikgebied van een draad blijft op het scherm even breed. */
   scale: number;
   onComponentPointerDown: (id: string, e: React.PointerEvent) => void;
@@ -73,17 +73,18 @@ interface Props {
   onLabelDoubleClick: (id: string) => void;
 }
 
-/** Lichtgevende draad met de twee plekken waar het onderdeel wordt aangesloten. */
-function WireDropGlow({ doc, drop }: { doc: CircuitDoc; drop: WireDrop }) {
-  const nodes = doc.wires.find((w) => w.id === drop.wireId)?.nodes;
-  const a = nodes && resolveVertex(doc, nodes[drop.segIndex]);
-  const b = nodes && resolveVertex(doc, nodes[drop.segIndex + 1]);
+/** Lichtgevende draad (of gat, dan gestippeld) met de twee plekken waar het onderdeel wordt aangesloten. */
+function DropGlow({ doc, drop }: { doc: CircuitDoc; drop: Drop }) {
+  const gap = !("wireId" in drop);
+  const nodes = gap ? [drop.v0, drop.v1] : doc.wires.find((w) => w.id === drop.wireId)?.nodes.slice(drop.segIndex);
+  const a = nodes && resolveVertex(doc, nodes[0]);
+  const b = nodes && resolveVertex(doc, nodes[1]);
   if (!a || !b) return null;
   const line = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "var(--cf-select)", strokeLinecap: "round" as const };
   return (
-    <g pointerEvents="none" data-wire-drop={drop.wireId}>
+    <g pointerEvents="none" data-drop={gap ? "gat" : "draad"}>
       <line {...line} strokeWidth={18} opacity={0.3} />
-      <line {...line} strokeWidth={5} />
+      <line {...line} strokeWidth={5} strokeDasharray={gap ? "2 12" : undefined} />
       {[drop.p0, drop.p1].map((p, i) => (
         <circle key={i} cx={p.x} cy={p.y} r={7} fill="var(--bg-card)" stroke="var(--cf-select)" strokeWidth={3} />
       ))}
@@ -220,7 +221,7 @@ export function CircuitSvg({
   schematic,
   measureMode,
   snapTargetId,
-  wireDrop,
+  dropTarget,
   scale,
   onComponentPointerDown,
   onTerminalPointerDown,
@@ -319,7 +320,7 @@ export function CircuitSvg({
         );
       })}
 
-      {wireDrop && <WireDropGlow doc={doc} drop={wireDrop} />}
+      {dropTarget && <DropGlow doc={doc} drop={dropTarget} />}
 
       {/* Vertakkingsstippen */}
       {junctions.map((id) => {

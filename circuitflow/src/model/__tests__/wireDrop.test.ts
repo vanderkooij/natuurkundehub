@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { toNetlist } from "../netlist";
 import type { CircuitDoc } from "../types";
-import { canInsertInWire, findWireDrop, insertInWire, isLoose } from "../wireDrop";
+import { canInsertInWire, findDrop, findGapDrop, findWireDrop, insertInWire, isLoose } from "../wireDrop";
 import { solve } from "@/sim";
 import { historyReducer, INITIAL_HISTORY, reducer } from "@/state/useCircuit";
 
@@ -110,7 +110,7 @@ describe("onderdeel op een draad slepen", () => {
     let h = historyReducer(start, { t: "addComponent", id: "r", type: "lamp", v0: "r0", v1: "r1", cx: 200, cy: 150 });
     const los = h.present;
     h = historyReducer(h, { t: "moveComponent", id: "r", p0: { x: 140, y: 280 }, p1: { x: 260, y: 280 } });
-    h = historyReducer(h, { t: "insertInWire", id: "r", drop, newWireId: "w2" });
+    h = historyReducer(h, { t: "applyDrop", id: "r", drop, newWireId: "w2" });
     expect(h.present.wires).toHaveLength(2);
     expect(historyReducer(h, { t: "undo" }).present).toEqual(los);
   });
@@ -118,5 +118,60 @@ describe("onderdeel op een draad slepen", () => {
   it("onbekende draad: niets verandert", () => {
     const d = ring();
     expect(insertInWire(d, "bron", { wireId: "x", segIndex: 0, p0: { x: 0, y: 0 }, p1: { x: 1, y: 0 } }, "n")).toBe(d);
+  });
+});
+
+describe("onderdeel in een gat slepen", () => {
+  /** Kring met een lamp erin die net is weggehaald. */
+  function metGat(cx = 200, cy = 300): CircuitDoc {
+    return reducer(add(ring(), "resistor", cx, cy), { t: "deleteComponent", id: "r" });
+  }
+  const inGat = (d: CircuitDoc, type: "resistor" | "potmeter", cx: number, cy: number) =>
+    reducer(d, {
+      t: "addComponent", id: "n", type, v0: "n0", v1: "n1", v2: type === "potmeter" ? "n2" : undefined, cx, cy,
+      drop: { ...findDrop(d, { x: cx, y: cy })!, newWireId: "x" },
+    });
+
+  it.each([[200, 300], [400, 160]])("vervangen op (%i, %i) sluit de kring weer", (cx, cy) => {
+    const gat = metGat(cx, cy);
+    expect(solve(toNetlist(gat)).elementCurrents.get("bron") ?? 0).toBeCloseTo(0, 9);
+    const d = inGat(gat, "resistor", cx + 9, cy - 12);
+    expect(d.wires).toEqual(gat.wires);
+    expect(Object.keys(d.vertices).sort()).toEqual(Object.keys(gat.vertices).sort());
+    expect(Math.abs(solve(toNetlist(d)).elementCurrents.get("n") ?? 0)).toBeCloseTo(0.6, 6);
+  });
+
+  it("ook de bron zelf is te vervangen", () => {
+    const d = reducer(ring(), { t: "deleteComponent", id: "bron" });
+    expect(findDrop(d, { x: 60, y: 5 })).toMatchObject({ v0: "p", v1: "m" });
+  });
+
+  it("potmeter in een verticaal gat: loper mee, geen verweesde knopen", () => {
+    const d = inGat(metGat(400, 160), "potmeter", 400, 160);
+    expect(d.vertices.n2).toEqual(v("n2", 440, 160));
+    expect(d.vertices.n0).toBeUndefined();
+  });
+
+  it("geen gat waar al een onderdeel of draad ligt, of als het te groot is", () => {
+    expect(findGapDrop(ring(), { x: 60, y: 0 })).toBeNull();
+    const recht: CircuitDoc = {
+      vertices: { a: v("a", 0, 0), k: v("k", 60, 0), b: v("b", 120, 0) }, components: [], wires: [{ id: "w", nodes: ["a", "k", "b"] }],
+    };
+    expect(findGapDrop(recht, { x: 60, y: 0 })).toBeNull();
+    const ver: CircuitDoc = {
+      vertices: { a: v("a", 0, 0), b: v("b", 40, 0), c: v("c", 240, 0), d: v("d", 300, 0) }, components: [],
+      wires: [{ id: "w", nodes: ["a", "b"] }, { id: "x", nodes: ["c", "d"] }],
+    };
+    expect(findGapDrop(ver, { x: 140, y: 0 })).toBeNull();
+  });
+
+  it("verslepen: de eigen aansluitpunten tellen niet als gat, één undo herstelt", () => {
+    const los = reducer(metGat(), { t: "addComponent", id: "n", type: "lamp", v0: "n0", v1: "n1", cx: 200, cy: 150 });
+    expect(findDrop(los, { x: 200, y: 150 }, { compId: "n" })).toBeNull();
+    let h = historyReducer({ ...INITIAL_HISTORY, present: los }, { t: "moveComponent", id: "n", p0: { x: 140, y: 280 }, p1: { x: 260, y: 280 } });
+    const drop = findDrop(h.present, { x: 200, y: 290 }, { compId: "n" })!;
+    h = historyReducer(h, { t: "applyDrop", id: "n", drop, newWireId: "x" });
+    expect(Math.abs(solve(toNetlist(h.present)).elementCurrents.get("n") ?? 0)).toBeGreaterThan(0.1);
+    expect(historyReducer(h, { t: "undo" }).present).toEqual(los);
   });
 });

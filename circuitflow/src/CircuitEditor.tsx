@@ -9,7 +9,7 @@ import { activeRange, ANALOG_H, ANALOG_SPEC, ANALOG_W, isAnalog } from "@/model/
 import { toNetlist } from "@/model/netlist";
 import { probeContact, probeVoltage, type ProbeState } from "@/model/probe";
 import { sweepIU, sweepLedColors } from "@/model/sweep";
-import { canInsertInWire, findWireDrop, isLoose, type WireDrop } from "@/model/wireDrop";
+import { canInsertInWire, findDrop, isLoose, type Drop } from "@/model/wireDrop";
 import type { CircuitDoc, ComponentType } from "@/model/types";
 import { importNotice, parseSketch, sketchToDoc } from "@/lib/fromSketch";
 import { niceStep } from "@/lib/values";
@@ -235,8 +235,8 @@ export function CircuitEditor() {
   const [marquee, setMarquee] = useState<{ a: Pt; b: Pt } | null>(null);
   const [multiSel, setMultiSel] = useState<MultiSelection | null>(null);
   const [snapTargetId, setSnapTargetId] = useState<string | null>(null);
-  // Draad waar het gesleepte onderdeel tussen klikt als je nu loslaat.
-  const [wireDrop, setWireDrop] = useState<WireDrop | null>(null);
+  // Draad of gat waar het gesleepte onderdeel in klikt als je nu loslaat.
+  const [dropTarget, setDropTarget] = useState<Drop | null>(null);
   const [placing, setPlacing] = useState<{ type: ComponentType; x: number; y: number } | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -390,12 +390,12 @@ export function CircuitEditor() {
 
     // Op het scherm nooit een kleinere vangafstand dan bij 100%.
     const dropRadius = () => Math.max(SNAP_RADIUS, SNAP_RADIUS / viewRef.current.s);
-    const placeDrop = (type: ComponentType, e: PointerEvent): WireDrop | null =>
+    const placeDrop = (type: ComponentType, e: PointerEvent): Drop | null =>
       canInsertInWire(type) && overSvg(e.clientX, e.clientY)
-        ? findWireDrop(docRef.current, screenToWorld(e.clientX, e.clientY), { radius: dropRadius(), grid: !e.altKey })
+        ? findDrop(docRef.current, screenToWorld(e.clientX, e.clientY), { radius: dropRadius(), grid: !e.altKey })
         : null;
     // Een bestaand onderdeel alleen als het nog nergens aan vastzit.
-    const moveDrop = (drag: Extract<Drag, { type: "move" }>, w: Pt, free: boolean): WireDrop | null => {
+    const moveDrop = (drag: Extract<Drag, { type: "move" }>, w: Pt, free: boolean): Drop | null => {
       const comp = docRef.current.components.find((c) => c.id === drag.id);
       if (!comp || !canInsertInWire(comp.type) || !isLoose(docRef.current, comp)) return null;
       const center = {
@@ -403,7 +403,7 @@ export function CircuitEditor() {
         y: (drag.orig0.y + drag.orig1.y) / 2 + w.y - drag.startW.y,
       };
       const dir = { x: drag.orig1.x - drag.orig0.x, y: drag.orig1.y - drag.orig0.y };
-      return findWireDrop(docRef.current, center, { radius: dropRadius(), dir, grid: !free });
+      return findDrop(docRef.current, center, { compId: comp.id, radius: dropRadius(), dir, grid: !free });
     };
 
     // Geometrie van het pinch-gebaar (afstand + midden van de twee vingers).
@@ -445,7 +445,7 @@ export function CircuitEditor() {
           startMidWorld: { x: (mid.x - rect.left - v.tx) / v.s, y: (mid.y - rect.top - v.ty) / v.s },
         };
         dragRef.current = null; // een begonnen enkel-drag afbreken t.g.v. de pinch
-        setWireDrop(null);
+        setDropTarget(null);
         setMarquee(null);
       }
     };
@@ -474,7 +474,7 @@ export function CircuitEditor() {
       if (!drag) return;
       if (drag.type === "place") {
         setPlacing((p) => (p ? { ...p, x: e.clientX, y: e.clientY } : p));
-        setWireDrop(placeDrop(drag.ctype, e));
+        setDropTarget(placeDrop(drag.ctype, e));
         return;
       }
       const w = screenToWorld(e.clientX, e.clientY);
@@ -496,7 +496,7 @@ export function CircuitEditor() {
           const s0 = nearestSnap(docRef.current, p0, ex);
           const s1 = nearestSnap(docRef.current, p1, ex);
           const drop = dist(drag.startW, w) >= 4 ? moveDrop(drag, w, free) : null;
-          setWireDrop(drop);
+          setDropTarget(drop);
           setSnapTargetId(drop ? null : (s0?.id ?? s1?.id ?? null));
         }
       } else if (drag.type === "wiper") {
@@ -550,7 +550,7 @@ export function CircuitEditor() {
 
     const onUp = (e: PointerEvent) => {
       pointersRef.current.delete(e.pointerId);
-      setWireDrop(null);
+      setDropTarget(null);
       // Tijdens/na een pinch geen enkel-drag afhandelen (voorkomt een sprong als
       // er nog één vinger op het scherm staat).
       if (pinchRef.current) {
@@ -560,14 +560,14 @@ export function CircuitEditor() {
         setSnapTargetId(null);
         return;
       }
-      // Los onderdeel op een draad gesleept: ertussen. Vóór de commit, zodat
+      // Los onderdeel op een draad of in een gat gesleept: vastzetten. Vóór de commit, zodat
       // slepen en invoegen samen één undo-stap zijn.
       const ending = dragRef.current;
       if (ending?.type === "move" && !ending.analog) {
         const w = screenToWorld(e.clientX, e.clientY);
         const drop = dist(ending.startW, w) >= 4 ? moveDrop(ending, w, e.altKey) : null;
         if (drop) {
-          circuitRef.current.insertInWire(ending.id, drop);
+          circuitRef.current.dropComponent(ending.id, drop);
           dragRef.current = null;
         }
       }
@@ -653,7 +653,7 @@ export function CircuitEditor() {
       dragRef.current = null;
       setMarquee(null);
       setSnapTargetId(null);
-      setWireDrop(null);
+      setDropTarget(null);
       setPlacing(null);
     };
 
@@ -1243,7 +1243,7 @@ export function CircuitEditor() {
                 schematic={schematic}
                 measureMode={measureMode}
                 snapTargetId={snapTargetId}
-                wireDrop={wireDrop}
+                dropTarget={dropTarget}
                 scale={view.s}
                 onComponentPointerDown={onComponentPointerDown}
                 onTerminalPointerDown={onTerminalPointerDown}
@@ -1610,11 +1610,11 @@ export function CircuitEditor() {
               width={70}
               height={52}
               overflow="visible"
-              // Boven een draad draait het onderdeel vast mee (de ampèremeter staat altijd rechtop).
+              // Boven een draad of gat draait het onderdeel vast mee (de ampèremeter staat altijd rechtop).
               style={
-                wireDrop && (placing.type !== "ammeter" || schematic)
+                dropTarget && (placing.type !== "ammeter" || schematic)
                   ? {
-                      transform: `rotate(${Math.atan2(wireDrop.p1.y - wireDrop.p0.y, wireDrop.p1.x - wireDrop.p0.x)}rad)`,
+                      transform: `rotate(${Math.atan2(dropTarget.p1.y - dropTarget.p0.y, dropTarget.p1.x - dropTarget.p0.x)}rad)`,
                     }
                   : undefined
               }

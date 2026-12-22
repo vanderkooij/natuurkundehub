@@ -4,7 +4,7 @@ import { COMPONENT_DEFS, TERMINAL_SPAN, WIPER_OFFSET } from "@/model/componentDe
 import { activeRange, analogPortOffsets, isAnalog } from "@/model/meterSpec";
 import type { CircuitComponent, CircuitDoc, ComponentType, Vertex } from "@/model/types";
 import { EMPTY_DOC } from "@/model/types";
-import { insertInWire as putInWire, type WireDrop } from "@/model/wireDrop";
+import { applyDrop, type Drop } from "@/model/wireDrop";
 
 /**
  * "Verbindingen loskoppelen": het draadeinde schuift DETACH_BACK px terug langs
@@ -35,10 +35,10 @@ export type Action =
       v2?: string;
       cx: number;
       cy: number;
-      /** Losgelaten op een draad: meteen ertussen zetten (samen één undo-stap). */
-      drop?: WireDrop & { newWireId: string };
+      /** Losgelaten op een draad of in een gat: meteen vastzetten (samen één undo-stap). */
+      drop?: Drop & { newWireId: string };
     }
-  | { t: "insertInWire"; id: string; drop: WireDrop; newWireId: string }
+  | { t: "applyDrop"; id: string; drop: Drop; newWireId: string }
   | { t: "addAnalogMeter"; id: string; type: ComponentType; cx: number; cy: number; portIds: string[] }
   | { t: "moveAnalogMeter"; id: string; cx: number; cy: number }
   | { t: "moveComponent"; id: string; p0: Pt; p1: Pt }
@@ -167,10 +167,10 @@ export function reducer(doc: CircuitDoc, action: Action): CircuitDoc {
         values: { ...def.defaults },
       };
       const next = { ...doc, vertices, components: [...doc.components, comp] };
-      return action.drop ? putInWire(next, action.id, action.drop, action.drop.newWireId) : next;
+      return action.drop ? applyDrop(next, action.id, action.drop, action.drop.newWireId) : next;
     }
-    case "insertInWire":
-      return putInWire(doc, action.id, action.drop, action.newWireId);
+    case "applyDrop":
+      return applyDrop(doc, action.id, action.drop, action.newWireId);
     case "addAnalogMeter": {
       const def = COMPONENT_DEFS[action.type];
       const offs = analogPortOffsets();
@@ -657,7 +657,7 @@ const MAX_HISTORY = 100;
 function coalesceKey(action: Action): string | null {
   switch (action.t) {
     case "moveComponent":
-    case "insertInWire": // slot van een sleep: hoort bij dezelfde undo-stap
+    case "applyDrop": // slot van een sleep: hoort bij dezelfde undo-stap
       return `mc:${action.id}`;
     case "moveVertex":
       return `mv:${action.vid}`;
@@ -721,7 +721,7 @@ export function useCircuit() {
   const [history, dispatch] = useReducer(historyReducer, INITIAL_HISTORY);
   const doc = history.present;
 
-  const addComponent = useCallback((type: ComponentType, cx: number, cy: number, drop?: WireDrop | null) => {
+  const addComponent = useCallback((type: ComponentType, cx: number, cy: number, drop?: Drop | null) => {
     const id = makeId("c");
     if (isAnalog(type)) {
       const portIds = [makeId("v"), makeId("v"), makeId("v"), makeId("v")];
@@ -749,8 +749,8 @@ export function useCircuit() {
     (id: string, p0: Pt, p1: Pt) => dispatch({ t: "moveComponent", id, p0, p1 }),
     [],
   );
-  const insertInWire = useCallback(
-    (id: string, drop: WireDrop) => dispatch({ t: "insertInWire", id, drop, newWireId: makeId("w") }),
+  const dropComponent = useCallback(
+    (id: string, drop: Drop) => dispatch({ t: "applyDrop", id, drop, newWireId: makeId("w") }),
     [],
   );
   const moveVertex = useCallback(
@@ -936,7 +936,7 @@ export function useCircuit() {
     addComponent,
     moveAnalogMeter,
     moveComponent,
-    insertInWire,
+    dropComponent,
     moveVertex,
     rotateComponent,
     mirrorComponent,
