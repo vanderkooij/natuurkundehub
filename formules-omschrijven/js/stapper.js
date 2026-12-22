@@ -593,7 +593,7 @@ function heeftWortel(n){
   return heeftWortel(n.l) || heeftWortel(n.r);
 }
 
-function operanden(links, rechts, doel){
+function operanden(links, rechts){
   const gezien = new Map();
   const blokken = [];
   const atomen = [];
@@ -623,21 +623,22 @@ function operanden(links, rechts, doel){
       platMaal(n, T, N, false);
       for(const f of T.concat(N)) if(f.t === 'add' || f.t === 'sub' || f.t === 'pow') voegToe(f, false);
       // Blokken: elk tweetal letters boven de deelstreep (x·q, x·c en q·c in
-      // w = x·q·c), elk tweetal eronder en de hele noemer. Alleen het goede
-      // blok aanbieden zou het antwoord verraden. Bij lange producten (zeldzaam,
-      // bovenbouw) alleen de hele noemer en wat bij de gezochte letter staat,
-      // anders wordt de keuze te groot.
+      // w = x·q·c), elk tweetal eronder en de hele noemer. Vanaf vier factoren
+      // ook elk blok met alles behalve één factor (g·m·q in g·h·m·q = n), zodat
+      // je de gezochte letter altijd in één keer vrij kunt maken. Alleen het
+      // goede blok aanbieden zou het antwoord verraden. Bij meer dan vier
+      // factoren (alleen na een omweg) vervallen de tweetallen, anders wordt de
+      // keuze te groot. De 1 uit een breuk als 1/2 telt niet mee als factor.
       if(!inProduct){
-        for(const groep of [T, N]){
+        for(const alle of [T, N]){
+          const groep = alle.filter(f => !(f.t === 'num' && f.waarde === 1));
           if(groep.length >= 2 && groep.length <= 4)
             for(let i = 0; i < groep.length; i++)
               for(let j = i + 1; j < groep.length; j++) voegBlokToe([groep[i], groep[j]]);
+          if(groep.length >= 4)
+            for(let i = groep.length - 1; i >= 0; i--) voegBlokToe(groep.filter((f, j) => j !== i));
         }
         if(N.length >= 2) voegBlokToe(N);
-        if(doel && T.length > 4){
-          const bij = T.filter(f => !bevat(f, doel));
-          if(bij.length >= 2 && bij.length < T.length) voegBlokToe(bij);
-        }
       }
       loop(n.l, true); loop(n.r, true);
       return;
@@ -802,7 +803,7 @@ function initStapper(el){
     tekenKnoppen();
     if(!gekozenBewerking){ operandRij.hidden = true; return; }
     operandRij.innerHTML = '<span class="operand-label">' + bewNaam(sleutel) + '</span>';
-    for(const o of operanden(links, rechts, doel)){
+    for(const o of operanden(links, rechts)){
       const knop = document.createElement('button');
       knop.type = 'button';
       knop.className = 'operand-btn';
@@ -1051,7 +1052,7 @@ function initStapper(el){
   el.stapperDoe = (sleutel, operandTekst) => {
     let o = null;
     if(operandTekst != null){
-      o = operanden(links, rechts, doel).find(x => naarTekst(x) === operandTekst) || parse(operandTekst);
+      o = operanden(links, rechts).find(x => naarTekst(x) === operandTekst) || parse(operandTekst);
     }
     pasToe(sleutel, o);
   };

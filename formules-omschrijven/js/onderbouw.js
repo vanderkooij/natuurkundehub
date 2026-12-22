@@ -463,7 +463,7 @@ function kortsteRoute(formule, doel, uitrekenen, maxDiepte, bewerkingen){
       if(klaar(s.links, s.rechts)) return { stappen: diepte, antwoord: s.rechts };
       if(klaar(s.rechts, s.links)) return { stappen: diepte, antwoord: s.links };
       if(diepte === (maxDiepte || 5)) continue;
-      for(const o of operanden(s.links, s.rechts, doel))
+      for(const o of operanden(s.links, s.rechts))
         for(const soort of soorten) nieuw(doeStap(s.links, s.rechts, soort, o));
       nieuw(doeStap(s.links, s.rechts, 'wissel'));
       if(uitrekenen && (kanRekenen(s.links) || kanRekenen(s.rechts)))

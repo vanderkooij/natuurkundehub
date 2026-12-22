@@ -351,15 +351,31 @@ test('klas 3: geen herhaling van een recente opgave', () => {
 });
 
 test('stapper: blokken als operand, elk tweetal zodat het goede blok niet opvalt', () => {
-  const ops = (f, d) => { const [l, r] = f.split('='); return operanden(parse(l), parse(r), d).map(o => naarTekst(o)); };
-  assert.ok(ops('q = r/(m*f)', 'r').includes('m*f'));
-  const drie = ops('n = g*f*b', 'f').filter(t => /\*/.test(t));
+  const ops = f => { const [l, r] = f.split('='); return operanden(parse(l), parse(r)).map(o => naarTekst(o)); };
+  assert.ok(ops('q = r/(m*f)').includes('m*f'));
+  const drie = ops('n = g*f*b').filter(t => /\*/.test(t));
   assert.deepStrictEqual(drie.sort(), ['f*b', 'g*b', 'g*f'], 'alle tweetallen, niet alleen het goede');
   const k = (f, d) => { const p = ob.pelAf(f, d); return ob.klas3Kortste({ formule: f, doel: d, stappen: p.stappen }); };
   assert.strictEqual(k('q = r/(m*f)', 'r'), 1);
   assert.strictEqual(k('n = g*f*b', 'f'), 1);
   const s = doeStap(parse('q'), parse('r/(m*f)'), 'maal', parse('m*f'));
   assert.strictEqual(naarTekst(s.rechts), 'r');
+});
+
+test('stapper: vanaf vier factoren ook elk blok met alles behalve één letter', () => {
+  const blokken = f => { const [l, r] = f.split('='); return operanden(parse(l), parse(r)).map(o => naarTekst(o).replace(/[()]/g, '')).filter(t => /\*/.test(t)); };
+  const lang = (f, n) => blokken(f).filter(t => t.split('*').length === n).sort();
+  // g = n/(h·m·q) naar h: na keer h·m·q moet delen door g·m·q kunnen.
+  assert.deepStrictEqual(lang('g*h*m*q = n', 3), ['g*h*m', 'g*h*q', 'g*m*q', 'h*m*q']);
+  assert.strictEqual(lang('g*h*m*q = n', 2).length, 6, 'de tweetallen blijven');
+  const s = doeStap(parse('g*h*m*q'), parse('n'), 'deel', parse('g*m*q'));
+  assert.strictEqual(naarTekst(s.links), 'h');
+  // Vijf factoren: geen enkel blok valt op als het goede.
+  assert.strictEqual(lang('x = a*b*c*d*f', 4).length, 5);
+  // De 1 uit 1/2 is geen factor (luchtweerstand, kinetische energie).
+  for(const f of ['F = ((1)/(2))*r*C*A*v^2', 'E = ((1)/(2))*m*v^2'])
+    assert.ok(!blokken(f).some(t => t.split('*').includes('1')), f);
+  assert.strictEqual(lang('F = ((1)/(2))*r*C*A*v^2', 3).length, 4);
 });
 
 test('klas 3: g2 is geen 2 keer g; daar komt een hint voor', () => {
