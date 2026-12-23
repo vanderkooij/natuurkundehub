@@ -64,6 +64,10 @@ cp -r bewegingsgrafieken dist/bewegingsgrafieken
 cp -r raaklijn-oppervlakte dist/raaklijn-oppervlakte
 rm -rf dist/raaklijn-oppervlakte/tests
 
+# Kopieer Krachten ontbinden (statische HTML, gemaakt door Gijs Koetsenruijter; tests/ hoort niet op de site)
+cp -r krachten-ontbinden dist/krachten-ontbinden
+rm -rf dist/krachten-ontbinden/tests
+
 # Kopieer de EM-spectrumverkenner (statische HTML, met infopagina in over/)
 cp -r em-spectrum dist/em-spectrum
 
