@@ -68,6 +68,9 @@ function toon() {
   $('frm').hidden = false; $('na').hidden = true; $('voor').hidden = false;
   $('uitwerkingknop').hidden = true;
   $('melding').textContent = ''; $('feedback').innerHTML = '';
+  $('papier').textContent = op.lvl === 1 ? 'Tip: schets de driehoek op papier en zet de gegevens erbij.'
+    : 'Tip: werk het uit op papier. Een schets met alleen de krachten en de hoek is genoeg.';
+  $('papier').hidden = false;
   $('rechts').classList.remove('klaar');
   tekenFiguur(); tekenScore();
 }
@@ -96,7 +99,8 @@ $('frm').addEventListener('submit', e => {
   if (pogingen === 1 && ruw.trim() === vorige) { $('melding').textContent = 'Dit heb je net al ingevuld. Verander eerst iets in je berekening.'; $('ans').focus(); return; }
   pogingen++; vorige = ruw.trim();
   if (pogingen >= 2) return rondAf('fout', r);
-  $('feedback').innerHTML = `<div class="oordeel hint"><b>Nog niet goed. Je hebt nog één poging.</b><p>${r.diag || op.hint}</p></div>`;
+  $('feedback').innerHTML = `<div class="oordeel hint"><b>Nog niet goed. Je hebt nog één poging.</b><p>${r.diag || op.hint}</p><p>Kijk je berekening op papier na, of maak alsnog een schets.</p></div>`;
+  $('papier').hidden = true;   // de tip staat nu in de hint
   $('scroll').scrollTop = 0;
   $('uitwerkingknop').hidden = false;
   $('ans').focus(); $('ans').select();
@@ -115,7 +119,7 @@ function rondAf(soort, r) {
   h += `<h3>Uitwerking</h3><ol>${op.steps.map(s => `<li>${s}</li>`).join('')}</ol>`;
   h += `<p class="weetje${soort === 'goed' ? '' : ' tip'}"><b>${soort === 'goed' ? 'Om over na te denken' : 'Onthoud'}:</b> ${soort === 'goed' ? op.insight : op.hint}</p>`;
   $('feedback').innerHTML = h; $('scroll').scrollTop = 0;
-  $('frm').hidden = true; $('voor').hidden = true; $('na').hidden = false; $('intro').hidden = true;
+  $('frm').hidden = true; $('papier').hidden = true; $('voor').hidden = true; $('na').hidden = false; $('intro').hidden = true;
   $('melding').textContent = '';
   $('rechts').classList.add('klaar');
   tekenFiguur(); tekenScore();
@@ -124,7 +128,7 @@ function rondAf(soort, r) {
 
 const STAPPEN = `<ol>
   <li>Welke kracht is de <b>schuine zijde</b>? Dat is altijd de kracht zelf, nooit een component.</li>
-  <li>Zoek de rechthoekige driehoek met de hoek die je kent of zoekt.</li>
+  <li>Schets de krachten en de hoek op papier. Zoek de rechthoekige driehoek met de hoek die je kent of zoekt.</li>
   <li>Ligt de component <b>tegen</b> de hoek aan (aanliggend) of <b>tegenover</b> de hoek (overstaand)?</li>
   <li>Overstaand en schuin: sin. Aanliggend en schuin: cos. Overstaand en aanliggend: tan.</li>
   <li>Schrijf de formule op en vul dan pas in. Rekenmachine op DEG.</li></ol>`;
