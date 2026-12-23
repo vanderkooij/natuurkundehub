@@ -96,6 +96,12 @@ natuurkundehub/
 │   ├── js/oefenen.js                 # Canvas en bediening
 │   ├── tests/rekenen.test.js         # npm run test:raaklijn (niet naar de site)
 │   └── versie.js
+├── krachten-ontbinden/               # Krachten ontbinden met sin, cos en tan (gemaakt door Gijs Koetsenruijter)
+│   ├── index.html                    # Oefenscherm, uitleg (dialoog) en het blok Over deze tool
+│   ├── js/opgaven.js                 # 14 situaties: opgaven, foutpatronen, tekeningen (SVG), invoer en nakijken (geen DOM)
+│   ├── js/oefenen.js                 # Bediening: niveau, situaties, tweede poging, score
+│   ├── tests/opgaven.test.js         # npm run test:krachten (niet naar de site)
+│   └── versie.js
 ├── hr-diagram/                       # HR-diagram, schermvullend (gemaakt door Gijs Koetsenruijter)
 │   ├── index.html                    # Opbouw en opmaak; het werkpaneel is altijd donker (sterrenhemel)
 │   ├── hr.js                         # Rekenwerk en tekenen (canvas)
@@ -270,6 +276,7 @@ Netlify Forms werkt alleen op de gedeployde site (niet op localhost). `netlify d
 | `/lorentzkracht/` | Lorentzkracht |
 | `/raaklijn-oppervlakte/` | Raaklijn en oppervlakte *(keuzepagina, hero)* |
 | `/raaklijn-oppervlakte/oefenen/` | Raaklijn en oppervlakte |
+| `/krachten-ontbinden/` | Krachten ontbinden *(op een laag scherm valt de toolnaam weg, hij staat dan in de kruimel)* |
 | `/hr-diagram/` | Hertzsprung-Russelldiagram *(schermvullend; op een laag scherm valt de toolnaam weg, hij staat dan in de kruimel)* |
 | `/hr-diagram/over/` | HR-diagram *(infopagina)* |
 | `/contact/` | Contact & Feedback |
@@ -292,7 +299,7 @@ Statische tools kunnen naast de themaknop een menu (⋮) hebben voor wat niet st
 
 ## Tools van anderen
 
-Lorentzkracht, het HR-diagram en Raaklijn en oppervlakte zijn gemaakt door Gijs Koetsenruijter en voor de site in de huisstijl gezet. De versie in deze repo is leidend; zijn eigen repo's zijn niet meer de bron. Zijn naam staat in het menu, in de footer en in het blok of de infopagina *Over deze tool*. Plaatjes en gegevens van anderen gaan pas op de site als de herkomst en de licentie bekend zijn (zie de bronnen op `/hr-diagram/over/`).
+Lorentzkracht, het HR-diagram, Raaklijn en oppervlakte en Krachten ontbinden zijn gemaakt door Gijs Koetsenruijter en voor de site in de huisstijl gezet. De versie in deze repo is leidend; zijn eigen repo's zijn niet meer de bron. Zijn naam staat in het menu, in de footer en in het blok of de infopagina *Over deze tool*. Plaatjes en gegevens van anderen gaan pas op de site als de herkomst en de licentie bekend zijn (zie de bronnen op `/hr-diagram/over/`).
 
 ## Thema
 
@@ -325,7 +332,7 @@ Waar het nummer staat:
 - **Tools met een eigen build** (Videometen, Modelleren, CircuitFlow, Systeembord, CircuitSketch): het veld `version` in de `package.json` van de tool. Videometen leest het daaruit voor de help en de projectbestanden; zet het nummer nergens anders neer. Werk daarna de lockfile bij (`npm install --package-lock-only --ignore-scripts`), want die bevat het nummer ook.
 - **Statische tools** (losse HTML): het bestand `versie.js` in de map van de tool. Dat zet het nummer in de footer van elke pagina (in het element met `data-versie`). Een nieuwe pagina krijgt `<span data-versie></span>` achter de copyrightregel en `<script src="/<tool>/versie.js"></script>` vóór `</body>`.
 
-Stand op 2026-11-11, teruggerekend uit de commitgeschiedenis (eerste live versie = 1.0.0, daarna per `feat` minor en per `fix` patch; wijzigingen aan de hele site, zoals SEO en huisstijl, niet meegeteld): Formules omschrijven 1.11.0 (incl. getallenproef klas 3), CircuitSketch 1.8.0, CircuitFlow 1.5.1, Overhoor 1.3.0 (sinds 2026-12-02 Grootheden en eenheden, 1.3.1), Videometen 1.2.0, Systeembord 1.2.0, Significantie 1.2.0, Modelleren 2.1.0 (2.0 = de React-app), Bewegingsgrafieken 1.1.0, Voorvoegsels 1.0.0, EM-spectrum 1.0.0. Sinds 2026-11-21 ook Lorentzkracht 1.0.0 en HR-diagram 1.0.0. Sinds 2026-12-02 ook Raaklijn en oppervlakte 1.0.0.
+Stand op 2026-11-11, teruggerekend uit de commitgeschiedenis (eerste live versie = 1.0.0, daarna per `feat` minor en per `fix` patch; wijzigingen aan de hele site, zoals SEO en huisstijl, niet meegeteld): Formules omschrijven 1.11.0 (incl. getallenproef klas 3), CircuitSketch 1.8.0, CircuitFlow 1.5.1, Overhoor 1.3.0 (sinds 2026-12-02 Grootheden en eenheden, 1.3.1), Videometen 1.2.0, Systeembord 1.2.0, Significantie 1.2.0, Modelleren 2.1.0 (2.0 = de React-app), Bewegingsgrafieken 1.1.0, Voorvoegsels 1.0.0, EM-spectrum 1.0.0. Sinds 2026-11-21 ook Lorentzkracht 1.0.0 en HR-diagram 1.0.0. Sinds 2026-12-02 ook Raaklijn en oppervlakte 1.0.0. Sinds 2026-12-23 ook Krachten ontbinden 1.0.0.
 
 ### Pakketten en lockfile
 

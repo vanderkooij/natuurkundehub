@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Krachten ontbinden oefenen met sin, cos en tan · NatuurkundeHub</title>
+<meta name="description" content="Oefen krachten ontbinden met sin, cos en tan: hellingen, touwen, sleepboten en meer. Drie niveaus, tekening op schaal en gerichte feedback op je fout.">
+<link rel="canonical" href="https://natuurkundehub.nl/krachten-ontbinden/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NatuurkundeHub">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Krachten ontbinden oefenen">
+<meta property="og:description" content="Oefen krachten ontbinden met sin, cos en tan: hellingen, touwen, sleepboten en meer. Drie niveaus, tekening op schaal en gerichte feedback op je fout.">
+<meta property="og:url" content="https://natuurkundehub.nl/krachten-ontbinden/">
+<meta property="og:image" content="https://natuurkundehub.nl/assets/og/hub.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="De homepage van NatuurkundeHub met de interactieve natuurkundetools.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo/JK_dark.svg" id="favicon">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<script>
+/* thema vóór de eerste weergave zetten (geen flits) */
+(function(){var s=null;try{s=localStorage.getItem('nh-theme')}catch(e){}
+document.documentElement.setAttribute('data-theme',s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f9fa;--bg-primary-rgb:248,249,250;--bg-card:#ffffff;
+  --accent:#0BB5C8;--accent-dim:rgba(11,181,200,0.08);--accent-border:rgba(11,181,200,0.2);
+  --amber:#D4923A;--amber-dim:rgba(212,146,58,0.1);--amber-border:rgba(212,146,58,0.45);
+  --red:#dc2626;--red-dim:rgba(220,38,38,0.07);--red-border:rgba(220,38,38,0.3);
+  --violet:#8b5cf6;
+  --text:#1A1A2E;--text-secondary:#2d2d4a;--text-muted:#64748b;
+  --border:rgba(11,181,200,0.12);--border-solid:#d4e8ec;
+  --font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;--math:'STIX Two Text','Cambria Math',Georgia,serif;--radius:14px;
+  /* krachten: rood blijft vrij voor "fout" */
+  --k-z:#2563eb;--k-z2:#93b4f3;--k-s:#b8328f;--k-t:#c85a00;--k-n:#7c3aed;--k-comp:#15803d;--k-res:#1A1A2E;--k-el:#a35510;--hoek:#0a7d8c;
+  /* tekening */
+  --tekenvlak:#fbfdfe;--t-tekst:#1A1A2E;--t-lijn:#4b5563;--t-touw:#6b7280;--t-grijs:#7b8696;--t-hulp:#a3aebd;--t-driehoek:#e8f6f8;
+  --t-water:#e4f1fa;--t-sneeuw:#eef4f9;--t-grond:#efe6d6;--t-grondrand:#8a7350;--t-muur:#ddd7cb;--t-schip:#7a8494;--t-kast:#2b3240;--t-bord:#ffffff;
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--bg-primary-rgb:15,17,23;--bg-card:#1c2333;
+  --accent-dim:rgba(11,181,200,0.1);--accent-border:rgba(11,181,200,0.25);
+  --amber-dim:rgba(212,146,58,0.12);--amber-border:rgba(212,146,58,0.5);
+  --red:#f87171;--red-dim:rgba(248,113,113,0.1);--red-border:rgba(248,113,113,0.35);
+  --violet:#a78bfa;
+  --text:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#7c8aa0;
+  --border:rgba(11,181,200,0.08);--border-solid:#1e2d44;
+  --k-z:#60a5fa;--k-z2:#3f6fae;--k-s:#f08ccb;--k-t:#fb9a4b;--k-n:#b79bff;--k-comp:#4ade80;--k-res:#f1f5f9;--k-el:#e0a068;--hoek:#38cfe0;
+  --tekenvlak:#141a26;--t-tekst:#e2e8f0;--t-lijn:#a5b1c2;--t-touw:#94a3b8;--t-grijs:#8593a7;--t-hulp:#56647a;--t-driehoek:#173039;
+  --t-water:#14283a;--t-sneeuw:#1d2736;--t-grond:#2f2a22;--t-grondrand:#8d7a5a;--t-muur:#2d2c2b;--t-schip:#56617a;--t-kast:#4a566a;--t-bord:#243044;
+}
+html{font-size:16px}
+/* Groot scherm (digibord, full-hd laptop): alles een slag groter. */
+@media (min-width:1600px) and (min-height:900px){html{font-size:18px}}
+@media (min-width:2200px) and (min-height:1200px){html{font-size:21px}}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(11,181,200,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(11,181,200,0.05) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+[hidden]{display:none!important}
+
+/* header */
+.theme-toggle{background:transparent;border:1px solid var(--border-solid);border-radius:8px;width:40px;height:40px;cursor:pointer;font-size:16px;color:var(--text-muted);transition:all .2s;line-height:1}
+.theme-toggle:hover{border-color:var(--accent-border);color:var(--accent)}
+.app-header{background:rgba(255,255,255,0.6);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 32px;display:flex;align-items:center;justify-content:space-between;min-height:68px}
+[data-theme="dark"] .app-header{background:rgba(15,17,23,0.6)}
+.header-left{display:flex;align-items:center;gap:12px;min-width:0}
+.header-logo{height:30px;opacity:.9}
+.app-title{font-size:17px;font-weight:700;color:var(--text);letter-spacing:-0.3px;text-decoration:none}
+.app-title span{color:var(--accent)}
+.crumb{color:var(--text-muted);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+a.crumb:hover{color:var(--accent)}
+.tool-name{text-align:center;font-size:clamp(26px,3.4vw,38px);font-weight:700;letter-spacing:-1px;line-height:1;color:var(--text);padding:22px 0 16px;position:relative;z-index:1}
+
+/* balk met keuzes */
+.oefen{position:relative;z-index:1;max-width:min(1700px,100%);margin:0 auto;padding:0 24px}
+.balk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px}
+.seg{display:inline-flex;border:1.5px solid var(--border-solid);border-radius:999px;background:var(--bg-card);padding:3px;gap:2px}
+.seg label{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;font-size:.9rem;font-weight:600;color:var(--text-secondary);cursor:pointer;user-select:none}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1.5px solid var(--border-solid);border-radius:999px;background:var(--bg-card);color:var(--text-secondary);font-size:.9rem;font-weight:600;cursor:pointer;user-select:none;transition:border-color .15s,background .15s}
+.chip:hover{border-color:var(--accent-border);color:var(--text)}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip .vink{width:16px;height:16px;border:1.5px solid var(--text-muted);border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center}
+.chip:has(input:checked){border-color:var(--accent);background:var(--accent-dim);color:var(--text)}
+.chip:has(input:checked) .vink{background:var(--accent);border-color:var(--accent)}
+.chip:has(input:checked) .vink::after{content:'';width:8px;height:4px;border:2px solid #fff;border-top:none;border-right:none;transform:rotate(-45deg) translate(1px,-1px)}
+.chip:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.knop{font:inherit;font-size:.9rem;font-weight:600;min-height:40px;padding:0 16px;border-radius:10px;border:1.5px solid var(--border-solid);background:var(--bg-card);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:border-color .15s,background .15s;white-space:nowrap}
+.knop:hover:not(:disabled){border-color:var(--accent)}
+.knop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.knop:disabled{opacity:.45;cursor:not-allowed}
+.knop .vraag{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.knop.hoofd{background:var(--accent);border-color:var(--accent);color:#fff}
+.knop.hoofd:hover:not(:disabled){filter:brightness(1.08)}
+.knop.pen{background:var(--amber);border-color:var(--amber);color:#fff}
+.knop.pen:hover:not(:disabled){filter:brightness(1.06)}
+.balk .rechtsaf{margin-left:auto}
+
+/* keuze van situaties */
+.sit{position:relative}
+#sitknop::after{content:'▾';font-size:.8em;color:var(--text-muted)}
+#sitlijst{position:absolute;top:calc(100% + 6px);left:0;z-index:50;width:max-content;max-width:min(560px,calc(100vw - 32px));display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--bg-card);border:1.5px solid var(--border-solid);border-radius:var(--radius);box-shadow:0 10px 30px rgba(10,14,20,.18)}
+.score{margin-left:auto;font-size:.85rem;color:var(--text-muted);font-family:var(--mono)}
+.score b{color:var(--text);font-weight:500}
+
+/* het oefenscherm: tekening links, opgave en feedback rechts, samen precies één scherm hoog */
+.kaart{background:var(--bg-card);border:1.5px solid var(--border-solid);border-radius:var(--radius);padding:14px;box-shadow:0 2px 12px rgba(11,181,200,0.05)}
+.stage{--h:clamp(380px,calc(100dvh - 250px),1100px);display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,42vw,46rem);gap:18px;align-items:stretch}
+#figvak{height:var(--h);display:flex;gap:10px;border-radius:10px;border:1px solid var(--border-solid);background:var(--tekenvlak);padding:8px;overflow:hidden}
+#fig{flex:1.7;min-width:0;height:100%}
+#tri{flex:1;min-width:0;height:100%;border-left:1px dashed var(--border-solid)}
+#figvak svg{display:block;width:100%;height:100%}
+.rechts{height:var(--h);display:flex;flex-direction:column;min-width:0}
+#titel{font-size:.85rem;font-weight:600;color:var(--text-muted)}
+#intro{font-size:.95rem;line-height:1.5;margin-top:6px;color:var(--text-secondary)}
+#gegeven{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#gegeven li{font-size:.92rem;padding:3px 10px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent-border)}
+#vraag{font-size:1.08rem;font-weight:600;line-height:1.45;margin-top:8px}
+#frm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:1.1rem}
+#frm label{font-family:var(--math);font-size:1.25rem}
+#ans{font:1.1rem var(--font);width:9.5em;min-width:0;min-height:46px;padding:0 12px;border:1.5px solid var(--border-solid);border-radius:10px;background:var(--bg);color:var(--text)}
+#ans:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+#frm .knop{min-height:46px;margin-left:6px}
+#melding{font-size:.9rem;font-weight:600;margin-top:6px;min-height:1.3em}
+.acties{display:flex;flex-wrap:wrap;gap:8px}
+#constructieuitleg{font-size:.88rem;line-height:1.5;color:var(--text-secondary);padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-dim);border-radius:0 8px 8px 0}
+#scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;padding-right:4px;font-size:.92rem;line-height:1.5}
+#feedback h3{font-size:.92rem;font-weight:700;margin:10px 0 2px}
+#feedback ol{padding-left:20px}
+#feedback li{margin:4px 0}
+.oordeel{border-radius:10px;padding:9px 12px}
+.oordeel p{margin-top:4px}
+.oordeel.goed{background:var(--accent-dim);border:1px solid var(--accent-border)}
+.oordeel.hint{background:var(--amber-dim);border:1px solid var(--amber-border)}
+.oordeel.fout{background:var(--red-dim);border:1px solid var(--red-border)}
+.oordeel.info{background:var(--accent-dim);border:1px solid var(--accent-border)}
+.uitkomst{font-weight:700;white-space:nowrap}
+#feedback:not(:empty)+#constructieuitleg{margin-top:10px}
+.klaar #melding{display:none}
+.weetje{margin-top:8px;color:var(--text-secondary)}
+#na{margin-top:10px}
+.v{font-family:var(--math);font-style:italic}
+.m{font-family:var(--math)}
+sub,sup{font-size:.7em;line-height:0}
+
+/* uitleg */
+dialog.help{border:1px solid var(--border-solid);border-radius:16px;padding:0;width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;background:var(--bg-card);color:var(--text);font-family:var(--font);font-size:1rem;line-height:1.6}
+dialog.help::backdrop{background:rgba(10,14,20,.6)}
+.help .hd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:var(--bg-card);border-bottom:1px solid var(--border-solid)}
+.help .hd h2{font-size:1.2rem;font-weight:700}
+.help .x{font:inherit;font-size:1.4rem;line-height:1;border:1.5px solid var(--border-solid);background:transparent;color:var(--text);width:44px;height:44px;border-radius:10px;cursor:pointer;flex:none}
+.help .x:hover{border-color:var(--accent)}
+.help nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px 0}
+.help nav a{font-size:.82rem;font-weight:600;color:var(--text-secondary);text-decoration:none;border:1px solid var(--border-solid);border-radius:99px;padding:4px 11px}
+.help nav a:hover{border-color:var(--accent);color:var(--accent)}
+.help .bd{padding:4px 20px 22px}
+.help h3{font-size:1.08rem;font-weight:700;margin:22px 0 6px;scroll-margin-top:80px}
+.help h3.flits{color:var(--accent)}
+.help p,.help li{max-width:66ch}
+.help p{margin:6px 0}
+.help ul,.help ol{margin:6px 0;padding-left:22px}
+.help li{margin:5px 0}
+.help .formula{font-family:var(--math);font-size:1.05em}
+.help .vb{margin:10px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-dim);border-radius:0 8px 8px 0}
+.help .let{margin:10px 0;padding:8px 12px;border-left:3px solid var(--amber);background:var(--amber-dim);border-radius:0 8px 8px 0}
+.help .soscas{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin:10px 0}
+.help .soscas svg{width:220px;height:auto;flex:none;background:var(--tekenvlak);border:1px solid var(--border-solid);border-radius:10px}
+.main{max-width:1240px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+footer{text-align:center;padding:32px 0;border-top:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--text-muted);margin-top:40px;position:relative;z-index:1}
+footer img{height:24px;opacity:0.3;display:block;margin:0 auto 8px}
+footer a{color:var(--accent);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+/* Laag scherm (Chromebook, ~1366×650): toolnaam weg, hij staat al in de kruimel. */
+@media (max-height:760px){
+  .tool-name{display:none}
+  .oefen{padding-top:10px}
+  .app-header{min-height:56px}
+  .balk{margin-bottom:8px}
+  .kaart{padding:10px}
+  .stage{--h:clamp(360px,calc(100dvh - 150px),1100px);grid-template-columns:minmax(0,1fr) clamp(400px,46vw,46rem)}
+  /* lange uitwerking: compacter, en de tip die al als hint is getoond valt weg */
+  .klaar #scroll{font-size:.86rem;line-height:1.4;margin-top:8px}
+  .klaar #feedback li{margin:2px 0}
+  .klaar #feedback h3{margin-top:6px}
+  .klaar .oordeel{padding:6px 10px}
+  .klaar .weetje.tip{display:none}
+  .klaar #vraag{font-size:1rem;margin-top:4px}
+}
+/* Smal scherm (telefoon, staand tablet): onder elkaar. */
+@media (max-width:900px){
+  .app-header{padding:0 14px}
+  .oefen,.main{padding-left:12px;padding-right:12px}
+  .stage{grid-template-columns:minmax(0,1fr)!important;--h:auto!important}
+  #figvak{flex-direction:column}
+  #fig,#tri{flex:none;height:auto}
+  #tri{border-left:none;border-top:1px dashed var(--border-solid);padding-top:8px}
+  #figvak svg{height:auto;max-height:70vh}
+  .rechts{height:auto}
+  #scroll{overflow:visible}
+  .score{margin-left:0}
+}
+@media (max-width:560px){.app-title,.crumb-sep{display:none}}
+</style>
+<link rel="stylesheet" href="/assets/toolmenu.css">
+<link rel="stylesheet" href="/assets/about.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+      <img id="header-logo" src="/assets/logo/JK_light.svg" alt="NatuurkundeHub logo" class="header-logo">
+      <span class="app-title">Natuurkunde<span>Hub</span></span>
+    </a>
+    <span class="crumb crumb-sep">›</span>
+    <span class="crumb">Krachten ontbinden</span>
+  </div>
+  <div class="header-right" style="display:flex;align-items:center;gap:8px">
+    <div class="toolmenu">
+      <button class="toolmenu-knop" type="button" aria-expanded="false" aria-controls="toolmenu" aria-label="Menu" title="Menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </button>
+      <div class="toolmenu-lijst" id="toolmenu" role="menu" hidden>
+        <button class="toolmenu-item" role="menuitem" type="button" data-actie="uitleg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>
+          Uitleg</button>
+        <button class="toolmenu-item" role="menuitem" type="button" data-actie="over">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+          Over deze tool</button>
+        <button class="toolmenu-item" role="menuitem" type="button" data-actie="opnieuw">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>
+          Score op nul zetten</button>
+        <div class="toolmenu-scheid"></div>
+        <div class="toolmenu-maker">Gemaakt door<b>Gijs Koetsenruijter</b></div>
+      </div>
+    </div>
+    <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Wissel thema">🌙</button>
+  </div>
+</header>
+
+<h1 class="tool-name">Krachten ontbinden</h1>
+
+<div class="oefen">
+  <div class="balk" role="group" aria-label="Instellingen">
+    <div class="seg" role="radiogroup" aria-label="Niveau">
+      <label><input type="radio" name="niveau" value="1" checked>1 Basis</label>
+      <label><input type="radio" name="niveau" value="2">2 Toegepast</label>
+      <label><input type="radio" name="niveau" value="3">3 Uitdagend</label>
+    </div>
+    <div class="sit">
+      <button class="knop" id="sitknop" type="button" aria-expanded="false" aria-controls="sitlijst"></button>
+      <div id="sitlijst" role="group" aria-label="Situaties" hidden></div>
+    </div>
+    <label class="chip" title="Laat de componenten en de rechthoekige driehoek zien"><input id="constructie" type="checkbox"><span class="vink"></span>Constructie tonen</label>
+    <button class="knop" id="helpbtn" type="button"><span class="vraag" aria-hidden="true">?</span>Uitleg</button>
+    <div class="score" id="score" aria-live="polite"></div>
+  </div>
+
+  <section class="kaart">
+    <div class="stage">
+      <div id="figvak">
+        <div id="fig" role="img" aria-label="Tekening van de situatie met de krachten"></div>
+        <div id="tri" role="img" aria-label="De rechthoekige driehoek apart getekend: S schuin, A aanliggend, O overstaand" hidden></div>
+      </div>
+      <div class="rechts" id="rechts">
+        <h2 id="titel"></h2>
+        <p id="intro"></p>
+        <ul id="gegeven" aria-label="Gegeven"></ul>
+        <p id="vraag"></p>
+        <form id="frm" autocomplete="off" novalidate>
+          <label for="ans" id="sym"></label><span>=</span>
+          <input id="ans" type="text" spellcheck="false" aria-describedby="melding">
+          <span id="eenheid"></span>
+          <button type="submit" class="knop hoofd">Controleer</button>
+        </form>
+        <p id="melding" aria-live="polite"></p>
+        <div class="acties" id="voor">
+          <button class="knop" id="stappenplan" type="button">Stappenplan</button>
+          <button class="knop" id="overslaan" type="button">Overslaan</button>
+          <button class="knop" id="uitwerkingknop" type="button" hidden>Laat de uitwerking zien</button>
+        </div>
+        <div id="scroll">
+          <div id="feedback" aria-live="polite"></div>
+          <p id="constructieuitleg" hidden></p>
+        </div>
+        <div class="acties" id="na" hidden>
+          <button class="knop hoofd" id="volgende" type="button">Volgende opgave</button>
+          <button class="knop" id="zelfde" type="button">Zelfde situatie, andere vraag</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="main">
+  <section class="about" id="over">
+    <details>
+      <summary><h2>Over deze tool: krachten ontbinden oefenen</h2></summary>
+      <div class="about-body">
+        <p>Met deze tool oefen je het ontbinden van krachten in componenten, zoals je dat bij natuurkunde in de bovenbouw
+          van havo en vwo nodig hebt. Je krijgt een tekening met krachten en een hoek, en rekent met sinus, cosinus of
+          tangens de gevraagde kracht of hoek uit. Is je eerste antwoord fout, dan krijg je een hint die past bij jouw fout
+          en mag je het nog een keer proberen. Daarna zie je de volledige uitwerking.</p>
+
+        <h3>Drie niveaus</h3>
+        <ul>
+          <li><strong>Basis:</strong> een kracht in een assenstelsel en twee krachten die loodrecht op elkaar staan.</li>
+          <li><strong>Toegepast:</strong> een lamp aan touwen, sleepboten, een helling, een slee, een koorddanser, een zweefmolen en geladen balletjes.</li>
+          <li><strong>Uitdagend:</strong> meerdere stappen, bijvoorbeeld eerst de hoek uit afstanden halen of twee vergelijkingen opstellen. Hier reken je ook zelf de zwaartekracht uit.</li>
+        </ul>
+
+        <h3>Zo ontbind je een kracht</h3>
+        <p>De kracht zelf is altijd de schuine zijde van een rechthoekige driehoek. De component die tegen de hoek aan ligt
+          is <i>F</i> · cos α, de component tegenover de hoek is <i>F</i> · sin α. Kijk dus altijd eerst tussen welke twee
+          lijnen de hoek zit. <a href="#" id="overUitleg">Open de volledige uitleg</a>.</p>
+
+        <p>Deze tool is gemaakt door Gijs Koetsenruijter en voor NatuurkundeHub in de huisstijl gezet.</p>
+      </div>
+    </details>
+  </section>
+</div>
+
+<dialog class="help" id="helpdlg" aria-labelledby="helptitle">
+  <div class="hd"><h2 id="helptitle">Uitleg</h2><button class="x" id="helpx" type="button" aria-label="Sluiten">×</button></div>
+  <div class="bd">
+
+    <h3>Zo werkt het</h3>
+    <ol>
+      <li>Kies een niveau. Bij <b>Situaties</b> bepaal je zelf wat je oefent.</li>
+      <li>Bekijk de tekening. Gegeven krachten staan erbij met hun grootte, bij de gevraagde kracht staat <b>= ?</b>.</li>
+      <li>Reken het antwoord uit en klik op <b>Controleer</b> (of druk op Enter). Is het fout, dan krijg je een hint en nog één poging. Daarna zie je de uitwerking.</li>
+      <li>Kom je er niet uit? Gebruik het <b>Stappenplan</b>, of zet <b>Constructie tonen</b> aan: dan zie je de componenten en de rechthoekige driehoek.</li>
+    </ol>
+
+    <h3>SOS CAS TOA</h3>
+    <div class="soscas">
+      <svg viewBox="0 0 200 140" role="img" aria-label="Rechthoekige driehoek met schuine, aanliggende en overstaande zijde" font-family="'Space Grotesk',sans-serif">
+        <polygon points="18,116 168,116 168,25" fill="var(--t-driehoek)" stroke="var(--t-tekst)" stroke-width="2"/>
+        <rect x="156" y="104" width="12" height="12" fill="none" stroke="var(--t-tekst)"/>
+        <path d="M 58 116 A 40 40 0 0 0 52.200 95.200" fill="none" stroke="var(--hoek)" stroke-width="2"/>
+        <text x="63" y="109" font-size="14" fill="var(--hoek)">α</text>
+        <text x="93" y="132" font-size="12" text-anchor="middle" fill="var(--t-tekst)">aanliggend (A)</text>
+        <text x="177" y="72" font-size="12" transform="rotate(90 177 72)" text-anchor="middle" fill="var(--t-tekst)">overstaand (O)</text>
+        <text x="86" y="62" font-size="12" transform="rotate(-31 86 62)" text-anchor="middle" fill="var(--t-tekst)">schuin (S)</text>
+      </svg>
+      <div>
+        <p><b>SOS</b> <span class="formula">sin α = O / S</span></p>
+        <p><b>CAS</b> <span class="formula">cos α = A / S</span></p>
+        <p><b>TOA</b> <span class="formula">tan α = O / A</span></p>
+      </div>
+    </div>
+
+    <h3>Stappenplan</h3>
+    <ol>
+      <li>Welke kracht is de <b>schuine zijde</b>? Dat is altijd de kracht zelf, nooit een component.</li>
+      <li>Zoek de rechthoekige driehoek met de hoek die je kent of zoekt.</li>
+      <li>Ligt de component <b>tegen</b> de hoek aan (aanliggend) of <b>tegenover</b> de hoek (overstaand)?</li>
+      <li>Kies sin, cos of tan. Schrijf de formule op en vul dan pas in. Zoek je een hoek? Gebruik sin⁻¹, cos⁻¹ of tan⁻¹.</li>
+    </ol>
+    <p class="let"><b>Let op de hoek.</b> Horizontaal is niet altijd cos en verticaal niet altijd sin. Bij de lamp zit α tussen touw en verticaal, bij de koorddanser tussen koord en horizontaal. Dan wisselen sin en cos van plek.</p>
+    <p class="let"><b>Gekantelde assen.</b> Op een helling ligt de x-as langs de helling en de y-as loodrecht erop. F<sub>z,x</sub> is dus het deel van de zwaartekracht langs de helling, niet het horizontale deel. In de tekening staat het assenkruis erbij. In je boek kan dit F<sub>z,∥</sub> en F<sub>z,⊥</sub> heten.</p>
+
+    <h3>Kleuren in de tekening</h3>
+    <ul>
+      <li>De <b style="color:var(--k-comp)">componenten</b> zijn groen en dunner getekend. Grijze stippellijnen maken de driehoek af.</li>
+      <li>De <b style="color:var(--k-z)">zwaartekracht</b> is blauw, de <b style="color:var(--k-s)">spankracht</b> roze, de <b style="color:var(--k-n)">normaalkracht</b> paars en een <b style="color:var(--k-t)">trekkracht of wrijvingskracht</b> oranje.</li>
+    </ul>
+
+    <h3>Antwoord invullen</h3>
+    <ul>
+      <li>Gebruik een komma of een punt voor decimalen. Machten van 10 typ je als 3,2*10^3, 3,2*10³ of 3,2e3.</li>
+      <li>De eenheid staat al achter het vak. Typ je er zelf een bij, bijvoorbeeld 1,2 kN, dan rekent de tool die om.</li>
+      <li>Zet je rekenmachine op <b>DEG</b> (graden). Reken op niveau 3 met <i>g</i> = 9,81 m/s².</li>
+      <li>Je antwoord is goed als het minder dan 2% afwijkt. Bij een hoek mag het 1° schelen. Op significante cijfers wordt hier niet gelet.</li>
+    </ul>
+    <p>Deze tool is gemaakt door Gijs Koetsenruijter en voor NatuurkundeHub in de huisstijl gezet.</p>
+  </div>
+</dialog>
+
+<footer>
+  <img id="footer-logo" src="/assets/logo/JK_black.svg" alt="JK logo" class="footer-logo">
+  Jop van der Kooij · NatuurkundeHub · © 2026<span data-versie></span>
+  <div style="margin-top:6px">Krachten ontbinden is gemaakt door Gijs Koetsenruijter</div>
+  <div style="margin-top:6px">Feedback of een bug? <a href="/contact/">Laat het weten →</a></div>
+</footer>
+
+<script>
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  var logo=document.getElementById('header-logo'),footerLogo=document.getElementById('footer-logo'),
+      btn=document.getElementById('theme-btn'),favicon=document.getElementById('favicon');
+  var donker=theme==='dark';
+  if(logo)logo.src=donker?'/assets/logo/JK_dark.svg':'/assets/logo/JK_light.svg';
+  if(footerLogo)footerLogo.src=donker?'/assets/logo/JK_white.svg':'/assets/logo/JK_black.svg';
+  if(favicon)favicon.href='/assets/logo/JK_dark.svg';
+  if(btn)btn.textContent=donker?'☀️':'🌙';
+}
+function toggleTheme(){
+  var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  try{localStorage.setItem('nh-theme',n)}catch(e){}
+  applyTheme(n);
+}
+applyTheme(document.documentElement.getAttribute('data-theme')||'light');
+</script>
+<script src="/krachten-ontbinden/js/opgaven.js"></script>
+<script src="/krachten-ontbinden/js/oefenen.js"></script>
+<script src="/assets/toolmenu.js"></script>
+<script src="/krachten-ontbinden/versie.js"></script>
+</body>
+</html>
