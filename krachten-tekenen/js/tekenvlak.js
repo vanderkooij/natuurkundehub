@@ -181,14 +181,15 @@ function vraagNaam(i) {
 $('naam').addEventListener('click', e => { const b = e.target.closest('button'), i = $('naam').item; if (!b || !items.includes(i)) return; bewaar(); items = items.map(x => x === i ? {...i, n: b.dataset.n} : x); gewijzigd(); });
 
 /* ---------- waar pak je iets vast? minstens 40 px voor grepen, 28 px voor lijnen ---------- */
-function zone(p) {
+function zone(p, pak) {
   if (tool === 'gum') {
     let b = null; const m = Math.max(.3, 14/k);
     for (const i of items) { const s = langs(p, i, i.a), d = s < 0 ? afst(p, i) : s > i.l ? afst(p, pt(i, i.a, i.l)) : Math.abs(dwars(p, i, i.a)); if (d < m && (!b || d < b.d)) b = {z: 'gum', i, d}; }
     if (b) return b;
   } else { const i = items.find(i => i.t === 'pijl' && afst(p, naamPlek(i)) < Math.max(.36, 20/k)); if (i) return {z: 'naam', i}; }
   const x = langs(p, geo, geo.a), y = dwars(p, geo, geo.a)*geo.m, m = Math.max(0, 20/k - .48), rand = y > -.6 - m && y < .35 + m && Math.abs(x) < 8;
-  if (tool === 'loep') {
+  // met de muis vergroot de loep al bij aanwijzen; vastpakken gaat dan over de geo die eronder ligt
+  if (tool === 'loep' && !(pak && !rand)) {
     if (!weg && rand) return {z: 'loep', q: pt(geo, geo.a, x), streep: true};
     const q = [...op.gegeven.map(v => pt(op.K, v.a, v.l)), ...items.filter(i => i.t === 'pijl').map(i => pt(i, i.a, i.l))].find(q => afst(p, q) < .5); if (q) return {z: 'loep', q};
   }
@@ -205,7 +206,7 @@ const pos = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX -
 let vinger = null;
 cv.addEventListener('pointerdown', e => {
   if (!op || e.button || vinger !== null) return; vinger = e.pointerId; cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-  $('naam').hidden = true; const p = pos(e), z = zone(p); if (!z) return;
+  $('naam').hidden = true; const p = pos(e), z = zone(p, e.pointerType === 'mouse') || zone(p); if (!z) return;
   if (z.z === 'naam') return vraagNaam(z.i);
   if (z.z === 'gum') { bewaar(); items = items.filter(i => i !== z.i); hover = null; return gewijzigd(); }
   if (z.z === 'loep') { hover = z; sleep = {loep: true}; }

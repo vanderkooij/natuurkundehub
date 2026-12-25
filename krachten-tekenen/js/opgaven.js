@@ -141,7 +141,7 @@ function deugt(o) {
   if (o.soort === 'optellen' && !o.decor.touw.every((l, i) => opVel(pt(o.K, o.decor.a[i], l), 0.5))) return false;
   if (o.soort !== 'optellen' && o.doel.some(d => d.touw && !opVel(pt(o.K, d.a, d.touw), 0.5))) return false;
   for (const d of o.doel) {
-    if (d.l < 1.2) return false;
+    if (d.l < 1.2 || d.l > 7) return false;   // de geo is vanaf de 0 tot 7 cm genummerd
     if (d.misL.some(m => Math.abs(m.l - d.l) < 0.45)) return false;
     if (d.misR.some(m => Math.abs(verschil(m.a, d.a)) < 8)) return false;
   }

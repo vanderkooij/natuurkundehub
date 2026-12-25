@@ -48,6 +48,10 @@ test('elke opgave: het voorbeeld is goed, met beide of met één hulplijn', () =
   });
 });
 
+test('elke pijl past langs de geo: hoogstens 7 cm vanaf de 0', () => {
+  alle(o => { for (const p of [...o.doel, ...o.gegeven, ...(o.om ? [o.om] : [])]) assert.ok(p.l <= 7 + 1e-9, o.naam + ' ' + p.l); });
+});
+
 test('getallen op het scherm horen precies bij de getekende lengte', () => {
   alle(o => {
     for (const p of o.gegeven) assert.ok(Math.abs(p.l*o.N - Math.round(p.l*o.N)) < 1e-9);
