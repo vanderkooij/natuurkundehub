@@ -14,13 +14,46 @@
 - [x] Lorentzkracht (gemaakt door Gijs Koetsenruijter, voor de site in de huisstijl gezet op 2026-11-21). Richting van F, B of I (of v) bepalen met de rechterhandregel, met stapsgewijze uitleg bij een fout. Opties: protonen en elektronen, niet-loodrechte situaties, cirkelbanen (vwo 6). Menu rechtsboven met uitleg, over deze tool, score op nul en de maker. Het plaatje van de rechterhand in de uitleg is met een AI-beeldgenerator gemaakt (`lorentzkracht/hand.webp`), met de pijlen I, B en F als SVG-laag erover.
 - [x] HR-diagram (gemaakt door Gijs Koetsenruijter, voor de site in de huisstijl gezet op 2026-11-21). Hertzsprung-Russelldiagram met drie datasets (50 helderste sterren, Hipparcos tot 1000 lj, sterren door de tijd), kader om sterren te tellen, afstandsschuif. Infopagina met het computerpracticum en de bronnen op `/hr-diagram/over/`.
 - [x] Raaklijn en oppervlakte (gemaakt door Gijs Koetsenruijter, voor de site in de huisstijl gezet op 2026-12-02). Raaklijnmethode in x,t- en v,t-diagrammen (ook op t = 0, met de koorde als bekende fout) en de gemiddelde snelheid met gelijke oppervlakken. Zelf aflezen en berekenen met controle per stap: aflezen tot op de fijnste roosterlijn of één geschatte decimaal verder, consequent per as (2,0 s en niet 2 s), berekening, significante cijfers als het kleinste aantal van de twee verschillen. De app kiest punten met het grootst mogelijke bereik en doet de hellingsdriehoek in vier stappen voor (eerste keer vanzelf, daarna via instelling of knop). Bij gelijke oppervlakken een rechthoek v_gem · Δt en de oppervlaktes in de vlakken. Stap terug met knop en Ctrl+Z. Uitleg als venster, feedback linkt naar het goede kopje. Optie eenheden omrekenen.
-- [x] Krachten ontbinden (gemaakt door Gijs Koetsenruijter, voor de site in de huisstijl gezet op 2026-12-23). Componenten, krachten en hoeken uitrekenen met sin, cos en tan in 14 situaties en drie niveaus. Aangepast: eerst een hint en een tweede poging, op niveau 2 is F_z gegeven, componenten heten overal x en y (op een helling met een gekanteld assenkruis), en getallen worden zo gekozen dat sin en cos verwisselen altijd opvalt. Uitbreiding: zie Vectoren tekenen en optellen.
+- [x] Krachten ontbinden (gemaakt door Gijs Koetsenruijter, voor de site in de huisstijl gezet op 2026-12-23). Componenten, krachten en hoeken uitrekenen met sin, cos en tan in 14 situaties en drie niveaus. Aangepast: eerst een hint en een tweede poging, op niveau 2 is F_z gegeven, componenten heten overal x en y (op een helling met een gekanteld assenkruis), en getallen worden zo gekozen dat sin en cos verwisselen altijd opvalt. Vervolg: zie Krachten tekenen.
 
 ## Te ontwikkelen
 
 ### Mechanica & dynamica
 - [ ] Krachtendiagram-bouwer — leerling sleept pijlen op een voorwerp (free-body diagram), tool checkt richtingen en evenwicht
-- [ ] Vectoren tekenen en optellen (uitbreiding van Krachten ontbinden, afgesproken op 2026-12-23): zelf de componenten van een kracht tekenen, en vectoren optellen met kop-staart of parallellogram
+- [ ] **Krachten tekenen** (plan van 2026-12-25, nog niet gebouwd). Eigen tool met een eigen tegel, naast Krachten ontbinden: daar gaat het om rekenen met sin, cos en tan, hier om construeren met geodriehoek en schaal. Bovenbouw, vooral zelfstandig oefenen, ook klassikaal te gebruiken. Prototype met één opgave (lamp aan twee touwen): `plannen/krachten-tekenen-prototype.html`, direct te openen in de browser, komt niet op de site.
+
+  **Fouten waar het om draait** (uit de lessen van Jop):
+  - De pijl even lang maken als het touw. Touwlengte en kracht hebben daarom nooit iets met elkaar te maken: soms steekt de pijl voorbij het touw.
+  - Een willekeurige richting kiezen in plaats van de richting van touw of kabel.
+  - De schaal verkeerd gebruiken, of onnauwkeurig tekenen. Richting en lengte worden apart nagekeken.
+
+  **Opgavensoorten:**
+  1. Schaal en richting: één kracht tekenen in een touw of kabel.
+  2. Optellen: twee krachten, zoek de resultante. Parallellogram en kop-staart zijn allebei goed; de uitleg laat zien dat kop-staart een half parallellogram is.
+  3. Ontbinden langs x en y, en op een helling met gekanteld assenkruis.
+  4. Ontbinden langs twee touwen, in verschillende situaties.
+  5. Ontbrekende kracht: F_res en F₁ gegeven, zoek F₂. Ook als derde kracht bij evenwicht.
+  6. Moeilijker niveau: zelf een passende schaal kiezen (bijvoorbeeld F_z = 350 N).
+
+  **Bediening (uitgeprobeerd op de laptop, vastgelegd):**
+  - Losse geodriehoek zonder wisselknop: midden is schuiven, gradenboog is draaien (ook scrollen met twee vingers), lange rand is tekenen. Potlood kiezen: pijl, hulplijn, gum, loep.
+  - Alleen het aangrijpingspunt en de 0 van de geo klikken vast. Hoek, lengte en snijpunten bewust niet, en er staat nooit een lengte of hoek in beeld.
+  - De lijn komt langs de geo, niet eronder. Een loep volgt de pijlpunt en is er ook om af te lezen.
+  - Knoppen op het tekenvlak: terug, vooruit, geo omklappen, geo weg. Sneltoetsen en Ctrl+Z en Ctrl+Y.
+  - Namen kiezen bij elke pijl (F_z′, F_s1, F_s2). De schaal staat er als 1 cm ≙ 10 N, met uitleg van het teken.
+
+  **Nakijken:**
+  - Minstens één goede hulplijn is verplicht. Marge nu 2° en 1,5 mm, nog te testen door Jop.
+  - De foute pijl of lijn krijgt een rode gloed. Na twee foute pogingen staat het voorbeeld over de eigen tekening. Een vergeten naam kost geen poging.
+  - Daarna altijd de grootte uitrekenen met de schaal, nagekeken tegen de eigen tekening. Herkent centimeters in plaats van newton, en verwisselde pijlen.
+
+  **Punten en scoreblad:** korte reeks, met punten naar moeilijkheid (één kracht 2, resultante 3, ontbinden 4, ontbrekende kracht 4). Wat pas bij de tweede poging klopt telt half. Aan het eind een percentage, geen cijfer, uitgesplitst naar onderdeel (richting, schaal), met de meest gemaakte fout en een knop om die te oefenen.
+
+  **Voor de klas:** vrij tekenveld met eigen krachten, de goede constructie stap voor stap afspelen, volledig scherm met dikkere lijnen.
+
+  **Bewust niet:** inzoomen, vastklikken op snijpunten, een vinkje "op papier gemaakt".
+
+  **Nog open:** marges, en de test op Chromebook en digibord (met vinger).
 
 ### Bewegingsleer
 - [ ] Bewegingsgrafieken: koppelen voor de onderbouw (afstand bij snelheid), eventueel als extra level voor vwo. De bovenbouwversie staat er sinds 2026-10-12.

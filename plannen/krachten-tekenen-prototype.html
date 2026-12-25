@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE Krachten tekenen</title>
+<meta name="claude:search" content="Prototype van een natuurkunde-oefening: een lamp hangt aan twee touwen en je ontbindt de zwaartekracht langs de touwen. Je tekent pijlen op schaal met een geodriehoek op ruitjespapier. Er zijn drie manieren van bedienen om te vergelijken: klikken, slepen en een losse geodriehoek.">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 'Space Grotesk',system-ui,sans-serif;background:#f8f9fa;color:#1A1A2E;height:100dvh;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 340px;overflow:hidden}
+#vlak{position:relative;min-width:0;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+aside{background:#fff;border-left:1.5px solid #d4e8ec;padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+h1{font-size:1.05rem}h1 small{background:#D4923A;color:#fff;border-radius:6px;padding:1px 7px;font-size:.72rem;margin-right:6px}
+.rij{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:.92rem;font-weight:600;min-height:44px;padding:0 13px;border-radius:10px;border:1.5px solid #cfe3e8;background:#fff;color:inherit;cursor:pointer}
+button.aan,button.hoofd{background:#0a93a3;border-color:#0a93a3;color:#fff}
+button:focus-visible{outline:3px solid #0a93a3;outline-offset:2px}
+#stap{background:#e9f7f9;border-left:3px solid #0a93a3;padding:9px 12px;border-radius:0 8px 8px 0;font-weight:600}
+#uit{font-size:.93rem}#uit li{margin:5px 0}#uit ul{padding-left:18px}
+details{font-size:.85rem;color:#475569}details pre{white-space:pre-wrap;font:13px/1.5 monospace;margin-top:6px}
+nav{grid-column:1/-1;background:#1A1A2E;color:#fff;padding:7px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+nav button{background:transparent;color:#fff;border-color:#64748b}nav span{font-size:.88rem;opacity:.85}
+#reken{display:grid;gap:8px;margin-top:8px}#reken label{display:flex;justify-content:space-between;align-items:center;gap:8px}#reken input{font:inherit;width:90px;min-height:44px;padding:0 10px;border:1.5px solid #cfe3e8;border-radius:10px}#balk{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}#balk [aria-label]{font-size:1.4rem;padding:0 11px}#naam{position:absolute;display:flex;gap:4px;background:#fff;border:1.5px solid #b8328f;border-radius:12px;padding:4px;box-shadow:0 4px 14px #0003}#naam button{min-width:46px;padding:0 9px;border-color:transparent}#naam button:hover{background:#fbe9f5}.isg{width:.72em;height:.8em;fill:none;stroke:currentColor;stroke-width:1.5}sub{font-size:.7em;line-height:0}[hidden]{display:none!important}
+@media(max-width:800px){body{grid-template:minmax(0,1fr) 42dvh auto/1fr}aside{border-left:0;border-top:1.5px solid #d4e8ec}nav{grid-column:1}}
+</style></head><body>
+<div id="vlak"><canvas id="c" aria-label="Tekenvlak met een lamp aan twee touwen"></canvas>
+<div id="balk"><button id="terug" title="Terug (Ctrl+Z)" aria-label="Terug">↶</button><button id="opnieuw" title="Vooruit (Ctrl+Y)" aria-label="Vooruit">↷</button><button id="klap" title="F">Geo omklappen</button><button id="weg" title="V">Geo weg</button></div>
+<div id="naam" hidden></div></div>
+<aside>
+  <h1><small>PROTOTYPE</small>Lamp aan twee touwen</h1>
+  <p id="opdracht"></p>
+  <div class="rij" id="gereedschap"></div>
+  <p id="stap" aria-live="polite"></p>
+  <div class="rij" id="fijn" hidden><button id="min">−</button><button id="plus">+</button><button id="vast" class="hoofd">Zet vast</button></div>
+  <div class="rij"><button id="wis">Wis alles</button><button id="na" class="hoofd">Controleer</button></div>
+  <div id="uit" aria-live="polite"></div>
+  <button id="ander">Andere lamp</button>
+  <details><summary>Sneltoetsen</summary><pre>Ctrl+Z / Ctrl+Y  terug / vooruit
+F / V            geo omklappen / weg
+P, H, G, L       pijl, hulplijn, gum, loep
+pijltjes         geo 1 mm schuiven
+Q / E            geo 1° draaien
+met Shift        fijner
+Esc              pijl afbreken</pre></details>
+  <details><summary>Meetwaarden (alleen voor Jop)</summary><pre id="meet"></pre></details>
+</aside>
+<nav id="varianten" hidden></nav>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),R=Math.PI/180,PI=Math.PI;
+// alles in cm op papier; y wijst omlaag. hoeken van de touwen met de verticaal
+const LAMPEN=[
+ {links:50,rechts:30,top:1.2,y:6.2,fz:4,N:10},
+ {links:35,rechts:55,top:4.4,y:6.4,fz:4.4,N:5},      // korte touwen: de pijlen steken voorbij het touw
+ {links:40,rechts:40,top:0.9,y:6.4,fz:4,N:20}];
+const V={A:['Klikken','Klik het beginpunt, draai, klik, kies de lengte, klik. Niets ingedrukt houden.'],
+ B:['Slepen','Houd ingedrukt en trek de pijl. Daarna kun je de punt nog verslepen.'],
+ C:['Geo met knoppen','Wissel met de knoppen tussen geo verplaatsen en tekenen.'],
+ D:['Geo zonder wisselen','Midden = schuiven, gradenboog = draaien, lange rand = tekenen.']};
+const los=()=>va==='C'||va==='D';
+let nr=0,L,K,items=[],va='D',tool='pijl',hover=null,weg=false,fouten=[],pogingen=0,laatst='',oud=[],nieuw=[],bezig=null,geo,k=40,ox=0,oy=0,vinger=false,muis={x:0,y:0},sleep=null,wacht=null;
+const pt=(p,a,l)=>({x:p.x+Math.cos(a)*l,y:p.y+Math.sin(a)*l}),afst=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const dwars=(p,o,a)=>-(p.x-o.x)*Math.sin(a)+(p.y-o.y)*Math.cos(a),langs=(p,o,a)=>(p.x-o.x)*Math.cos(a)+(p.y-o.y)*Math.sin(a);
+const komma=(x,d=1)=>x.toFixed(d).replace('.',',');
+const bewaar=()=>{oud.push([...items]);nieuw=[]};
+function terug(){$('naam').hidden=true;if(bezig&&!bezig.her){bezig=null}else{bezig=null;if(!oud.length)return teken();nieuw.push(items);items=oud.pop()}$('uit').innerHTML='';teken()}
+function vooruit(){$('naam').hidden=true;if(!nieuw.length)return;oud.push(items);items=nieuw.pop();$('uit').innerHTML='';teken()}
+function start(){fouten=[];pogingen=0;laatst='';$('naam').hidden=true;oud=[];nieuw=[];hover=null;L=LAMPEN[nr];K={x:9,y:L.y};const h=L.y-L.top;
+ L.t=[{nr:1,a:-PI/2-L.links*R,l:h/Math.cos(L.links*R)},{nr:2,a:-PI/2+L.rechts*R,l:h/Math.cos(L.rechts*R)}];
+ const s=Math.sin((L.links+L.rechts)*R);L.t[0].f=L.fz*Math.sin(L.rechts*R)/s;L.t[1].f=L.fz*Math.sin(L.links*R)/s;
+ items=[];bezig=null;geo={x:13.5,y:7.4,a:0,m:1};$('uit').innerHTML='';
+ $('opdracht').innerHTML=`De lamp hangt stil. F<sub>z</sub> = ${komma(L.fz*L.N,0)} N is al getekend. <b>1 cm <svg class="isg" viewBox="0 0 12 13" role="img" aria-label="komt overeen met"><path d="M1 8h10M1 12h10M3 5l3-4 3 4"/></svg> ${L.N} N.</b> Teken de spankracht in elk touw, met het parallellogram of kop-staart. Je hulplijnen tellen mee.`;knoppen();teken()}
+/* ---------- tekenen ---------- */
+function pijl(p,a,l,kl,dik=3){const q=pt(p,a,l),b=pt(q,a,-Math.min(.32,l*.6));g.strokeStyle=g.fillStyle=kl;g.lineWidth=dik/k;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(b.x,b.y);g.stroke();
+ g.beginPath();g.moveTo(q.x,q.y);for(const s of[1,-1]){const e=pt(b,a+s*PI/2,.13);g.lineTo(e.x,e.y)}g.fill()}
+function lijn(p,q,kl,d,str=[]){g.strokeStyle=kl;g.lineWidth=d/k;g.setLineDash(str.map(x=>x/k));g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();g.setLineDash([])}
+function tekst(s,x,y,kl,m=.38){g.fillStyle=kl;g.font=`600 ${m}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
+function tekenGeo(o,greep){g.save();g.translate(o.x,o.y);g.rotate(o.a);let s=greep?o.m:1;if(!greep&&-Math.sin(o.a)<0){s=-1}g.scale(1,s);const spleet=3/k;g.translate(0,spleet);   // de lijn komt langs de geo, niet eronder
+ g.fillStyle='rgba(212,146,58,.13)';g.strokeStyle='rgba(160,100,20,.75)';g.lineWidth=1.5/k;g.beginPath();g.moveTo(-8,0);g.lineTo(8,0);g.lineTo(0,8);g.closePath();g.fill();g.stroke();
+ g.strokeStyle='#5b4a2e';for(let i=-70;i<=70;i++){g.lineWidth=(i%10?0.8:1.4)/k;g.beginPath();g.moveTo(i/10,0);g.lineTo(i/10,i%10?i%5?.14:.22:.32);g.stroke()}
+ for(let i=-7;i<=7;i++){g.save();g.translate(i,.52);g.scale(1,s);if(Math.cos(o.a)<-.01)g.rotate(PI);tekst(Math.abs(i),0,0,'#5b4a2e',.34);g.restore()}
+ for(let d=10;d<=170;d+=10){const a=d*R;lijn(pt({x:0,y:0},a,3.2),pt({x:0,y:0},a,3.5),'rgba(91,74,46,.6)',1)}
+ lijn({x:0,y:0},{x:0,y:3},'rgba(91,74,46,.35)',1);
+ if(greep){const h=hover&&hover.z;g.strokeStyle=h==='draai'?'rgba(212,146,58,.55)':'rgba(212,146,58,.22)';g.lineWidth=.8;g.beginPath();g.arc(0,0,3.35,.02,PI-.02);g.stroke();
+  if(h==='rand'){g.strokeStyle='#b8328f';g.lineWidth=3/k;g.beginPath();g.moveTo(-8,-spleet);g.lineTo(8,-spleet);g.stroke();g.fillStyle='#b8328f';g.beginPath();g.arc(hover.x,-spleet,.12,0,7);g.fill()}}g.restore()}
+function teken(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;k=Math.min(r.width/18,r.height/11.6);ox=(r.width-18*k)/2;oy=(r.height-11.6*k)/2;
+ g.setTransform(d*k,0,0,d*k,d*ox,d*oy);beeld();loep();stap();meet()}
+function beeld(){const x0=-ox/k,y0=-oy/k,x1=18-x0,y1=11.6-y0;g.fillStyle='#fff';g.fillRect(x0,y0,x1-x0,y1-y0);
+ for(let x=Math.ceil(x0*2)/2;x<x1;x+=.5)lijn({x,y:y0},{x,y:y1},'rgba(11,140,160,.16)',1);for(let y=Math.ceil(y0*2)/2;y<y1;y+=.5)lijn({x:x0,y},{x:x1,y},'rgba(11,140,160,.16)',1);
+ lijn({x:1,y:L.top},{x:17,y:L.top},'#334155',4);for(let x=1;x<17;x+=.5)lijn({x,y:L.top},{x:x+.3,y:L.top-.3},'#94a3b8',1.5);
+ for(const t of L.t)lijn(K,pt(K,t.a,t.l),'#64748b',2.5);
+ g.fillStyle='#ffd34d';g.beginPath();g.arc(K.x,K.y+.5,.33,0,7);g.fill();g.fillStyle='#475569';g.beginPath();g.moveTo(K.x-.5,K.y+.4);g.lineTo(K.x+.5,K.y+.4);g.lineTo(K.x+.18,K.y);g.lineTo(K.x-.18,K.y);g.fill();
+ pijl(K,PI/2,L.fz,'#2563eb',4);tekst('F',K.x+.5,K.y+L.fz-.1,'#2563eb',.42);tekst('z',K.x+.69,K.y+L.fz+.03,'#2563eb',.28);tekst('= '+komma(L.fz*L.N,0)+' N',K.x+1.6,K.y+L.fz-.1,'#2563eb',.42);
+ // schaalbalk
+ lijn({x:1,y:10.8},{x:2,y:10.8},'#1A1A2E',3);tekst('1 cm',1.45,10.35,'#1A1A2E',.4);tekst(L.N+' N',2.95,10.35,'#1A1A2E',.4);
+ for(const[a,b,c,e]of[[2.08,10.33,2.36,10.33],[2.08,10.44,2.36,10.44],[2.13,10.24,2.22,10.12],[2.22,10.12,2.31,10.24]])lijn({x:a,y:b},{x:c,y:e},'#1A1A2E',1.8);
+ for(const t of L.t){const q=pt(K,t.a,t.l),w=t.nr===1?-1:1;tekst('touw '+t.nr,q.x+w*.85,q.y+.42,'#475569',.38)}
+ if($('uit').innerHTML)for(const i of fouten){g.globalAlpha=.28;g.lineCap='round';lijn(i,pt(i,i.a,i.l||8),'#dc2626',18);g.lineCap='butt';g.globalAlpha=1}
+ if(pogingen>=2){g.globalAlpha=.5;const T=pt(K,-PI/2,L.fz);pijl(K,-PI/2,L.fz,'#0a93a3',7);for(const t of L.t){const q=pt(K,t.a,t.f);pijl(K,t.a,t.f,'#0a93a3',7);lijn(T,q,'#0a93a3',3,[7,6])}g.globalAlpha=1}
+ for(const i of items)i.t==='pijl'?pijl(i,i.a,i.l,hover&&hover.z==='gum'&&hover.i===i?'#dc2626':'#b8328f',4):lijn(i.l?i:pt(i,i.a,-30),pt(i,i.a,i.l||30),hover&&hover.i===i?'#dc2626':'#64748b',hover&&hover.i===i?4:1.6,[7,6]);
+ for(const i of items)if(i.t==='pijl'){const q=naamPlek(i);if(i.n){tekst('F',q.x-.1,q.y,'#b8328f',.44);g.textAlign='left';g.font='600 .28px system-ui';g.fillText(i.n,q.x+.06,q.y+.13)}else{g.fillStyle='#fbe9f5';g.beginPath();g.arc(q.x,q.y,.26,0,7);g.fill();tekst('?',q.x,q.y+.02,'#b8328f',.36)}}
+ if(los()&&!weg)tekenGeo(geo,true);
+ if(bezig){const b=bezig;if(b.fase==='streep')lijn(b,pt(b,b.a,b.l),'#0a93a3',2);else if(b.t==='pijl'){if(!los())tekenGeo({x:b.x,y:b.y,a:b.a},false);if(b.fase==='richting')lijn(b,pt(b,b.a,8),'#b8328f',1.5,[4,5]);else pijl(b,b.a,Math.max(.05,b.l),'#b8328f',4)}
+  else{tekenGeo({x:b.x,y:b.y,a:b.a},false);lijn(pt(b,b.a,-30),pt(b,b.a,30),'#0a93a3',2,[7,6]);if(b.op){g.strokeStyle='#0a93a3';g.lineWidth=2/k;g.beginPath();g.arc(b.op.x,b.op.y,.25,0,7);g.stroke()}}}
+ g.fillStyle='#1A1A2E';g.beginPath();g.arc(K.x,K.y,.09,0,7);g.fill();
+ const b=bezig;if(b&&los()){const q=pt(b,b.a,b.l);lijn(q,pt(q,geo.a+geo.m*PI/2,.42),'#dc2626',1.5)}else if(hover&&hover.streep)lijn(hover.q,pt(hover.q,geo.a+geo.m*PI/2,.42),'#dc2626',1.5)}
+// loep bij de pijlpunt: vergroot, maar noemt geen getal
+function loep(){const b=bezig;if(b?!los()||b.l<.1:!(hover&&hover.z==='loep'))return;const q=b?pt(b,b.a,b.l):hover.q,r=1.5,z=3,x0=-ox/k+r+.1,x1=18+ox/k-r-.1,y0=-oy/k+r+.1,y1=11.6+oy/k-r-.1;
+ const plek=h=>{const c=pt(q,h,2.3);return{x:Math.max(x0,Math.min(x1,c.x)),y:Math.max(y0,Math.min(y1,c.y))}};
+ let c=null;for(const h of[-PI/2,-PI/4,-PI*3/4,PI/2]){const p=plek(geo.a+h*geo.m);if(!c||afst(p,q)>afst(c,q)+.05)c=p;if(afst(c,q)>r+.3)break}
+ g.save();g.beginPath();g.arc(c.x,c.y,r,0,7);g.save();g.clip();g.translate(c.x,c.y);g.scale(z,z);g.translate(-q.x,-q.y);beeld();g.restore();
+ g.beginPath();g.arc(c.x,c.y,r,0,7);g.strokeStyle='#1A1A2E';g.lineWidth=3/k;g.stroke();g.restore()}
+/* ---------- hulp ---------- */
+const punten=()=>[pt(K,PI/2,L.fz),...items.filter(i=>i.t==='pijl').map(i=>pt(i,i.a,i.l))];
+const bijKnoop=p=>afst(p,K)<.4?{...K}:p;   // alleen het beginpunt trekt een beetje
+function raakLijn(p){let best=null;const probeer=(o,a,v,t)=>{const s=langs(p,o,a),d=s<v?afst(p,pt(o,a,v)):s>t?afst(p,pt(o,a,t)):Math.abs(dwars(p,o,a));if(d<.45&&(!best||d<best.d))best={d,a}};
+ for(const t of L.t)probeer(K,t.a,0,t.l);probeer(K,PI/2,0,L.fz);for(const i of items)i.t==='pijl'?probeer(i,i.a,0,i.l):probeer(i,i.a,-30,30);return best}
+function schuif(p){const b=bezig;b.x=p.x;b.y=p.y;b.op=null;for(const q of punten()){const d=dwars(q,b,b.a);if(Math.abs(d)<.18){b.x-=Math.sin(b.a)*d;b.y+=Math.cos(b.a)*d;b.op=q;break}}}
+function klaar(){const b=bezig;bezig=null;if((b.t==='pijl'||b.fase==='streep')&&b.l<.2){teken();return}if(!b.her)bewaar();items.push(b.t==='pijl'?{t:'pijl',x:b.x,y:b.y,a:b.a,l:b.l}:{t:'lijn',x:b.x,y:b.y,a:b.a,l:b.l});$('uit').innerHTML='';teken();if(b.t==='pijl'&&los())vraagNaam(items[items.length-1])}
+function volg(p){const b=bezig;if(!b)return;if(b.t==='lijn')schuif(p);else if(b.fase==='richting'){if(afst(p,b)>.3)b.a=Math.atan2(p.y-b.y,p.x-b.x)}else if(b.fase==='lengte')b.l=Math.max(0,Math.min(8,langs(p,b,b.a)));
+ else{if(afst(p,b)>.1)b.a=Math.atan2(p.y-b.y,p.x-b.x);b.l=Math.min(8,afst(p,b))}}
+function verder(){const b=bezig;if(!b)return;if(b.t==='pijl'&&b.fase==='richting'){b.fase='lengte';b.l=vinger?1:Math.max(0,langs(muis,b,b.a));teken()}else klaar()}
+function begin(p){if(tool==='lijn'){const r=raakLijn(p);if(!r){$('stap').textContent='Klik eerst op een touw of een lijn. De geodriehoek neemt die richting over.';return false}bezig={t:'lijn',x:p.x,y:p.y,a:r.a};schuif(p)}
+ else{const q=bijKnoop(p);bezig={t:'pijl',x:q.x,y:q.y,a:-PI/2,l:0,fase:va==='A'?'richting':'vrij'}}return true}
+/* namen bij de pijlen */
+const NAMEN=[['F','z′'],['F','s1'],['F','s2']];
+function naamPlek(i){const q=pt(pt(i,i.a,i.l),i.a,-.25),n=[i.a+PI/2,i.a-PI/2].sort((a,b)=>Math.abs(Math.sin(a)-Math.sin(b))<.3?Math.cos(b)-Math.cos(a):Math.sin(b)-Math.sin(a))[0];return pt(q,n,.62)}
+function vraagNaam(i){const e=$('naam'),q=naamPlek(i),r=$('vlak').getBoundingClientRect();e.innerHTML=NAMEN.map(([a,b])=>`<button data-n="${b}">${a}<sub>${b}</sub></button>`).join('');e.hidden=false;e.item=i;
+ e.style.left=Math.max(6,Math.min(r.width-e.offsetWidth-6,ox+q.x*k-e.offsetWidth/2))+'px';e.style.top=Math.max(6,Math.min(r.height-e.offsetHeight-70,oy+q.y*k+16))+'px'}
+$('naam').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=$('naam').item;$('naam').hidden=true;if(!items.includes(i))return;bewaar();items=items.map(x=>x===i?{...i,n:b.dataset.n}:x);$('uit').innerHTML='';teken()};
+/* waar pak je de losse geo vast? */
+function zone(p){if(tool==='gum'){let b=null;for(const i of items){const q=langs(p,i,i.a),v=i.l?0:-30,t=i.l||30,d=q<v?afst(p,pt(i,i.a,v)):q>t?afst(p,pt(i,i.a,t)):Math.abs(dwars(p,i,i.a));if(d<.3&&(!b||d<b.d))b={z:'gum',i,d}}if(b)return b}else{const i=items.find(i=>i.t==='pijl'&&afst(p,naamPlek(i))<.36);if(i)return{z:'naam',i}}
+ const x=langs(p,geo,geo.a),y=dwars(p,geo,geo.a)*geo.m;if(tool==='loep'){if(!weg&&y>-.6&&y<.45&&Math.abs(x)<8)return{z:'loep',q:pt(geo,geo.a,x),streep:1};const q=punten().find(q=>afst(p,q)<.5);if(q)return{z:'loep',q}}
+ if(weg)return null;const r=Math.hypot(x,y),tek=tool==='pijl'||tool==='lijn';
+ if(tek&&y>-.6&&y<.35&&Math.abs(x)<8)return{z:'rand',x:Math.abs(x)<.3?0:x};if(va==='C'&&tek)return null;
+ if(y>.35&&r>2.9&&r<3.85)return{z:'draai'};if(y>-.3&&y<8-Math.abs(x))return{z:'schuif'};return null}
+function zetGeo(x,y){geo.x=Math.max(0,Math.min(18,x));geo.y=Math.max(0,Math.min(11.6,y))}   // nulpunt blijft in beeld
+/* ---------- muis en vinger ---------- */
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/k,y:(e.clientY-r.top-oy)/k}};
+cv.addEventListener('pointerdown',e=>{if(e.button)return;cv.setPointerCapture(e.pointerId);vinger=e.pointerType!=='mouse';const p=muis=pos(e);wacht=null;
+ if(va==='A'){if(vinger&&bezig){volg(p);teken()}return}
+ if(va==='B'){const tip=tool==='pijl'&&[...items].reverse().find(i=>i.t==='pijl'&&afst(p,pt(i,i.a,i.l))<.4);if(tip){bewaar();items=items.filter(i=>i!==tip);bezig={...tip,fase:'vrij',her:1}}else if(!begin(p))return;teken();return}
+ // C en D: losse geo
+ $('naam').hidden=true;const z=zone(p);if(!z)return;if(z.z==='naam')return vraagNaam(z.i);
+ if(z.z==='gum'){bewaar();items=items.filter(i=>i!==z.i);hover=null}
+ else if(z.z==='loep'){hover=z;sleep={loep:1}}
+ else if(z.z==='rand'){const q=pt(geo,geo.a,z.x);bezig={t:tool==='lijn'?'lijn':'pijl',x:q.x,y:q.y,a:geo.a,l:0,fase:tool==='lijn'?'streep':'rand'};hover=null;cv.style.cursor='none'}
+ else if(z.z==='draai')sleep={draai:Math.atan2(p.y-geo.y,p.x-geo.x)-geo.a};
+ else sleep={dx:geo.x-p.x,dy:geo.y-p.y};
+ teken()});
+cv.addEventListener('pointermove',e=>{const p=pos(e);
+ if(wacht){if(afst(p,wacht)<.25)return;wacht=null}   // na de pijltjestoetsen niet meteen verspringen
+ muis=p;
+ if(va==='A'){if(bezig&&(e.pointerType==='mouse'||e.buttons)){volg(p);teken()}return}
+ if(!e.buttons){if(los()){const z=zone(p);hover=z;cv.style.cursor=!z?'default':z.z==='schuif'?'grab':z.z==='draai'?'ew-resize':z.z==='gum'||z.z==='naam'?'pointer':'crosshair';teken()}return}
+ if(va==='B'){if(bezig){volg(p);teken()}return}
+ if(sleep){if(sleep.loep){const z=zone(p);if(z&&z.z==='loep')hover=z}else if('draai'in sleep)geo.a=Math.atan2(p.y-geo.y,p.x-geo.x)-sleep.draai;else{zetGeo(p.x+sleep.dx,p.y+sleep.dy);if(afst(geo,K)<.25){geo.x=K.x;geo.y=K.y}}}   // alleen het aangrijpingspunt klikt vast
+ else if(bezig){const s=langs(p,bezig,geo.a);bezig.l=Math.abs(s);bezig.a=s<0?geo.a+PI:geo.a}
+ teken()});
+cv.addEventListener('pointerup',e=>{cv.style.cursor='default';const p=pos(e);if(va==='A'){if(!bezig){if(begin(p))teken()}else if(!vinger)verder();return}
+ sleep=null;if(bezig)klaar()});
+cv.addEventListener('pointercancel',()=>{sleep=null;if(va!=='A')bezig=null;teken()});
+function fijn(s,klein){const b=bezig;if(b&&b.t==='pijl'){b.fase==='lengte'?b.l=Math.max(0,b.l+s*.1):b.a+=s*(klein?.2:1)*R}
+ else if(b){b.x-=Math.sin(b.a)*s*.1;b.y+=Math.cos(b.a)*s*.1;b.op=null}else return;wacht={...muis};teken()}
+// twee vingers op het trackpad (of scrollwiel) draait de geo
+cv.addEventListener('wheel',e=>{if(!los()||bezig)return;e.preventDefault();if(!e.ctrlKey){geo.a+=Math.max(-3,Math.min(3,e.deltaY*.04))*R;teken()}},{passive:false});
+// geen veeggebaren van de browser: die slikken anders de volgende tik op een knop in
+for(const t of['touchstart','touchmove'])cv.addEventListener(t,e=>e.preventDefault(),{passive:false});
+cv.addEventListener('pointerleave',e=>{if(hover&&e.pointerType==='mouse'){hover=null;teken()}});
+function toets(e){const kl=e.key.toLowerCase(),d=e.shiftKey?.02:.1;
+ const w={arrowleft:[-d,0],arrowright:[d,0],arrowup:[0,-d],arrowdown:[0,d]}[kl],t={p:'pijl',h:'lijn',g:'gum',l:'loep'}[kl];
+ if(kl==='f'||kl==='v'){e.preventDefault();$(kl==='f'?'klap':'weg').click();return true}
+ if(w)zetGeo(geo.x+w[0],geo.y+w[1]);else if(kl==='q'||kl==='e')geo.a+=(kl==='q'?-1:1)*(e.shiftKey?.2:1)*R;
+ else if(t&&(va==='D'||t==='pijl'||t==='lijn')){tool=t;hover=null;knoppen()}else return false;e.preventDefault();teken();return true}
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.ctrlKey||e.metaKey){const kl=e.key.toLowerCase();if(kl==='z'||kl==='y'){e.preventDefault();kl==='y'||e.shiftKey?vooruit():terug()}return}
+ if(los()&&!e.altKey&&!bezig&&toets(e))return;if(e.target.closest('button,summary')&&(e.key==='Enter'||e.key===' '))return;const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+ if(s){fijn(s,e.shiftKey);e.preventDefault()}else if(e.key==='Enter')verder();else if(e.key==='Escape'){if(bezig&&bezig.her)terug();else{bezig=null;teken()}}});
+// direct bij aanraken: na een snelle veeg slikt Chrome de eerstvolgende klik in
+for(const[i,f]of[['min',()=>fijn(-1)],['plus',()=>fijn(1)],['vast',verder]]){$(i).onpointerdown=f;$(i).onclick=e=>{if(!e.detail)f()}}
+$('terug').onclick=terug;$('opnieuw').onclick=vooruit;$('klap').onclick=()=>{geo.m*=-1;weg=false;$('weg').textContent='Geo weg';teken()};$('weg').onclick=()=>{weg=!weg;hover=null;$('weg').textContent=weg?'Geo terug':'Geo weg';teken()};$('wis').onclick=()=>{if(items.length)bewaar();items=[];bezig=null;$('uit').innerHTML='';teken()};$('ander').onclick=()=>{nr=(nr+1)%LAMPEN.length;start()};
+/* ---------- nakijken: richting en lengte apart ---------- */
+const verschil=(a,b)=>{let d=(a-b)/R%360;if(d>180)d-=360;if(d<-180)d+=360;return d};
+function kijk(){const eigen=[],fout=[];let nm=0;const vk=items.filter(i=>i.t==='pijl'&&afst(i,K)<.2),losse=items.some(i=>i.t==='pijl'&&afst(i,K)>=.2);let goed=0,h='',m='';
+ for(const t of L.t){const kand=vk.map(i=>({i,d:verschil(i.a,t.a)})).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d))[0],N=`<b>Pijl in touw ${t.nr}.</b> `;
+  if(!kand||Math.abs(kand.d)>15){if(kand)for(const i of vk)if([L.t[0].a,L.t[1].a,-PI/2].every(a=>Math.abs(verschil(i.a,a))>15)&&!fout.includes(i))fout.push(i);h+=`<li>${N}Deze zie ik nog niet. Een spankracht kan alleen langs het touw werken, en begint bij de lamp.</li>`;m+=`touw ${t.nr}: geen pijl\n`;continue}
+  eigen.push({t,l:kand.i.l});const r=Math.abs(kand.d)<=2,dl=kand.i.l-t.f,l=Math.abs(dl)<=.15;m+=`touw ${t.nr}: richting ${komma(kand.d)}° naast, lengte ${komma(kand.i.l,2)} cm (goed: ${komma(t.f,2)}; touw: ${komma(t.l,2)})\n`;
+  const na=kand.i.n;if(!(r&&l)||(na&&na!=='s'+t.nr))fout.push(kand.i);
+  if(r&&l){goed++;if(na==='s'+t.nr){nm++;h+=`<li>${N}Goed.</li>`}else h+=`<li>${N}Richting en lengte goed. ${na?'De naam klopt niet: welke kracht is dit?':'Zet er nog een naam bij: klik op het vraagteken.'}</li>`;continue}
+  h+=`<li>${N}Richting ${r?'goed':'niet precies: leg de geodriehoek langs het touw'}. `+(l?'Lengte goed.':Math.abs(kand.i.l-t.l)<.3?'Je pijl is precies zo lang als het touw. Het touw geeft alleen de richting. De lengte volgt uit de kracht en de schaal.':`Lengte: ${dl>0?'te lang':'te kort'}. De resultante van de twee pijlen (het parallellogram) moet even groot zijn als F<sub>z</sub>, maar omhoog wijzen.`)+'</li>'}
+ const om=vk.map(i=>({i,d:Math.abs(verschil(i.a,-PI/2))})).sort((a,b)=>a.d-b.d)[0];let omOk=true;
+ if(om&&om.d<=15){const l=Math.abs(om.i.l-L.fz)<=.15,n=!om.i.n||om.i.n==='z′';if(om.d>2||!l||!n){omOk=false;fout.push(om.i);h+=`<li><b>Omgeklapte F<sub>z</sub>.</b> ${om.d>2?'Moet recht omhoog wijzen.':!l?'Moet even lang zijn als F<sub>z</sub>.':'De naam klopt niet.'}</li>`}}
+ // hulplijnen: evenwijdig aan elk touw, door de punt van de omgeklapte Fz
+ const top=pt(K,-PI/2,L.fz);let hl=0,mis=0;
+ for(const t of L.t){const k2=items.filter(i=>i.t==='lijn'||afst(i,K)>=.2).map(i=>{let d=verschil(i.a,t.a);if(d>90)d-=180;if(d<-90)d+=180;return{i,d,e:Math.abs(dwars(top,i,i.a))}}).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d)||a.e-b.e);
+  const bij=k2.filter(x=>Math.abs(x.d)<=2).sort((a,b)=>a.e-b.e)[0]||k2.find(x=>Math.abs(x.d)<=15),N=`<b>Hulplijn evenwijdig aan touw ${t.nr}.</b> `;
+  if(!bij){m+=`hulplijn touw ${t.nr}: geen\n`;continue}
+  m+=`hulplijn touw ${t.nr}: ${komma(bij.d)}° scheef, ${komma(bij.e,2)} cm naast de punt\n`;
+  if(Math.abs(bij.d)>2||bij.e>.15){mis++;fout.push(bij.i)}
+  if(Math.abs(bij.d)>2)h+=`<li>${N}Loopt niet precies evenwijdig.</li>`;else if(bij.e>.15)h+=`<li>${N}Evenwijdig, maar hij gaat niet door de punt van de omgeklapte F<sub>z</sub>.</li>`;else{hl++;h+=`<li>${N}Goed.</li>`}}
+ if(!hl&&!mis)h+='<li><b>Hulplijn.</b> Die ontbreekt nog. Hoe weet je hoe lang de pijlen moeten zijn? Teken een lijn evenwijdig aan een touw door de punt van de omgeklapte F<sub>z</sub>.</li>';
+ const ok=goed===2&&nm===2&&omOk&&hl&&!mis;return{ok,fout,alleenNaam:goed===2&&hl&&!mis&&!fout.length,eigen,m:m+'marge nu: 2° en 0,15 cm',html:(ok?'<b>Goed, je constructie klopt.</b>':(goed===2&&hl&&!mis&&!fout.length?'<b>Je constructie klopt. Zet de namen er nog bij.</b>':'<b>Nog niet helemaal.</b>'))+`<ul>${h}</ul>`+(losse&&goed<2?'<p>Er is ook een pijl die niet bij de lamp begint.</p>':'')}}
+const meet=()=>{if($('meet').parentNode.open)$('meet').textContent=kijk().m};
+$('meet').parentNode.ontoggle=meet;
+$('na').onclick=()=>{bezig=null;$('naam').hidden=true;const u=kijk(),nu=JSON.stringify(items);fouten=u.fout;if(!u.ok&&!u.alleenNaam&&nu!==laatst){pogingen++;laatst=nu}if(u.ok)pogingen=0;$('uit').innerHTML=u.ok?'<b>Goed, je constructie klopt.</b>'+stap2(u.eigen):u.html+(pogingen>=2?'<p><b>Het voorbeeld staat nu in blauwgroen over je tekening.</b> Vergelijk, verbeter je eigen pijlen en controleer opnieuw.</p>':'');if(u.ok){tool='loep';hover=null;knoppen()}teken();$('uit').scrollIntoView({block:'nearest'})};
+/* ---------- stap 2: grootte aflezen met de schaal ---------- */
+function stap2(){return `<form id="reken"><p><b>Hoe groot zijn de spankrachten?</b> Meet je pijlen op en gebruik de schaal.</p>`+L.t.map((t,i)=>`<label>F<sub>s${t.nr}</sub> in touw ${t.nr} <span><input id="r${i}" inputmode="decimal" autocomplete="off"> N</span></label>`).join('')+`<button class="hoofd">Kijk na</button><div id="ruit"></div></form>`}
+$('uit').addEventListener('submit',e=>{e.preventDefault();const E=kijk().eigen,W=L.t.map((t,i)=>{const x=$('r'+i).value.trim().replace(/\s*N$/i,'').replace(',','.');return x===''?NaN:Number(x)});let ok=0,h='';
+ // nakijken tegen de eigen tekening: 1,5 mm afleesruimte
+ L.t.forEach((t,i)=>{const l=E.find(q=>q.t===t).l,al=E.find(q=>q.t!==t).l,w=W[i],bij=(a,b)=>Math.abs(a-b)<=.15*L.N;let z;
+  if(!isFinite(w))z='Vul een getal in.';else if(bij(w,l*L.N)){ok++;z='Goed.'}
+  else if(Math.abs(w-l)<=.15)z='Dit is de lengte in cm. Reken die met de schaal om naar newton.';
+  else if(bij(w,al*L.N))z='Dit hoort bij de andere pijl.';else z='Klopt niet met je tekening. Meet de pijl van het aangrijpingspunt tot de punt, en vermenigvuldig met de schaal.';
+  h+=`<li><b>In touw ${t.nr}.</b> ${z}</li>`});
+ const som=W[0]+W[1],F=L.fz*L.N;
+ $('ruit').innerHTML=`<ul>${h}</ul>`+(ok===2?`<p>Samen is dat ${komma(som,0)} N, terwijl F<sub>z</sub> = ${komma(F,0)} N. Dat klopt: de krachten wijzen niet in dezelfde richting, dus je mag de groottes niet gewoon optellen.</p>`:'');$('ruit').scrollIntoView({block:'nearest'})});
+/* ---------- knoppen en aanwijzing ---------- */
+function knoppen(){const T=va==='C'?[['geo','Geo verplaatsen'],['pijl','Pijl'],['lijn','Hulplijn']]:va==='D'?[['pijl','Pijl (P)'],['lijn','Hulplijn (H)'],['gum','Gum (G)'],['loep','Loep (L)']]:[['pijl','Pijl'],['lijn','Evenwijdige hulplijn']];
+ $('gereedschap').innerHTML=T.map(([t,n])=>`<button data-t="${t}" class="${t===tool?'aan':''}">${n}</button>`).join('');
+ $('varianten').innerHTML=Object.entries(V).map(([v,[n]])=>`<button data-v="${v}" class="${v===va?'aan':''}">${v}. ${n}</button>`).join('')+`<span>${V[va][1]}</span>`}
+$('gereedschap').onclick=e=>{const t=e.target.dataset.t;if(!t)return;bezig=null;tool=t;knoppen();teken()};
+$('varianten').onclick=e=>{const v=e.target.dataset.v;if(!v)return;va=v;tool=v==='C'?'geo':'pijl';start()};
+function stap(){const b=bezig;$('fijn').hidden=!(vinger&&va==='A'&&b);
+ const zet=vinger?'Sleep, en druk op Zet vast.':'Klik om vast te zetten.';
+ $('stap').textContent=los()?(weg&&tool!=='gum'?'De geo ligt even aan de kant. Pak hem terug met de knop of met V.':tool==='loep'?'Leg de geo langs een pijl en ga met de loep over de lange rand om af te lezen.':tool==='gum'?'Klik op een pijl of hulplijn om die weg te halen.':va==='C'&&tool==='geo'?'Sleep de geo. Draaien: pak de gradenboog, of scrol met twee vingers.':`Trek een ${tool==='lijn'?'hulplijn':'pijl'} langs de lange rand.`+(va==='D'?' Schuiven: pak het midden. Draaien: pak de gradenboog, of scrol met twee vingers.':''))
+ :!b?(tool==='pijl'?(va==='A'?'Klik waar de pijl begint.':'Trek vanaf het beginpunt een pijl. Een pijlpunt kun je opnieuw verslepen.'):(va==='A'?'Klik op het touw of de lijn waarmee je hulplijn evenwijdig moet lopen.':'Pak een touw of lijn vast en sleep de hulplijn evenwijdig weg.'))
+ :b.t==='lijn'?'Schuif de geodriehoek naar de juiste plek. '+(va==='A'?zet:'Laat los.')
+ :b.fase==='richting'?'Kies de richting. '+zet:b.fase==='lengte'?'Kies de lengte op de liniaal. '+zet:'Kies richting en lengte. Laat los.'}
+addEventListener('resize',teken);start();
+</script></body></html>
