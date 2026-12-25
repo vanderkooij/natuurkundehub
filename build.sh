@@ -68,6 +68,10 @@ rm -rf dist/raaklijn-oppervlakte/tests
 cp -r krachten-ontbinden dist/krachten-ontbinden
 rm -rf dist/krachten-ontbinden/tests
 
+# Kopieer Krachten tekenen (statische HTML; tests/ hoort niet op de site)
+cp -r krachten-tekenen dist/krachten-tekenen
+rm -rf dist/krachten-tekenen/tests
+
 # Kopieer de EM-spectrumverkenner (statische HTML, met infopagina in over/)
 cp -r em-spectrum dist/em-spectrum
 

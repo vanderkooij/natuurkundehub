@@ -20,7 +20,7 @@
 
 ### Mechanica & dynamica
 - [ ] Krachtendiagram-bouwer — leerling sleept pijlen op een voorwerp (free-body diagram), tool checkt richtingen en evenwicht
-- [ ] **Krachten tekenen** (plan van 2026-12-25, nog niet gebouwd). Eigen tool met een eigen tegel, naast Krachten ontbinden: daar gaat het om rekenen met sin, cos en tan, hier om construeren met geodriehoek en schaal. Bovenbouw, vooral zelfstandig oefenen, ook klassikaal te gebruiken. Prototype met één opgave (lamp aan twee touwen): `plannen/krachten-tekenen-prototype.html`, direct te openen in de browser, komt niet op de site.
+- [ ] **Krachten tekenen** (plan van 2026-12-25; **stap 1 gebouwd als 1.0.0**: soorten 1, 2 en 4, grootte uitrekenen en scoreblad, map `krachten-tekenen/`; **stap 2 open**: soorten 3, 5 en 6 en het deel *Voor de klas*). Eigen tool met een eigen tegel, naast Krachten ontbinden: daar gaat het om rekenen met sin, cos en tan, hier om construeren met geodriehoek en schaal. Bovenbouw, vooral zelfstandig oefenen, ook klassikaal te gebruiken. Prototype met één opgave (lamp aan twee touwen): `plannen/krachten-tekenen-prototype.html`, direct te openen in de browser, komt niet op de site.
 
   **Fouten waar het om draait** (uit de lessen van Jop):
   - De pijl even lang maken als het touw. Touwlengte en kracht hebben daarom nooit iets met elkaar te maken: soms steekt de pijl voorbij het touw.

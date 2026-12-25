@@ -14,6 +14,7 @@
     "test:em": "node --test em-spectrum/tests/invoer.test.js",
     "test:raaklijn": "node --test raaklijn-oppervlakte/tests/rekenen.test.js",
     "test:krachten": "node --test krachten-ontbinden/tests/opgaven.test.js",
+    "test:tekenen": "node --test krachten-tekenen/tests/opgaven.test.js",
     "test:formules": "node --test formules-omschrijven/tests/verify.test.js formules-omschrijven/tests/onderbouw.test.js",
     "serve": "npx netlify-cli dev --dir dist --port 8080",
     "preview": "npm run build && npm run serve",
